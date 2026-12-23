@@ -133,7 +133,7 @@ The extractor was scored on hand-labelled passages. A match needs the same compa
 | Dev, after writing rules from its errors | 30 | 1.000 | 0.984 | 0.992 |
 | **Test** (sampled and labelled only after the rules were fixed) | 20 | **0.943** | **0.717** | **0.815** |
 
-Gold rows are keyed by the chunk id of a locally rebuilt index. `eval/eval_extraction.py` therefore refuses to score when a PDF in `data/raw` is not the tested edition from `sources.json`, when a gold chunk id is missing, or when a row pinned with `text_sha256` points at different text (`--pin-gold` writes those hashes). New runs record commit, index, gold and source fingerprints in the result file. The committed `extraction.json` was produced before this check and has no provenance block; it needs a rerun on the tested editions to gain one.
+Gold rows are keyed by the chunk id of a locally rebuilt index. `eval/eval_extraction.py` therefore refuses to score when a PDF in `data/raw` is not the tested edition from `sources.json`, when a gold chunk id is missing, or when the text behind a row no longer matches its `text_sha256` (`--pin-gold` writes those hashes; all 50 rows are pinned). The committed `extraction.json` was regenerated with this check on 2026-12-23, on the tested editions, with the same scores as before. Its `provenance` block records the commit and the index, gold and source fingerprints.
 
 Recall on the test set is what to expect on new text. The misses are:
 
@@ -204,7 +204,7 @@ Matching a quantity tuple does not prove that a source's conditions, exceptions 
 # Python 3.11, from the repository root (bash, or Git Bash on Windows)
 pip install -r requirements.txt   # or requirements-ci.txt: no torch, enough for the tests and checks
 pip install -e . --no-deps        # makes the fmka package importable (alternative: export PYTHONPATH=src)
-python eval/check_readme.py       # every README number against eval/results; no model or corpus
+python eval/check_readme.py       # README result tables and status line against eval/results; no model or corpus
 python -m fmka.cli fetch      # official PDFs into data/raw (local use only)
 python -m fmka.cli build      # parse, embed, index into data/processed/fmka.duckdb
 python -m fmka.cli search "minimum clear width of an exit door"

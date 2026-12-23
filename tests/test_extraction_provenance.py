@@ -75,3 +75,16 @@ def test_main_aborts_before_scoring_on_other_edition_and_records_provenance(tmp_
     (raw / "d.pdf").write_bytes(b"%PDF revised")
     with pytest.raises(SystemExit, match="labelled on the tested editions"):
         ee.main([])
+
+
+def test_committed_result_belongs_to_the_committed_pinned_gold():
+    """Relabelling or unpinning a gold row without rerunning the evaluation must not go unnoticed."""
+    gold_text = ee.GOLD.read_text(encoding="utf-8")
+    rows = [json.loads(line) for line in gold_text.splitlines() if line.strip()]
+    result = json.loads(ee.OUT.read_text(encoding="utf-8"))
+    prov = result["provenance"]
+    assert all("text_sha256" in r for r in rows)
+    assert prov["gold_rows_with_text_sha256"] == len(rows) == result["dev"]["passages"] + result["test"]["passages"]
+    assert prov["gold_sha256"] == ee.text_sha256(gold_text)
+    assert prov["sources_match_tested_editions"] is True
+    assert prov["commit"] and not prov["commit"].endswith("-dirty")

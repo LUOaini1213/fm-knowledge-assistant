@@ -178,5 +178,13 @@
     ]
    ]
   }
- ]
+ ],
+ "provenance": {
+  "run_date": "2026-12-23",
+  "commit": "21cfc0a73d44ab6e01bf5b530c0822a6653c8fe3",
+  "index_sha256": "21b6e56ea56e32437efcaf38aedc9090c6b4e67c9ac9ef2a134b3957aec960d0",
+  "gold_sha256": "df3ef9e2f2900cfc363b590048a8a5576d815fe33bf0951939fab4e6adbb684d",
+  "gold_rows_with_text_sha256": 50,
+  "sources_match_tested_editions": true
+ }
 }
