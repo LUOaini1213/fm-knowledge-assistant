@@ -1,50 +1,50 @@
-{"chunk_id": 1649, "split": "dev", "gold": [["min", 5000, "m2"], ["min", 5000, "m2"], ["min", 5000, "m2"], ["min", 5000, "m2"]]}
-{"chunk_id": 519, "split": "dev", "gold": []}
-{"chunk_id": 166, "split": "dev", "gold": [["min", 2, "persons"]]}
-{"chunk_id": 1756, "split": "dev", "gold": [["min", 1800, "mm"]]}
-{"chunk_id": 583, "split": "dev", "gold": [["max", 50, "mm"]]}
-{"chunk_id": 1875, "split": "dev", "gold": [["min", 5, "days"]]}
-{"chunk_id": 1499, "split": "dev", "gold": [["range", 1400, "mm", 1600], ["range", 850, "mm", 1000]]}
-{"chunk_id": 1009, "split": "dev", "gold": [["min", 2, "m"]]}
-{"chunk_id": 1015, "split": "dev", "gold": [["max", 15, "m"], ["max", 4, "storeys"], ["max", 200, "m2"], ["max", 30, "persons"]]}
-{"chunk_id": 1438, "split": "dev", "gold": [["min", 1200, "mm"]]}
-{"chunk_id": 1507, "split": "dev", "gold": [["min", 140, "mm"], ["range", 60, "mm", 130]]}
-{"chunk_id": 1599, "split": "dev", "gold": []}
-{"chunk_id": 545, "split": "dev", "gold": []}
-{"chunk_id": 576, "split": "dev", "gold": [["min", 24, "m"], ["min", 1.5, "m"], ["min", 600, "mm"]]}
-{"chunk_id": 631, "split": "dev", "gold": [["max", 18, "m"]]}
-{"chunk_id": 1666, "split": "dev", "gold": [["max", 400, "mm"]]}
-{"chunk_id": 569, "split": "dev", "gold": [["min", 24, "m"], ["max", 200, "°C"]]}
-{"chunk_id": 1692, "split": "dev", "gold": [["max", 25, "mm"], ["min", 1000, "mm"], ["min", 1000, "mm"], ["min", 450, "mm"]]}
-{"chunk_id": 1163, "split": "dev", "gold": []}
-{"chunk_id": 155, "split": "dev", "gold": [["max", 20, "persons"]]}
-{"chunk_id": 1502, "split": "dev", "gold": [["min", 600, "mm"], ["min", 1500, "mm"], ["min", 300, "mm"], ["min", 1200, "mm"], ["min", 300, "mm"], ["min", 1200, "mm"]]}
-{"chunk_id": 543, "split": "dev", "gold": []}
-{"chunk_id": 1090, "split": "dev", "gold": [["max", 50, "%"], ["max", 50, "m2"], ["min", 1, "hours"]]}
-{"chunk_id": 792, "split": "dev", "gold": [["max", 5, "m"], ["max", 10, "m"], ["min", 5, "m"]]}
-{"chunk_id": 179, "split": "dev", "gold": [["min", 300, "mm"], ["min", 300, "mm"], ["max", 500, "mm"]]}
-{"chunk_id": 1663, "split": "dev", "gold": [["range", 250, "mm", 350], ["range", 500, "mm", 900]]}
-{"chunk_id": 1038, "split": "dev", "gold": [["min", 1, "m"], ["max", 2, "m"], ["min", 1, "m"], ["max", 2, "m"], ["min", 2, "m"], ["max", 3, "m"], ["min", 2, "m"], ["max", 3, "m"]]}
-{"chunk_id": 1511, "split": "dev", "gold": []}
-{"chunk_id": 474, "split": "dev", "gold": [["max", 10, "mm"], ["max", 20, "mm"], ["min", 10, "mm"], ["max", 25, "mm"], ["min", 25, "mm"]]}
-{"chunk_id": 1478, "split": "dev", "gold": [["range", 580, "mm", 2000], ["max", 300, "mm"]]}
-{"chunk_id": 1513, "split": "test", "gold": [["max", 175, "mm"]]}
-{"chunk_id": 527, "split": "test", "gold": []}
-{"chunk_id": 180, "split": "test", "gold": [["min", 500, "mm"], ["max", 300, "mm"], ["min", 300, "mm"]]}
-{"chunk_id": 1695, "split": "test", "gold": [["range", 450, "mm", 1200]]}
-{"chunk_id": 1509, "split": "test", "gold": [["range", 900, "mm", 1500], ["min", 100, "mm"]]}
-{"chunk_id": 696, "split": "test", "gold": [["min", 70, "m2"]]}
-{"chunk_id": 888, "split": "test", "gold": [["min", 5, "m"]]}
-{"chunk_id": 1733, "split": "test", "gold": [["min", 900, "mm"], ["min", 480, "mm"], ["min", 700, "mm"], ["max", 480, "mm"]]}
-{"chunk_id": 1684, "split": "test", "gold": [["min", 850, "mm"], ["min", 850, "mm"]]}
-{"chunk_id": 1506, "split": "test", "gold": []}
-{"chunk_id": 1153, "split": "test", "gold": [["max", 18, "m"], ["min", 4, "m"], ["max", 50, "m"], ["min", 2, "hours"]]}
-{"chunk_id": 1792, "split": "test", "gold": [["max", 150, "mm"], ["min", 300, "mm"], ["min", 300, "mm"]]}
-{"chunk_id": 538, "split": "test", "gold": []}
-{"chunk_id": 1567, "split": "test", "gold": [["min", 1100, "mm"], ["min", 1400, "mm"]]}
-{"chunk_id": 1739, "split": "test", "gold": [["min", 350, "mm"], ["range", 450, "mm", 1200], ["min", 900, "mm"], ["min", 1200, "mm"], ["max", 22, "n"]]}
-{"chunk_id": 1621, "split": "test", "gold": [["range", 19, "mm", 45], ["range", 19, "mm", 45], ["min", 600, "mm"], ["max", 130, "mm"], ["max", 130, "mm"], ["range", 900, "mm", 1100], ["range", 900, "mm", 1100], ["min", 140, "mm"]]}
-{"chunk_id": 1583, "split": "test", "gold": [["min", 20000, "m2"]]}
-{"chunk_id": 1672, "split": "test", "gold": [["range", 5000, "m2", 20000], ["min", 5000, "m2"]]}
-{"chunk_id": 886, "split": "test", "gold": [["min", 1.5, "m"], ["max", 1.8, "m"], ["min", 1.5, "m"], ["min", 1, "hours"]]}
-{"chunk_id": 760, "split": "test", "gold": [["min", 50, "%"], ["max", 5, "m"]]}
+{"chunk_id": 1649, "split": "dev", "gold": [["min", 5000, "m2"], ["min", 5000, "m2"], ["min", 5000, "m2"], ["min", 5000, "m2"]], "text_sha256": "da3a4b1fda8a50e1c4ae0ba91d0aba8890d101ed138e7ad33becc15737b06b72"}
+{"chunk_id": 519, "split": "dev", "gold": [], "text_sha256": "24dc64e2dab75b4a2a0dbc0cfacc8fca6f1c79c162c755c35760efaeb73c8d47"}
+{"chunk_id": 166, "split": "dev", "gold": [["min", 2, "persons"]], "text_sha256": "09855f8b75e8e1c73a99f0f8575c24eb89f3af91c8aa7551d139de6526597f83"}
+{"chunk_id": 1756, "split": "dev", "gold": [["min", 1800, "mm"]], "text_sha256": "cfc4227fafa4f2a59d542b0998fefdaa8433d21a16e651201531f18a1a1935bc"}
+{"chunk_id": 583, "split": "dev", "gold": [["max", 50, "mm"]], "text_sha256": "1ded7b295acaf1fb35db9225cf4ce158e08c41885e1c2eab16a27d4409b3dac0"}
+{"chunk_id": 1875, "split": "dev", "gold": [["min", 5, "days"]], "text_sha256": "4397f5b52fc1403f3e99511e3ff7e0ed7def4f21784d75a2a3df3bc0dec9d9b6"}
+{"chunk_id": 1499, "split": "dev", "gold": [["range", 1400, "mm", 1600], ["range", 850, "mm", 1000]], "text_sha256": "63a9247d55551327c6aa03fd1d42be6d573ea73f109200efcf01a0188dadfb3c"}
+{"chunk_id": 1009, "split": "dev", "gold": [["min", 2, "m"]], "text_sha256": "65ed09d2db3310059b6436e3d29c13ba3381babda5dd0e69c7e2d8af4c3d4774"}
+{"chunk_id": 1015, "split": "dev", "gold": [["max", 15, "m"], ["max", 4, "storeys"], ["max", 200, "m2"], ["max", 30, "persons"]], "text_sha256": "635a8e4f98099c3632ea5f444c7087cda91a71999a553a475f805306858363ce"}
+{"chunk_id": 1438, "split": "dev", "gold": [["min", 1200, "mm"]], "text_sha256": "658b6a949b4dfcb240141e8505a65c50b8e84cbb08671bc609594b3e9b76cb1e"}
+{"chunk_id": 1507, "split": "dev", "gold": [["min", 140, "mm"], ["range", 60, "mm", 130]], "text_sha256": "eb2d79429c467a11fe03c4cd4c6069877ed29a12b3d9cc2ea7a8e8a728873521"}
+{"chunk_id": 1599, "split": "dev", "gold": [], "text_sha256": "34e0921b672adc97661cbf01c5f8ac63ee35e7d9fcd1359c204561b457ecdb26"}
+{"chunk_id": 545, "split": "dev", "gold": [], "text_sha256": "51477c4635e632b1cd851d6c420993aa529e5a187065f1b52b212eef5495af88"}
+{"chunk_id": 576, "split": "dev", "gold": [["min", 24, "m"], ["min", 1.5, "m"], ["min", 600, "mm"]], "text_sha256": "7759d67b09dc0e45751ba1a21fea10008ff4d78340bb202cbbeb0d081f8f545a"}
+{"chunk_id": 631, "split": "dev", "gold": [["max", 18, "m"]], "text_sha256": "404d1a7d3ad2a3ac057dbe41a8946976e7667b202f6b1b508f4d709d64db07a3"}
+{"chunk_id": 1666, "split": "dev", "gold": [["max", 400, "mm"]], "text_sha256": "fa3ea9fccfb0ff0cc30088ab4e491090e96a2e99a370bd441abb51b2b4aa4cf4"}
+{"chunk_id": 569, "split": "dev", "gold": [["min", 24, "m"], ["max", 200, "°C"]], "text_sha256": "fada74889233b51a7de1bd310b927cc41ee577e160b0779e45c3418c12218102"}
+{"chunk_id": 1692, "split": "dev", "gold": [["max", 25, "mm"], ["min", 1000, "mm"], ["min", 1000, "mm"], ["min", 450, "mm"]], "text_sha256": "1bdc71e8f7e1b277a7e0b441f77118484fe5d113e9bd7c4a796d7fd9390b7271"}
+{"chunk_id": 1163, "split": "dev", "gold": [], "text_sha256": "10a70fe7404b697ae29a432d610e764244d096d3a9f6109f7355b5fe8fcd9d24"}
+{"chunk_id": 155, "split": "dev", "gold": [["max", 20, "persons"]], "text_sha256": "45e02ea7a4857ea0085bec34893746ff39fefbc396e90cf29fdf923d1fbe517f"}
+{"chunk_id": 1502, "split": "dev", "gold": [["min", 600, "mm"], ["min", 1500, "mm"], ["min", 300, "mm"], ["min", 1200, "mm"], ["min", 300, "mm"], ["min", 1200, "mm"]], "text_sha256": "9e1423dd6935b2998e46e660be36c7ecb755cd46fc005625f55aa1875d09ab63"}
+{"chunk_id": 543, "split": "dev", "gold": [], "text_sha256": "c8ebda141168ead57946751da31594f060106d66432b9285991cff0a12a0cf7c"}
+{"chunk_id": 1090, "split": "dev", "gold": [["max", 50, "%"], ["max", 50, "m2"], ["min", 1, "hours"]], "text_sha256": "0b02c9e2baedefade9a20c07eebc54fe39134cfc408df6ee07fa6a02fbdb88ee"}
+{"chunk_id": 792, "split": "dev", "gold": [["max", 5, "m"], ["max", 10, "m"], ["min", 5, "m"]], "text_sha256": "22c824945479bcb6d2356c15fc6738f167a79390375f431008fc2bddf0f5a954"}
+{"chunk_id": 179, "split": "dev", "gold": [["min", 300, "mm"], ["min", 300, "mm"], ["max", 500, "mm"]], "text_sha256": "b20765359d076f0a57ad2b11cb4291aff3114624ac6c03381d6ed47ce60055a1"}
+{"chunk_id": 1663, "split": "dev", "gold": [["range", 250, "mm", 350], ["range", 500, "mm", 900]], "text_sha256": "2f2dffbf90d0d44eb1ef18e57abb40f59c6952309c1185c49e8e50e376d8386e"}
+{"chunk_id": 1038, "split": "dev", "gold": [["min", 1, "m"], ["max", 2, "m"], ["min", 1, "m"], ["max", 2, "m"], ["min", 2, "m"], ["max", 3, "m"], ["min", 2, "m"], ["max", 3, "m"]], "text_sha256": "a9d16307ba50d67f10be2855570434a1b17c5dc67c079d38919628d5781aea22"}
+{"chunk_id": 1511, "split": "dev", "gold": [], "text_sha256": "578d77b0270ccca2720875b7ae6e0e9aaf5c69ddca6446678ae1e2399d162947"}
+{"chunk_id": 474, "split": "dev", "gold": [["max", 10, "mm"], ["max", 20, "mm"], ["min", 10, "mm"], ["max", 25, "mm"], ["min", 25, "mm"]], "text_sha256": "73ba8e1d2db7edc5ef250ae06e8fb7cea4cf0c1951a287d6be6c7ed4dc4ffad7"}
+{"chunk_id": 1478, "split": "dev", "gold": [["range", 580, "mm", 2000], ["max", 300, "mm"]], "text_sha256": "a85bfff08b0def4072804e9bdf07b3cb7faea94391ab01b127c9a9c8067cf497"}
+{"chunk_id": 1513, "split": "test", "gold": [["max", 175, "mm"]], "text_sha256": "13aa9c38cbd74cba69af937d94e88f288a1fffe88b88abbab560451c4086c695"}
+{"chunk_id": 527, "split": "test", "gold": [], "text_sha256": "bf489530364ea4b446a81b7471c14a6cf72868a02b107dfd72b4a5ff11c5293e"}
+{"chunk_id": 180, "split": "test", "gold": [["min", 500, "mm"], ["max", 300, "mm"], ["min", 300, "mm"]], "text_sha256": "113a0f32d7f8b57003c94650b1e1b140a572a917bd76fcb4e8c6b14564b67eae"}
+{"chunk_id": 1695, "split": "test", "gold": [["range", 450, "mm", 1200]], "text_sha256": "f09f21a6160db21b26c7a243924918df042ae49c29e92871a4eb59380def12b9"}
+{"chunk_id": 1509, "split": "test", "gold": [["range", 900, "mm", 1500], ["min", 100, "mm"]], "text_sha256": "eab35ed90231ffbb3d297b8fdc176999c041834bcffb5905e4979d0d14b37a0d"}
+{"chunk_id": 696, "split": "test", "gold": [["min", 70, "m2"]], "text_sha256": "493049b822042821ce76519aaf576350362781b0078d77b39962f974e96c5d3e"}
+{"chunk_id": 888, "split": "test", "gold": [["min", 5, "m"]], "text_sha256": "0753b35d6f275256fa1c7fae77a5981cc629a3730241fbbf9ed86a46be7a63a1"}
+{"chunk_id": 1733, "split": "test", "gold": [["min", 900, "mm"], ["min", 480, "mm"], ["min", 700, "mm"], ["max", 480, "mm"]], "text_sha256": "52c6c362a893f8ebf9718c2f1f269718974a46518bb503f842f9a17d5156ac49"}
+{"chunk_id": 1684, "split": "test", "gold": [["min", 850, "mm"], ["min", 850, "mm"]], "text_sha256": "6bb2dde59db2fc243f68c5528d5e941bd8f7cab80c835776527688c9105a663e"}
+{"chunk_id": 1506, "split": "test", "gold": [], "text_sha256": "62c01824929f5efab2add0f84b9ff96e0adc5db5022abad73c20c9fd7c03212c"}
+{"chunk_id": 1153, "split": "test", "gold": [["max", 18, "m"], ["min", 4, "m"], ["max", 50, "m"], ["min", 2, "hours"]], "text_sha256": "98c529f4d2a2dc8dc8a8d67e068633cb83e14939bee4756a0cfc5766f09e1bbe"}
+{"chunk_id": 1792, "split": "test", "gold": [["max", 150, "mm"], ["min", 300, "mm"], ["min", 300, "mm"]], "text_sha256": "53a4fbb4062814eba8dd6148a1ba8e2b4c6dfd3db8abb73dbffcb3d54bd79b8e"}
+{"chunk_id": 538, "split": "test", "gold": [], "text_sha256": "dcf33603f88e87afbb098f00623583d150dd8d5739d50f85b1502f881a545408"}
+{"chunk_id": 1567, "split": "test", "gold": [["min", 1100, "mm"], ["min", 1400, "mm"]], "text_sha256": "d69b1ab6e4d68b1721b5d9a84cd72ac716beaf3f55a31b6556a75357caa9e566"}
+{"chunk_id": 1739, "split": "test", "gold": [["min", 350, "mm"], ["range", 450, "mm", 1200], ["min", 900, "mm"], ["min", 1200, "mm"], ["max", 22, "n"]], "text_sha256": "ee17c398ae05f6b352214061ac750546d890b26a1c32369c9bef60a26ff0d31e"}
+{"chunk_id": 1621, "split": "test", "gold": [["range", 19, "mm", 45], ["range", 19, "mm", 45], ["min", 600, "mm"], ["max", 130, "mm"], ["max", 130, "mm"], ["range", 900, "mm", 1100], ["range", 900, "mm", 1100], ["min", 140, "mm"]], "text_sha256": "e3a7cf0278240e6ae86eaef47c1d3efdea572dce9fa8e95e6ebe749867c5ea3d"}
+{"chunk_id": 1583, "split": "test", "gold": [["min", 20000, "m2"]], "text_sha256": "5813c9253248f89741a83590f140dec3704f7e3309d3593e9fe8f0dc9c137bf6"}
+{"chunk_id": 1672, "split": "test", "gold": [["range", 5000, "m2", 20000], ["min", 5000, "m2"]], "text_sha256": "7a8fbfb99a4a17baf9324cc616dbd4e93e50be3e4c5b592cd126ec3a940628f0"}
+{"chunk_id": 886, "split": "test", "gold": [["min", 1.5, "m"], ["max", 1.8, "m"], ["min", 1.5, "m"], ["min", 1, "hours"]], "text_sha256": "9a1ddfa95476dc8d8f447c1575d6d7bc9ceaff913633b33a4bce902fe4b6bb76"}
+{"chunk_id": 760, "split": "test", "gold": [["min", 50, "%"], ["max", 5, "m"]], "text_sha256": "33b8ccf87bb4c694b5cf3eff7d24d4648d155fd8f4543012cdb7c42c51045ebd"}
