@@ -111,7 +111,7 @@ One rule at a time was changed, on the development and tuning questions only (`p
 
 ### Without the search model
 
-The page also works when the embedding model is not installed. Search then uses keywords only. The columns are the same as above.
+The page also works when the search model cannot be loaded. Search then uses keywords only. The columns are the same as above.
 
 | Search | Development | Tuning |
 |---|---|---|

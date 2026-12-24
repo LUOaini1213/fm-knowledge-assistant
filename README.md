@@ -50,7 +50,9 @@ python -m fmka.cli build                # reads and indexes them into data/proce
 uvicorn fmka.api:app --port 8000
 ```
 
-`fetch` and the first `build` need an internet connection: the first for the PDFs, the second for the search model (bge-small, which runs on the processor). After that the page works offline. If the model is not installed, search uses keywords only, and the page says so.
+`fetch` and the first `build` need an internet connection: the first for the PDFs, the second for the search model (bge-small, which runs on the processor). After that the page works offline. If the model cannot be loaded, search uses keywords only, and the page says so.
+
+Stop the page before you run `build` again, and start it afterwards: on Windows an index that is in use cannot be replaced. If a build fails, the old index stays as it was.
 
 With Docker: `docker build -t fmka . && docker run -p 127.0.0.1:8000:8000 fmka`. The image fetches and indexes the documents on first start, and stops if either step fails.
 
@@ -70,7 +72,7 @@ Eight official documents, all publicly downloadable:
 
 ## The timing study
 
-`/study` runs the study on one computer: a participant code instead of a name, a four-minute limit per question, a "give up" button, and an order that is fixed in advance for every code. Every answer is written to a local file at once, and a session can be continued after a break. `python eval/analyse_study.py` then reports time, right and wrong answers, give-ups, the difference for each person and an exact permutation test. With five people the smallest possible p-value is 0.0625, so the study can give a first impression, not a proof. The ten questions go into [`study/questions.json`](study/README.md).
+`/study` runs the study on one computer: a participant code instead of a name, a four-minute limit per question, a "give up" button, and an order that is fixed in advance for every code. Every answer is written to a local file at once (`data/study`, which git ignores), and a session can be continued after a break. `python eval/analyse_study.py` then reports time, right and wrong answers, give-ups, the difference for each person and an exact permutation test. With five people the smallest possible p-value is 0.0625, so the study can give a first impression, not a proof. The ten questions go into [`study/questions.json`](study/README.md).
 
 ## More
 

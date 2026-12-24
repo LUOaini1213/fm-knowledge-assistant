@@ -3,12 +3,13 @@
 中文版：[study-guide.zh.md](study-guide.zh.md)
 
 **The question:** does the tool save time compared with the PDF files alone? **Who:** five people who can read English
-building codes. **How long:** 20 to 25 minutes each, one at a time, on this computer.
+building codes. **How long:** 20 to 25 minutes each, one at a time, on this computer. If every question ran to the
+four-minute limit, it would take about 50 minutes.
 
 **Before the first person**
 
 1. Put the ten questions in `study/questions.json` and run `python -m fmka.study check` ([format](../study/README.md)).
-2. Start the page: `uvicorn fmka.api:app --port 8000`. Open <http://localhost:8000/study>.
+2. Start the page: `uvicorn fmka.api:app --port 8000`. Open <http://localhost:8000/study> and wait until it has loaded.
 3. Do the trial run yourself ("Try the two practice questions"). Open one PDF and the search tool from it.
 
 **For each person**
@@ -34,7 +35,8 @@ building codes. **How long:** 20 to 25 minutes each, one at a time, on this comp
 4. Do not help, do not comment, and do not look at the screen all the time.
 
 **If something goes wrong.** Every answer is saved at once. Open `/study` again and the session goes on where it stopped.
-The clock of an open question keeps running. If somebody wants to leave, delete `data/study/P3.jsonl` (their code).
+The clock of an open question keeps running. If somebody stops and wants the answers removed, delete the file with their
+code, for example `data/study/P3.jsonl`.
 
 **Afterwards**
 

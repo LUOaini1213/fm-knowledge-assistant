@@ -3,12 +3,12 @@
 English: [study-guide.md](study-guide.md)
 
 **要回答的问题：**和只看 PDF 相比，这个工具能不能省时间？**参加者：**五位能读英文建筑规范的人。**时长：**每人 20 到 25 分钟，
-一次一人，都在这台电脑上做。
+一次一人，都在这台电脑上做。如果每题都用满四分钟，大约要 50 分钟。
 
 **第一位参加者来之前**
 
 1. 把十道题写进 `study/questions.json`，再运行 `python -m fmka.study check` 检查（格式见 [study/README.md](../study/README.md)）。
-2. 启动网页：`uvicorn fmka.api:app --port 8000`，打开 <http://localhost:8000/study>。
+2. 启动网页：`uvicorn fmka.api:app --port 8000`，打开 <http://localhost:8000/study>，等它载入完。
 3. 自己先试做一遍（点“试做两道练习题”），并从里面各打开一次 PDF 和查找工具。
 
 **每位参加者**
@@ -33,7 +33,7 @@ English: [study-guide.md](study-guide.md)
 4. 不要提示，不要评论，也不要一直盯着屏幕。
 
 **出了问题怎么办。**每个答案都会马上保存。重新打开 `/study`，就从中断的地方继续；还没答完的那道题，计时不会停。
-如果有人想退出，删掉他的文件，例如 `data/study/P3.jsonl`。
+如果有人中途停止，并且希望删除答案，就删掉他的文件，例如 `data/study/P3.jsonl`。
 
 **做完之后**
 
