@@ -1,0 +1,504 @@
+{
+ "date": "2026-12-24",
+ "commit": "b00beebb2dab51db5935faa5800b5759a4752986",
+ "questions_sha256": "1c0e206e7f4b4ee7fa74d5269b74744e5547e6e823f60d39aac6d6bfe937b723",
+ "search": "hybrid",
+ "rules": {
+  "WEIGHTS": {
+   "text": 1.0,
+   "lead": 0.8,
+   "heading": 0.6,
+   "title": 0.5
+  },
+  "SEARCH_BONUS": 0.15,
+  "QUANTITY_BONUS": 0.1,
+  "CLAUSES_SEARCHED": 8,
+  "MIN_COVER": 0.6,
+  "SURE_COVER": 0.85,
+  "CLOSE": 0.25,
+  "MAX_QUOTES": 3,
+  "SECOND_PART": 0.12
+ },
+ "counts": {
+  "first_right": {
+   "k": 19,
+   "n": 20,
+   "low": 0.751,
+   "high": 0.999
+  },
+  "first_three_right": {
+   "k": 20,
+   "n": 20,
+   "low": 0.832,
+   "high": 1.0
+  },
+  "wrong_first": {
+   "k": 1,
+   "n": 20,
+   "low": 0.001,
+   "high": 0.249
+  },
+  "nothing_shown": {
+   "k": 0,
+   "n": 20,
+   "low": 0.0,
+   "high": 0.168
+  },
+  "right_value_highlighted": {
+   "k": 19,
+   "n": 20,
+   "low": 0.751,
+   "high": 0.999
+  },
+  "correct_not_found": {
+   "k": 4,
+   "n": 4,
+   "low": 0.398,
+   "high": 1.0
+  }
+ },
+ "word_for_word": {
+  "k": 31,
+  "n": 31
+ },
+ "rows": [
+  {
+   "id": "q01",
+   "status": "found",
+   "cover": 0.964,
+   "shown": [
+    {
+     "document": "firecode2023",
+     "clause": "8.1.3a.(1)",
+     "page": 175
+    }
+   ],
+   "answerable": true,
+   "right": [
+    true
+   ],
+   "highlighted": true
+  },
+  {
+   "id": "q02",
+   "status": "found",
+   "cover": 0.732,
+   "shown": [
+    {
+     "document": "firecode2023",
+     "clause": "9.7.3b.(5)(a)(ii)",
+     "page": 203
+    }
+   ],
+   "answerable": true,
+   "right": [
+    true
+   ],
+   "highlighted": true
+  },
+  {
+   "id": "q03",
+   "status": "candidates",
+   "cover": 1.0,
+   "shown": [
+    {
+     "document": "firecode2023",
+     "clause": "10.4.2a.",
+     "page": 245
+    },
+    {
+     "document": "firecode2023",
+     "clause": "9.6.2v.(2)(b)(i)",
+     "page": 195
+    }
+   ],
+   "answerable": true,
+   "right": [
+    true,
+    true
+   ],
+   "highlighted": true
+  },
+  {
+   "id": "q04",
+   "status": "found",
+   "cover": 0.938,
+   "shown": [
+    {
+     "document": "firecode2023",
+     "clause": "9.7.2a.(3)",
+     "page": 201
+    }
+   ],
+   "answerable": true,
+   "right": [
+    true
+   ],
+   "highlighted": true
+  },
+  {
+   "id": "q05",
+   "status": "found",
+   "cover": 0.878,
+   "shown": [
+    {
+     "document": "firecode2023",
+     "clause": "9.7.2a.(1)",
+     "page": 201
+    }
+   ],
+   "answerable": true,
+   "right": [
+    true
+   ],
+   "highlighted": true
+  },
+  {
+   "id": "q06",
+   "status": "candidates",
+   "cover": 0.802,
+   "shown": [
+    {
+     "document": "firecode2023",
+     "clause": "2.3.7a.4.",
+     "page": 40
+    },
+    {
+     "document": "firecode2023",
+     "clause": "2.3.3d.(2)",
+     "page": 39
+    }
+   ],
+   "answerable": true,
+   "right": [
+    true,
+    false
+   ],
+   "highlighted": true
+  },
+  {
+   "id": "q07",
+   "status": "candidates",
+   "cover": 0.786,
+   "shown": [
+    {
+     "document": "firecode2023",
+     "clause": "2.3.7a.2.",
+     "page": 40
+    },
+    {
+     "document": "firecode2023",
+     "clause": "9.3.4b.(1)",
+     "page": 188
+    }
+   ],
+   "answerable": true,
+   "right": [
+    true,
+    false
+   ],
+   "highlighted": true
+  },
+  {
+   "id": "q08",
+   "status": "found",
+   "cover": 0.856,
+   "shown": [
+    {
+     "document": "firecode2023",
+     "clause": "9.7.2f.(4)(a)",
+     "page": 201
+    }
+   ],
+   "answerable": true,
+   "right": [
+    true
+   ],
+   "highlighted": true
+  },
+  {
+   "id": "q09",
+   "status": "candidates",
+   "cover": 1.0,
+   "shown": [
+    {
+     "document": "firecode2023",
+     "clause": "4.2.1c.",
+     "page": 113
+    },
+    {
+     "document": "firecode2023",
+     "clause": "4.4.2b.(3)(b)",
+     "page": 117
+    },
+    {
+     "document": "firecode2023",
+     "clause": "Table 4.2A",
+     "page": 123
+    }
+   ],
+   "answerable": true,
+   "right": [
+    true,
+    false,
+    true
+   ],
+   "highlighted": true
+  },
+  {
+   "id": "q10",
+   "status": "found",
+   "cover": 1.0,
+   "shown": [
+    {
+     "document": "firecode2023",
+     "clause": "6.7.2",
+     "page": 146
+    }
+   ],
+   "answerable": true,
+   "right": [
+    true
+   ],
+   "highlighted": true
+  },
+  {
+   "id": "q11",
+   "status": "candidates",
+   "cover": 1.0,
+   "shown": [
+    {
+     "document": "firecode2023",
+     "clause": "2.2.7a.",
+     "page": 35
+    },
+    {
+     "document": "firecode2023",
+     "clause": "2.3.9h.(2)(c)",
+     "page": 41
+    },
+    {
+     "document": "firecode2023",
+     "clause": "9.3.2b.(2)",
+     "page": 186
+    }
+   ],
+   "answerable": true,
+   "right": [
+    true,
+    false,
+    false
+   ],
+   "highlighted": true
+  },
+  {
+   "id": "q12",
+   "status": "candidates",
+   "cover": 0.773,
+   "shown": [
+    {
+     "document": "firecode2023",
+     "clause": "8.1.7a.(4)(c)(i)",
+     "page": 175
+    },
+    {
+     "document": "firecode2023",
+     "clause": "8.1.3a.(1)",
+     "page": 175
+    }
+   ],
+   "answerable": true,
+   "right": [
+    true,
+    false
+   ],
+   "highlighted": true
+  },
+  {
+   "id": "q13",
+   "status": "found",
+   "cover": 0.951,
+   "shown": [
+    {
+     "document": "firecode2023",
+     "clause": "9.8.3b.(4)(b)",
+     "page": 209
+    }
+   ],
+   "answerable": true,
+   "right": [
+    true
+   ],
+   "highlighted": true
+  },
+  {
+   "id": "q14",
+   "status": "found",
+   "cover": 0.701,
+   "shown": [
+    {
+     "document": "firecode2023",
+     "clause": "2.3.7a.5.",
+     "page": 40
+    }
+   ],
+   "answerable": true,
+   "right": [
+    true
+   ],
+   "highlighted": true
+  },
+  {
+   "id": "q15",
+   "status": "found",
+   "cover": 0.863,
+   "shown": [
+    {
+     "document": "accessibility2025",
+     "clause": "Table 5",
+     "page": 47
+    }
+   ],
+   "answerable": true,
+   "right": [
+    true
+   ],
+   "highlighted": true
+  },
+  {
+   "id": "q16",
+   "status": "found",
+   "cover": 0.949,
+   "shown": [
+    {
+     "document": "accessibility2025",
+     "clause": "4.6.5.2(a)",
+     "page": 47
+    }
+   ],
+   "answerable": true,
+   "right": [
+    true
+   ],
+   "highlighted": true
+  },
+  {
+   "id": "q17",
+   "status": "found",
+   "cover": 0.745,
+   "shown": [
+    {
+     "document": "accessibility2025",
+     "clause": "6.5.3(a)",
+     "page": 89
+    }
+   ],
+   "answerable": true,
+   "right": [
+    true
+   ],
+   "highlighted": true
+  },
+  {
+   "id": "q18",
+   "status": "candidates",
+   "cover": 0.926,
+   "shown": [
+    {
+     "document": "accessibility2025",
+     "clause": "4.10.2.1(a)",
+     "page": 58
+    },
+    {
+     "document": "accessibility2025",
+     "clause": "4.10.3.3",
+     "page": 60
+    },
+    {
+     "document": "firecode2023",
+     "clause": "3.8.8g.(1)",
+     "page": 66
+    }
+   ],
+   "answerable": true,
+   "right": [
+    true,
+    false,
+    false
+   ],
+   "highlighted": true
+  },
+  {
+   "id": "q19",
+   "status": "found",
+   "cover": 0.952,
+   "shown": [
+    {
+     "document": "accessibility2025",
+     "clause": "5.8.6.1(a)",
+     "page": 83
+    }
+   ],
+   "answerable": true,
+   "right": [
+    true
+   ],
+   "highlighted": true
+  },
+  {
+   "id": "q20",
+   "status": "candidates",
+   "cover": 0.714,
+   "shown": [
+    {
+     "document": "accessibility2025",
+     "clause": "5.4.1(a)",
+     "page": 68
+    },
+    {
+     "document": "accessibility2025",
+     "clause": "5.6.1(a)",
+     "page": 72
+    }
+   ],
+   "answerable": true,
+   "right": [
+    false,
+    true
+   ],
+   "highlighted": false
+  },
+  {
+   "id": "u01",
+   "status": "not_found",
+   "cover": 0.356,
+   "shown": [],
+   "answerable": false,
+   "not_found": true
+  },
+  {
+   "id": "u02",
+   "status": "not_found",
+   "cover": 0.166,
+   "shown": [],
+   "answerable": false,
+   "not_found": true
+  },
+  {
+   "id": "u03",
+   "status": "not_found",
+   "cover": 0.519,
+   "shown": [],
+   "answerable": false,
+   "not_found": true
+  },
+  {
+   "id": "u04",
+   "status": "not_found",
+   "cover": 0.83,
+   "shown": [],
+   "answerable": false,
+   "not_found": true
+  }
+ ]
+}
