@@ -1,0 +1,199 @@
+[
+ {
+  "id": "A1",
+  "set": "A",
+  "pair": 1,
+  "question_en": "Fire Code: what is the most diesel that may be kept in the built-in fuel tank of an outdoor emergency generator?",
+  "question_zh": "消防规范：室外应急发电机自带的油箱，最多可以存多少柴油？",
+  "expected_value": "1000 litres",
+  "accepted_values": [
+   "1000 litres",
+   "1000 L",
+   "1000",
+   "1,000 litres",
+   "1,000 L",
+   "1,000",
+   "1 m3",
+   "1000 升",
+   "1000升"
+  ],
+  "clause": "5.2.4",
+  "document": "firecode2023",
+  "pdf_page": 130
+ },
+ {
+  "id": "A2",
+  "set": "A",
+  "pair": 2,
+  "question_en": "Accessibility Code: what is the widest gap allowed in a floor grating on an accessible route?",
+  "question_zh": "无障碍规范：无障碍通道上的地面格栅，缝隙最宽可以是多少？",
+  "expected_value": "12 mm",
+  "accepted_values": [
+   "12 mm",
+   "12mm",
+   "12",
+   "1.2 cm",
+   "12 毫米",
+   "12毫米"
+  ],
+  "clause": "4.1.3",
+  "document": "accessibility2025",
+  "pdf_page": 29
+ },
+ {
+  "id": "A3",
+  "set": "A",
+  "pair": 3,
+  "question_en": "Green Mark Maintainability guide: how wide must the walkway to the domestic water tank be, at least?",
+  "question_zh": "Green Mark 可维护性指南：通往生活水箱的通道，净宽最少要多少？",
+  "expected_value": "1.2 m",
+  "accepted_values": [
+   "1.2 m",
+   "1.2m",
+   "1.2",
+   "1200 mm",
+   "1200mm",
+   "1200",
+   "1.2 米",
+   "1.2米"
+  ],
+  "clause": "3.4.1",
+  "document": "gm_maintainability_eb",
+  "pdf_page": 141
+ },
+ {
+  "id": "A4",
+  "set": "A",
+  "pair": 4,
+  "question_en": "Environmental Health Code: how wide may the scupper drain under the urinals of a public toilet be, at most?",
+  "question_zh": "环境卫生规范：公共厕所小便器下面的浅排水沟（scupper drain），最宽可以是多少？",
+  "expected_value": "150 mm",
+  "accepted_values": [
+   "150 mm",
+   "150mm",
+   "150",
+   "15 cm",
+   "0.15 m",
+   "150 毫米",
+   "150毫米"
+  ],
+  "clause": "2.4.3",
+  "document": "copeh2024",
+  "pdf_page": 18
+ },
+ {
+  "id": "A5",
+  "set": "A",
+  "pair": 5,
+  "question_en": "Structural inspection guidelines for engineers: what share of the floor area must be residential, at least, for a building to be inspected only every 10 years?",
+  "question_zh": "结构定期检查（工程师指南）：住宅面积至少要占楼面面积的百分之几，才可以每 10 年检查一次？",
+  "expected_value": "90%",
+  "accepted_values": [
+   "90%",
+   "90 %",
+   "90",
+   "90 percent",
+   "百分之九十"
+  ],
+  "clause": "1.3",
+  "document": "psi_engineer2024",
+  "pdf_page": 5
+ },
+ {
+  "id": "B1",
+  "set": "B",
+  "pair": 1,
+  "question_en": "Fire Code: on a construction site, how much space must be left between a battery energy storage unit and its fence?",
+  "question_zh": "消防规范：施工现场的储能电池设备，和围栏之间要留多少距离？",
+  "expected_value": "3 m",
+  "accepted_values": [
+   "3 m",
+   "3m",
+   "3",
+   "3000 mm",
+   "3000mm",
+   "3 米",
+   "3米"
+  ],
+  "clause": "10.3.2",
+  "document": "firecode2023",
+  "pdf_page": 242
+ },
+ {
+  "id": "B2",
+  "set": "B",
+  "pair": 2,
+  "question_en": "Accessibility Code: what is the smallest clear gap allowed between two bollards at the entrance to a walkway?",
+  "question_zh": "无障碍规范：人行通道入口的两根防撞柱（bollard）之间，净距最少要多少？",
+  "expected_value": "900 mm",
+  "accepted_values": [
+   "900 mm",
+   "900mm",
+   "900",
+   "0.9 m",
+   "0.9m",
+   "90 cm",
+   "900 毫米",
+   "900毫米"
+  ],
+  "clause": "4.2.3.6",
+  "document": "accessibility2025",
+  "pdf_page": 35
+ },
+ {
+  "id": "B3",
+  "set": "B",
+  "pair": 3,
+  "question_en": "Green Mark Maintainability guide: how much higher than the passage outside must the electrical room floor be, at least?",
+  "question_zh": "Green Mark 可维护性指南：配电间的地面，最少要比外面的走道高多少？",
+  "expected_value": "100 mm",
+  "accepted_values": [
+   "100 mm",
+   "100mm",
+   "100",
+   "10 cm",
+   "0.1 m",
+   "100 毫米",
+   "100毫米"
+  ],
+  "clause": "4.2.1",
+  "document": "gm_maintainability_eb",
+  "pdf_page": 152
+ },
+ {
+  "id": "B4",
+  "set": "B",
+  "pair": 4,
+  "question_en": "Environmental Health Code: what is the lowest lighting level allowed in a public toilet?",
+  "question_zh": "环境卫生规范：公共厕所的灯光照度最低要多少？",
+  "expected_value": "300 lux",
+  "accepted_values": [
+   "300 lux",
+   "300 lx",
+   "300lux",
+   "300",
+   "300 勒克斯"
+  ],
+  "clause": "2.3",
+  "document": "copeh2024",
+  "pdf_page": 17
+ },
+ {
+  "id": "B5",
+  "set": "B",
+  "pair": 5,
+  "question_en": "Structural inspection guidelines for engineers: in a 25-year-old residential block, what share of the flats must be entered and inspected, at least?",
+  "question_zh": "结构定期检查（工程师指南）：一栋楼龄 25 年的住宅楼，最少要进入百分之几的住户单位检查？",
+  "expected_value": "20%",
+  "accepted_values": [
+   "20%",
+   "20 %",
+   "20",
+   "20 percent",
+   "百分之二十"
+  ],
+  "clause": "4.3.1",
+  "document": "psi_engineer2024",
+  "pdf_page": 8
+ }
+]

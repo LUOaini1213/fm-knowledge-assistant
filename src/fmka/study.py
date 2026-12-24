@@ -102,6 +102,13 @@ def read_questions(path, documents, per_set=PER_SET, pages=None):
 
 
 @lru_cache(maxsize=1)
+def cited_by_page():
+    """Ids of the documents whose clause numbers the tool does not read. It shows their PDF page instead."""
+    sources = [s for path in (ROOT / "sources.json", demo.SOURCES) for s in json.loads(path.read_text(encoding="utf-8"))]
+    return {s["id"] for s in sources if not s.get("numbered")}
+
+
+@lru_cache(maxsize=1)
 def official_documents():
     """({document ids}, {document id: number of pages}) of the official documents; pages only for PDFs on this computer."""
     import pymupdf
@@ -145,9 +152,21 @@ _LIMIT_WORDS = re.compile(r"^(?:onceevery|atleast|atmost|notlessthan|notmorethan
                           r"about|every|[≥≤><=~]+)+")
 
 
+_SHORT = {short: re.compile(rf"(?<=\d)(?:{words})\b") for short, words in {
+    "mm": "milli ?met(?:re|er)s?", "cm": "centi ?met(?:re|er)s?", "m": "met(?:re|er)s?", "l": "lit(?:re|er)s?",
+    "%": "per ?cents?", "lux": "lx", "second": "seconds|secs?", "minute": "minutes|mins?", "hour": "hours|hrs?|h", "day": "days",
+    "week": "weeks", "month": "months", "year": "years|yrs?"}.items()}
+_LIMIT_AFTER = re.compile(r"(?<=.)(?:orless|ormore|max\.?)$")
+
+
 def plain_value(text):
-    """"At least 1,200 MM." -> "1200mm": spelling differences that do not change the value are removed."""
-    text = re.sub(r"[\s,]", "", unicodedata.normalize("NFKC", text).lower()).rstrip(".")
+    """"At least 1,200 Millimetres." -> "1200mm": spelling differences that do not change the value are removed."""
+    text = re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", unicodedata.normalize("NFKC", text).lower()).strip().rstrip(".")
+    text = re.sub(r"(?<=\d)\s+", "", re.sub(r"(\d\.\d*?)0+(?!\d)", r"\1", text))   # 1.20 m -> 1.2m, 3.0 m -> 3.m
+    text = re.sub(r"(?<=\d)\.(?!\d)", "", text)                                      # 3.m -> 3m
+    for short, words in _SHORT.items():
+        text = words.sub(short, text)
+    text = _LIMIT_AFTER.sub("", re.sub(r"[\s,]", "", text))
     return _LIMIT_WORDS.sub("", text) or text
 
 
@@ -155,38 +174,68 @@ def value_is_right(typed, question):
     return plain_value(typed) in {plain_value(v) for v in question["accepted_values"]}
 
 
+_PAGE = re.compile(r"(?:\bpdf\s*)?(?:\b(?:page|pg|p)\b\.?|第)\s*(\d+)\s*页?")
+
+
 def clause_is_right(typed, question):
-    """The clause number must match. "2.2.7a." is right for "2.2.7"; "2.2" is not. Pages are written "p. 8"."""
-    def number(text):
+    """The clause number must match. "2.2.7a." is right for "2.2.7"; "2.2" is not.
+
+    In a document whose clause numbers the tool does not read, the PDF page ("p. 141") is right as well, in both halves.
+    Otherwise a person who types what the tool shows would be marked wrong, and only the tool would lose by it.
+    """
+    def place(text):
+        """(clause number or "", PDF page or None) of "3.4.1", "Annex 3A", "p. 141" or "3.4.1, p. 141"."""
         text = unicodedata.normalize("NFKC", text).lower()
-        found = re.search(r"\d+(?:\.\d+)*", text)
-        annex = re.search(r"(annex|appendix)\s*([\d.]*[a-z]?)\b", text)
-        return annex[1][:5] + annex[2] if annex else found[0] if found else ""
-    return bool(number(typed)) and number(typed) == number(question["clause"])
+        page = _PAGE.search(text)
+        rest = _PAGE.sub(" ", text)
+        annex, found = re.search(r"(annex|appendix)\s*([\d.]*[a-z]?)\b", rest), re.search(r"\d+(?:\.\d+)*", rest)
+        return annex[1][:5] + annex[2] if annex else found[0] if found else "", int(page[1]) if page else None
+    (number, page), (right_number, right_page) = place(typed), place(question["clause"])
+    if number and right_number:
+        by_page = question["document"] in cited_by_page()
+        return number == right_number or (by_page and page is None and number == str(question["pdf_page"]))
+    if right_page is not None:  # the question file itself names a page: "p. 8"
+        return right_page == (int(number) if number.isdigit() else page)
+    return page == question["pdf_page"] and question["document"] in cited_by_page()
 
 
 # ---------- one person's file ----------
+def fingerprint(steps):
+    """Tells two versions of the questions apart. accepted_values is left out: a spelling may be added at any time."""
+    questions = [{k: v for k, v in s["question"].items() if k != "accepted_values"} for s in steps]
+    return sha256(json.dumps(questions, sort_keys=True).encode()).hexdigest()[:16]
+
+
+def read_events(path):
+    """(events, number of lines that cannot be read). A power cut can leave half a line; the others still count."""
+    events, broken = [], 0
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines() if path.exists() else []:
+        try:
+            if line.strip():
+                events.append(json.loads(line))
+        except ValueError:
+            broken += 1
+    return events, broken
+
+
 class Session:
     """The steps of one person, read from and written to their file."""
 
     def __init__(self, code, steps, folder=None, clock=time.time):
         self.code, self.steps, self.clock = code, steps, clock
         self.path = Path(folder or ANSWERS) / f"{code}.jsonl"
-        self.events = [json.loads(line) for line in self.path.read_text(encoding="utf-8").splitlines()
-                       if line.strip()] if self.path.exists() else []
-        if self.events and self.events[0]["questions"] != self._fingerprint():
+        self.events, _ = read_events(self.path)
+        if self.events and self.events[0].get("questions") != fingerprint(steps):
             raise ValueError(f"The question files were changed after {code} started. Use a new participant code.")
-
-    def _fingerprint(self):
-        return sha256(json.dumps([s["question"] for s in self.steps], sort_keys=True).encode()).hexdigest()[:16]
 
     def _write(self, event, **data):
         """Append one line and force it to disk before anything else happens."""
         now = self.clock()
         entry = {"event": event, "at": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(now)), "t": round(now, 3), **data}
         self.path.parent.mkdir(parents=True, exist_ok=True)
+        cut_off = self.path.exists() and self.path.stat().st_size and not self.path.read_bytes().endswith(b"\n")
         with open(self.path, "a", encoding="utf-8", newline="\n") as f:
-            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+            f.write("\n" * cut_off + json.dumps(entry, ensure_ascii=False) + "\n")
             f.flush()
             os.fsync(f.fileno())
         self.events.append(entry)
@@ -198,7 +247,7 @@ class Session:
     def start(self, language):
         """Called once, after the person agreed to take part."""
         if not self.started:
-            self._write("start", participant=self.code, agreed=True, language=language, questions=self._fingerprint(),
+            self._write("start", participant=self.code, agreed=True, language=language, questions=fingerprint(self.steps),
                         order=[f"{s['condition']} {s['question']['id']}" for s in self.steps])
 
     def _answers(self):
@@ -245,6 +294,8 @@ class Session:
             shown = None
         done = self._answers()
         out = {"participant": self.code, "done": len(done) == len(self.steps), "cap": CAP_SECONDS, "open": bool(shown)}
+        if done and not shown:
+            out["last"] = done[-1]["outcome"]  # so that the page can say what happened to the question
         if done and done[-1]["practice"] and not shown:
             q = self.steps[len(done) - 1]["question"]
             out["practice_answer"] = {"value": q["expected_value"], "clause": q["clause"], "page": q["pdf_page"],
@@ -334,6 +385,9 @@ def main(argv):
     except QuestionFileError as exc:
         sys.exit("This question file cannot be used:\n" + "\n".join("  " + p for p in exc.problems))
     print(f"OK: {len(rows)} questions in {len(rows) // 2} pairs. Page numbers checked for {len(pages)} documents.")
+    if by_page := [r["id"] for r in rows if r["document"] in cited_by_page() and not _PAGE.match(r["clause"].lower())]:
+        print(f"Note on {', '.join(by_page)}: the tool shows this document by PDF page, not by clause number. The clause number "
+              "and the PDF page both count as right.")
 
 
 if __name__ == "__main__":

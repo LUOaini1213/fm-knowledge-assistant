@@ -110,7 +110,8 @@ def test_only_codes_are_accepted_never_names(code):
 # ---------- right or wrong ----------
 @pytest.mark.parametrize("typed, right", [("950mm", True), (" 950 MM. ", True), ("at least 950 mm", True), ("≥ 950", True),
                                           ("not less than 950mm", True), ("900 mm", False), ("1950", False), ("", False),
-                                          ("950 or 900", False)])
+                                          ("950 or 900", False), ("950 millimetres", True), ("950 millimeter", True), ("950.0 mm", True), ("950mm or less", True),
+                                          ("max. 950 mm", True), ("950 metres", False), ("95 mm", False)])
 def test_typed_values(typed, right):
     assert value_is_right(typed, question("x", "A", 1)) is right
 
@@ -121,6 +122,43 @@ def test_typed_values(typed, right):
     ("page 8", "p. 8", True), ("", "2.2.7", False)])
 def test_typed_clauses(typed, expected, right):
     assert clause_is_right(typed, question("x", "A", 1, clause=expected)) is right
+
+
+@pytest.mark.parametrize("typed, accepted, right", [
+    ("3 metres", "3 m", True), ("3.0 m", "3 m", True), ("30 m", "3 m", False), ("3.05 m", "3 m", False), ("1.20 meters", "1.2 m", True),
+    ("1,000 litre", "1000 L", True), ("90 per cent", "90%", True), ("45 min", "45 minutes", True), ("4 months", "4 month", True),
+    ("100 mm", "10 mm", False), ("1,2 m", "12 m", True)])
+def test_units_may_be_written_out(typed, accepted, right):
+    assert value_is_right(typed, question("x", "A", 1, accepted_values=[accepted])) is right
+
+
+@pytest.mark.parametrize("typed, right", [
+    ("PDF page 141", True), ("p. 141", True), ("141", True), ("第 141 页", True), ("3.4.1", True), ("3.4.1, p. 141", True), ("p. 141, 3.4.1", True),
+    ("p. 142", False), ("3.4", False), ("4.2.1, p. 141", False), ("", False)])
+def test_the_place_that_the_tool_shows_counts_when_it_does_not_read_clause_numbers(typed, right):
+    """The tool shows this guide by PDF page. Without this rule the tool's own answer would be marked wrong."""
+    assert clause_is_right(typed, question("x", "A", 1, clause="3.4.1", document="gm_maintainability_eb", pdf_page=141)) is right
+
+
+def test_a_page_is_not_enough_where_the_tool_shows_clause_numbers():
+    q = question("x", "A", 1, clause="5.2.4", document="firecode2023", pdf_page=130)
+    assert clause_is_right("5.2.4", q) and not clause_is_right("p. 130", q) and not clause_is_right("130", q)
+
+
+def test_the_check_command_names_questions_that_the_tool_cites_by_page(write, capsys):
+    rows = ten()
+    rows[2].update(document="gm_maintainability_eb", clause="3.4.1", pdf_page=141)
+    study.main(["check", str(write([{**r, "document": "firecode2023"} if r["document"] == CODE else r for r in rows]))])
+    out = capsys.readouterr().out
+    assert "Note on A3: the tool shows this document by PDF page" in out
+
+
+def test_the_committed_study_questions_can_be_used_and_no_result_exists():
+    """The ten questions are ready. The study has not been run: there must be no result file."""
+    rows = read_questions(study.QUESTIONS, study.official_documents()[0])
+    assert len(rows) == 10 and not (study.QUESTIONS.parent / "results.json").exists()
+    for q in rows:
+        assert value_is_right(q["expected_value"], q) and clause_is_right(q["clause"], q)
 
 
 # ---------- one person's file ----------
@@ -214,10 +252,39 @@ def test_after_twelve_steps_the_session_is_done(person):
     assert person().state()["open"] is False
 
 
+def test_the_page_is_told_how_the_last_question_ended(person):
+    assert "last" not in person().state()
+    person().show_next()
+    assert "last" not in person().state()  # a question is on the screen
+    person().answer("pa", "gave_up")
+    assert person().state()["last"] == "gave_up"
+    person().show_next()
+    person.clock.now += 1000
+    assert person().state()["last"] == "timed_out"
+
+
+def test_a_line_cut_off_by_a_power_failure_does_not_stop_anything(person):
+    person().show_next()
+    person().answer("pa", "gave_up")
+    text = person.path.read_text(encoding="utf-8")
+    person.path.write_text(text[:-30], encoding="utf-8")  # the last line, the answer, is broken
+    again = person()
+    assert study.read_events(person.path)[1] == 1 and again.state()["open"] is True
+    again.answer("pa", "answered", "950 mm", "2.2.1")
+    events, broken = study.read_events(person.path)
+    assert broken == 1 and events[-1]["value"] == "950 mm" and person().state()["open"] is False
+
+
+def test_a_spelling_may_be_added_while_somebody_takes_part(person, tmp_path):
+    steps = plan("P1", ten(accepted_values=["950 mm", "950", "0.95 m"]), [question("pa", "A", 1), question("pb", "B", 1)])
+    assert Session("P1", steps, tmp_path).started
+
+
 def test_changed_questions_are_noticed(person, tmp_path):
-    changed = plan("P1", ten(expected_value="950"), [question("pa", "A", 1), question("pb", "B", 1)])
-    with pytest.raises(ValueError, match="changed after P1 started"):
-        Session("P1", changed, tmp_path)
+    for changes in ({"expected_value": "950"}, {"question_en": "Another question?"}, {"clause": "2.2.2"}):
+        changed = plan("P1", ten(**changes), [question("pa", "A", 1), question("pb", "B", 1)])
+        with pytest.raises(ValueError, match="changed after P1 started"):
+            Session("P1", changed, tmp_path)
 
 
 # ---------- through the web page ----------
