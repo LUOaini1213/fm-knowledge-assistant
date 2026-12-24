@@ -29,7 +29,7 @@ from .search import search
 from .statements import INTRODUCES, is_title
 
 # Weights and limits of the word rules, chosen on 2026-12-24 with the development and tuning questions, before the test
-# questions were scored. docs/quoted-answers.md says how, and what happens when they are changed.
+# questions were scored. docs/quotes-by-words.md says how, and what happens when they are changed.
 WEIGHTS = {"text": 1.0, "lead": 0.8, "heading": 0.6, "title": 0.5}
 SEARCH_BONUS = 0.15    # for the clause the search ranks first; a half for the second, a third for the third, ...
 QUANTITY_BONUS = 0.10  # for a sentence with a quantity, when the question does not show which kind it asks for
@@ -185,7 +185,8 @@ class StatementIndex:
     def _is_heading(s, introducing):
         """The title of its clause, or a title without a quantity above other statements. It names a subject only."""
         title = s["heading"].split(" > ")[-1].partition(" ")[2]
-        if s["kind"] == "sentence" and s["text"] in s["heading"]:  # also a part of a question that is printed above its answer
+        own = re.sub(r"^[\d.]+\s", "", s["text"])  # "3.3.3. Condensate pipes" is the title "3.3.3 Condensate pipes"
+        if s["kind"] == "sentence" and own in s["heading"]:  # also a part of a question that is printed above its answer
             return True
         return s["kind"] != "row" and is_title(s["text"]) and (
             (bool(title) and s["text"].startswith(title))
@@ -442,7 +443,8 @@ def reference(index, s):
     place = f"{s['table']} (clause {s['clause']})" if s["table"] and clause else \
         s["table"] or (f"clause {clause}" if clause[:1].isdigit() else clause)
     title = source.get("title", s["doc_id"])
-    section = "" if s["clause"] else s["heading"].split(" > ")[-1].partition(" ")[0]  # "3.3.3" or "Q5" in a guide cited by page
+    number = re.match(r"(\d[\d.]*|Q\d+) ", s["heading"].split(" > ")[-1])  # "3.3.3" or "Q5" in a guide cited by page
+    section = number[1] if number and not s["clause"] else ""
     place = place or (f"section {section}" if section[:1].isdigit() else section)
     return {"document": s["doc_id"], "title": title, "agency": source.get("agency"), "edition": source.get("edition"),
             "clause": s["clause"] or None, "clause_ref": s["table"] or clause or None, "table": s["table"] or None,

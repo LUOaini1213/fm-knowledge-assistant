@@ -31,7 +31,9 @@ CHAPTER = re.compile(r"^(?:CHAPTER\s+(\d{1,2})\b|Chapter\s+(\d{1,2})(?::| -))\s*
 TABLE = re.compile(r"^(?:TABLE|Table)\s+(\d[\w.()]*)")
 OLD_TEXT = re.compile(r"clause before amendment", re.I)
 SECTION = re.compile(r"^(\d{1,2}(?:\.\d{1,2}){0,3})\.?\s+([A-Z“(].{2,120})$")  # "3.3.3 Condensate pipes" in a guide cited by page
+PART = re.compile(r"^(?:CHAPTER|SECTION|PART|ANNEX|APPENDIX) \w+\b(?!\.)", re.I)  # "SECTION 3 - MECHANICAL SYSTEM"
 QUESTION, ANSWER = re.compile(r"^(Q\d{1,3})\b[\s.:]*(.*)$"), re.compile(r"^A\d{1,3}\b")
+CAPTION = re.compile(r"(?:Figure|Table|Diagram|Photo) \d", re.I)
 CELLS = re.compile(rf" \| |{HEADER_JOIN}")
 CONTENTS_LINE = re.compile(r"[.…]{4,}[\s|]*(?:\d{1,3}|[ivxl]{1,6})$")  # "2.1 Doors ........ 14"
 _TOKEN = r"(?:[a-z]|[ivx]{1,5}|\d{1,2})"
@@ -289,13 +291,17 @@ def label_sections(rows):
     """Set the printed section titles of every row of a document that is cited by page.
 
     A title is set in bold or large letters and starts with a number that comes later than the last one: "3.3.3 Condensate
-    pipes". In a document of questions and answers the question is the title of its answer.
+    pipes". "CHAPTER 2" and titles in still larger letters end the section above them and start to count again. In a
+    document of questions and answers the question is the title of its answer.
     """
     letters = Counter()
     for row in rows:
         letters[row.size] += len(row.text)
     body, titles, section, wraps = letters.most_common(1)[0][0], {}, [], None
     last = {True: (0,), False: (0,)}  # the last title of a whole chapter, and of a part of a chapter
+    chapter_size = 1.25 * body
+    plain = lambda row: re.sub(r"\(.*?\)|[^a-z]", "", row.text.lower())
+    often = {text for text, n in Counter(map(plain, rows)).items() if n > 2}  # "Assessment (1 point)" is a part of many sections
     asks = sum(bool(ANSWER.match(row.text)) for row in rows) > 2  # "Q1" can also stand in a drawing
     for row in rows:
         strong = row.bold or row.size > 1.05 * body  # never in a drawn table, whose rows have no size
@@ -308,6 +314,7 @@ def label_sections(rows):
             section[0] += " " + row.text
         elif m and last[whole] < number and number[0] <= last[whole][0] + 1 and (row.size > 1.05 * body or not whole):
             last[whole], titles[number] = number, m[2]
+            chapter_size = row.size if whole else chapter_size
             known = [number[:i] for i in range(1, len(number)) if number[:i] in titles and (i > 1 or number[:1] == last[True])]
             section = [f"{'.'.join(map(str, n))} {titles[n]}" for n in known + [number]]
             wraps = (row.size, number) if len(m[2]) > 40 else None
@@ -316,6 +323,9 @@ def label_sections(rows):
             titles[wraps[1]] += " " + row.text
             section[-1] += " " + row.text
             wraps = None
+        elif strong and (PART.match(row.text) or (row.size > 1.05 * chapter_size and row.text[0].isupper() and is_title(row.text.rstrip(":"))
+                                                  and not CAPTION.match(row.text) and plain(row) not in often)):
+            section, wraps, last[True] = [row.text], None, (0,)
         else:
             wraps = None
         row.section = section

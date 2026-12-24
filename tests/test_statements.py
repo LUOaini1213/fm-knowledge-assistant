@@ -324,6 +324,21 @@ def test_printed_section_titles_are_the_heading_of_the_sentences_below_them(tmp_
     assert find(found, "Lids").page == 2 and find(found, "Pipes shall").line_to < find(found, "Lids").line_from
 
 
+def test_a_larger_title_without_a_number_ends_the_section_above_it(tmp_path):
+    """Otherwise the annex of a guide would be cited as its last section."""
+    found = pages_of(tmp_path, [(60, "1 Drains", 13), (90, "Pipes shall fall at least 1:100.", 10), (120, "Requirement Tables", 16),
+                                (150, "Hotels need two pipes.", 10), (180, "SECTION 2 - PUMPS", 13), (205, "Pumps shall be dry.", 10), (230, "1 Noise", 13), (260, "Pumps shall be quiet.", 10),
+                                (290, "Figure 4 Typical pump", 16), (320, "Fans shall be quiet.", 10)] + BODY,
+                     [(60 + 60 * n, words, size) for n, (words, size) in enumerate(
+                         [("Assessment (1 point)", 16), ("One point is given.", 10), ("Assessment (2 points)", 16), ("Two points are given.", 10),
+                          ("Assessment (3 points)", 16), ("Three points are given.", 10)])] + BODY)
+    heading = {s.text: s.heading for s in found}
+    assert heading["Pipes shall fall at least 1:100."] == "1 Drains" and heading["Hotels need two pipes."] == "Requirement Tables"
+    assert heading["Pumps shall be dry."] == "SECTION 2 - PUMPS"
+    assert heading["Pumps shall be quiet."] == heading["Fans shall be quiet."] == "1 Noise", "a new chapter starts to count again"
+    assert heading["Two points are given."] == "1 Noise", "a title that comes back in many sections is no section"
+
+
 def test_a_question_is_the_title_of_its_answer_also_on_the_next_page(tmp_path):
     found = pages_of(tmp_path, [(60, "Q1 I own a flat. Can I ask", 10), (76, "my own engineer?", 10), (100, "A1 No.", 10)] + BODY,
                      [(60, "All owners appoint one engineer.", 10), (90, "Q2 Who pays?", 10), (110, "A2 The owners pay.", 10),

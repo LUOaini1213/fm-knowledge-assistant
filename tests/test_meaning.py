@@ -87,6 +87,7 @@ def test_headers_questions_and_unprinted_text_are_never_quoted():
     code = library(("a", "1.1", "What is the width of a pool ramp?"), ("a", "1.2", "Pool | Ramp and its width", {"kind": "header"}),
                    ("a", "1.5", "Ramp of the pool | Its width", {"kind": "label"}),
                    ("a", "1.6", "I own a pool ramp of some width.", {"heading": "Q1 I own a pool ramp of some width. What now?"}),
+                   ("a", "1.7", "3.1. Pool and ramp and width", {"heading": "3.1 Pool and ramp and width"}),
                    ("a", "1.3", "Pool ramp width is 2 m.", {"printed": False}), ("a", "1.4", "A ramp to a pool shall be 3 m in width."), FAR)
     result = quote(code, "broad pool ramp")  # as close to all of them
     assert clauses(result["quotes"] + result["closest"])[:2] in (["1.4"], ["1.4", "9.1"])
@@ -156,10 +157,13 @@ def test_a_named_document_is_the_only_one_that_is_quoted():
 
 def test_a_guide_without_clause_numbers_is_cited_by_its_section_and_page():
     code = library(("a", "", "Pipes shall fall at least 1:100.", {"heading": "3 Drains > 3.3 Pipes", "page": 7}),
-                   ("a", "", "A2 The owners pay for the lift.", {"heading": "Q2 Who pays?", "page": 9}), FAR)
+                   FAR)
     shown = lambda question: [q for r in [quote(code, question)] for q in r["quotes"] + r["closest"]]
     q = shown("What slope must a pipe have?")[0]
     assert (q["clause"], q["clause_ref"], q["section"], q["reference"]) == (None, None, "3.3", "Code a, section 3.3, PDF page 7")
+    code = library(("a", "", "Hotels need two pipes.", {"heading": "Requirement Tables", "page": 64}), FAR)
+    assert [(q["section"], q["reference"]) for q in shown("How many pipes does a hotel need?")][:1] == [(None, "Code a, PDF page 64")]
+    code = library(("a", "", "A2 The owners pay for the lift.", {"heading": "Q2 Who pays?", "page": 9}), FAR)
     q = next(q for q in shown("Who pays for the lift?") if q["page"] == 9)
     assert q["section"] == "Q2" and q["reference"] == "Code a, Q2, PDF page 9"
 
