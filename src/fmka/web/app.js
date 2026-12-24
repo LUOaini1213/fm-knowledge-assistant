@@ -188,16 +188,20 @@ function wholeClause(q) {
   return details;
 }
 
+/** "Clause 4.2", "Table 5", "Annex 3A", or "No clause number, PDF page 8". */
+function placeName(q) {
+  if (!q.clause_ref) return t("no_clause", { page: q.page });
+  return /^\d/.test(q.clause_ref) ? t("clause", { ref: q.clause_ref }) : q.clause_ref;
+}
+
 function card(q) {
-  const reference = q.clause_ref || `PDF page ${q.page}`;
-  const name = q.clause_ref ? (q.table || /^(Annex|Appendix)/.test(q.clause_ref) ? q.clause_ref : t("clause", { ref: q.clause_ref }))
-    : t("no_clause", { page: q.page });
   return element("li", {},
     quotation(q),
     element("p", { class: "note" }, t("note")),
     q.not_in_quote.length ? element("p", { class: "check" }, t("missing", { words: q.not_in_quote.join(", ") })) : null,
-    element("p", { class: "where" }, element("strong", { class: "number" }, name), copyButton(reference), pdfLink(q)),
-    element("p", { class: "small" }, `${q.agency}, ${q.title} (${q.edition})`,
+    element("p", { class: "where" }, element("strong", { class: "number" }, placeName(q)),
+      copyButton(q.clause_ref || `PDF page ${q.page}`), pdfLink(q)),
+    element("p", { class: "small" }, `${q.title} (${q.edition}), ${q.agency}`,
       q.heading ? element("span", { class: "path" }, q.heading) : null),
     wholeClause(q));
 }
@@ -212,7 +216,8 @@ function showResult() {
   $("#quotes").replaceChildren(...(result ? result.quotes.map(card) : []));
   const closest = result && result.closest ? result.closest : [];
   $("#closest").hidden = !closest.length;
-  $("#closest ul").replaceChildren(...closest.map((q) => element("li", {}, `${q.reference} `, pdfLink(q))));
+  $("#closest ul").replaceChildren(...closest.map((q) => element("li", {},
+    element("strong", {}, placeName(q)), " ", pdfLink(q), element("span", { class: "path small" }, q.title))));
   if (result && corpus === "official" && result.search === "keywords") status.append(" ", t("keywords"));
 }
 
