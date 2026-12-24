@@ -218,7 +218,7 @@ def answer_spans(s, kinds, given):
     if s["kind"] == "row":
         spans = find_cells(s["text"], kinds, given)
     else:
-        spans = find_quantities(s["text"], kinds or MEASURED | {"slope"})
+        spans = find_quantities(s["text"], kinds or MEASURED | {"number"})
     return spans if spans or not kinds else None
 
 

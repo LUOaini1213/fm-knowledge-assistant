@@ -1,9 +1,12 @@
-"""Command line: fetch, build, search, ask.
+"""Command line: fetch, build, quote, search, ask.
 
-  python -m fmka.cli fetch          download the official PDFs listed in sources.json into data/raw
-  python -m fmka.cli build          parse, embed and index them into data/processed/fmka.duckdb
-  python -m fmka.cli search "..."   hybrid search with clause and page references
-  python -m fmka.cli ask "..."      cited answer (set FMKA_LLM_BASE_URL for generation; otherwise passages only)
+  python -m fmka.cli fetch                 download the official PDFs listed in sources.json into data/raw
+  python -m fmka.cli build                 parse, embed and index them into data/processed/fmka.duckdb
+  python -m fmka.cli quote "..."           the clause that answers the question, word for word
+  python -m fmka.cli quote --demo "..."    the same on the small fictional code; needs no fetch and no build
+  python -m fmka.cli search "..."          hybrid search with clause and page references
+  python -m fmka.cli ask "..."             optional: answer from a language model (set FMKA_LLM_BASE_URL; without it
+                                           only passages are shown)
 """
 import hashlib
 import json
@@ -41,6 +44,14 @@ def main(argv=None):
     elif cmd == "build":
         from .index import build
         print("chunks indexed:", build())
+    elif cmd == "quote":
+        from .quote import as_text, quote
+        if "--demo" in argv:
+            from .demo import corpus
+            print(as_text(quote(corpus(), " ".join(w for w in argv[1:] if w != "--demo"))))
+        else:
+            from .index import Index
+            print(as_text(quote(Index(), " ".join(argv[1:]))))
     elif cmd == "search":
         from .index import Index
         from .search import search

@@ -9,6 +9,9 @@ _NUMBER = r"\d+(?:,\d{3})*(?:\.\d+)?"
 _DIGITS = rf"(?<![\w.:/])(?:{_NUMBER}(?:(?:\s?[-–+]\s?|\s(?:and|or|to)\s){_NUMBER})?|[½¼¾])"  # also "460 to 480"
 _WORDS = r"\b(?:half an?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)"
 _TIME = r"(?:hours?|hrs?|h|minutes?|mins?|seconds?|secs?|years?|yearly|months?|weeks?|days?)\b"
+# "Table 4", "Cl.4.2", "Class 1" and "SS 578" are names, not quantities.
+_NOT_A_NAME = "".join(rf"(?<!{w})" for w in ("Table ", "Figure ", "Diagram ", "Class ", "Chapter ", "Part ", "lause ", "lauses ",
+                                             "Section ", r"[Cc]l\.", r"[Cc]l\. ", "[A-Z] "))
 UNITS = {
     "length": _DIGITS + r"\s?(?:mm|cm|km|m|millimet(?:re|er)s?|met(?:re|er)s?)\b(?!/)",
     "area": _DIGITS + r"\s?(?:m2|m²|sq ?m|square met(?:re|er)s?)\b",
@@ -25,17 +28,17 @@ UNITS = {
     "power": _DIGITS + r"\s?(?:kWh|MWh|kW|W)\b",
     "money": r"\$\s?" + r"\d[\d,.]*",
     "slope": r"\b1\s?:\s?\d+(?:\.\d+)?\b|\b1 in \d+\b|" + _DIGITS + r"\s?(?:[°º](?!\s?C)|degrees\b)",
-    # a bare number in front of a noun, but not the number of a table, class or standard
-    "count": "".join(rf"(?<!{w} )" for w in ("Table", "Figure", "Diagram", "Class", "Chapter", "Part", "lause", "Section", "[A-Z]"))
-             + rf"{_DIGITS}(?:\s(?:persons?|people|occupants?|storeys?|points?)\b"
+    # a bare number in front of a noun: "25 persons", "two exits"
+    "count": _NOT_A_NAME + rf"{_DIGITS}(?:\s(?:persons?|people|occupants?|storeys?|points?)\b"
                rf"|(?=\s(?!{_TIME}|(?:and|or|of|to|for|in|at|by|as|per|metres?)\b)[a-z]{{3,}}))|{_WORDS}\b(?![ -]{_TIME})",
+    "number": _NOT_A_NAME + r"(?<![\w.:/])\d+\.\d+(?!\.?\w|\s?[:/%°º²³]|\s(?:mm|cm|m|km|kg|sq)\b)",  # a ratio or factor: "1.45"
     "standard": r"\b(?:SS|BS|EN|ISO|IEC|ASTM|NFPA|UL|AS|CP)(?:\s(?:EN|ISO|IEC|CP))*\s?[A-Z]?\d[\w.:-]*\w",
 }
 UNITS = {kind: re.compile(pattern) for kind, pattern in UNITS.items()}
-MEASURED = set(UNITS) - {"count", "standard"}  # a number with a unit
+MEASURED = set(UNITS) - {"count", "number", "standard"}  # a number with a unit
 
 _BEFORE = re.compile(
-    r"(?:(?:(?:not|no|nor) )?(?:be )?(?:less|more|greater|higher|lower|further|longer|wider|narrower|steeper|earlier|later) than"
+    r"(?:(?:(?:not|no|nor) )?(?:be )?(?:less|more|greater|higher|lower|further|longer|wider|narrower|deeper|taller|steeper|faster|earlier|later|older) than"
     r"|(?:not )?exceed(?:s|ing)?|at least|at most|up to|(?:a )?(?:minimum|maximum)(?: of)?|min\.?|max\.?|within|once every|every"
     r"|between|above|below|[≥≤><±]=?)\s*$", re.I)
 
@@ -54,7 +57,8 @@ ASKS = [(re.compile(pattern, re.I), set(kinds.split())) for pattern, kinds in (
     (r"\bhow loud|\bnoise|\bsound level", "sound"), (r"\b(?:gradient|slope|steep(?:est)?)\b", "slope"),
     (r"\bvolume\b|\bhow much water", "volume"), (r"\bforce\b|\bhow (?:heavy|strong)|(?<!occupant )\bload\b|\bweight", "force pressure"),
     (r"\bspeed\b|\bhow fast", "speed"), (r"\bpower\b|\benergy use", "power"),
-    (r"\b(?:cost|price|fee|fine|penalty)\b", "money percent"), (r"\b(?:which|what)(?: \w+)? standards?\b", "standard"))]
+    (r"\b(?:cost|price|fee|fine|penalty)\b", "money percent"), (r"\b(?:factor|ratio|coefficient)\b", "number percent slope power"),
+    (r"\b(?:which|what)(?: \w+)? standards?\b", "standard"))]
 _SOME_LIMIT = re.compile(r"\b(?:minimum|maximum|least|most|lowest|highest|smallest|largest|shortest|longest|limit|how much)\b", re.I)
 _GIVEN = re.compile(r"\w+ (?:(?:of|is|to|at|over|above|exceeding|more than|up to|a) )*(?:"
                     + "|".join(UNITS[k].pattern for k in sorted(MEASURED)) + ")")
@@ -93,8 +97,8 @@ def find_cells(row, kinds, given=()):
         numbers = re.findall(r"\d+(?:[.:]\d+)*", cell.replace(",", ""))
         if i and numbers and not set(numbers) & set(given):
             spans = find_quantities(cell, kinds & MEASURED)
-            if not spans and kinds & MEASURED and find_quantities(cell, MEASURED):
-                pass  # "6 h" cannot answer "how deep"
+            if kinds and not spans and find_quantities(cell, MEASURED):
+                pass  # "6 h" cannot answer "how deep" or "how many"
             elif len(cell.split()) <= 5:
                 short.append((at, at + len(cell)))
                 spans = spans and [(0, len(cell))]

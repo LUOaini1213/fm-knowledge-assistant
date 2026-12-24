@@ -59,7 +59,7 @@ def test_not_found_shows_no_quote_but_the_closest_clauses(code, question):
 def test_a_number_in_the_question_finds_its_table_row(code):
     q = quote(code, "How many exits does a site office for 45 people need?")["quotes"][0]
     assert q["clause_ref"] == "Table 2.2A" and q["sentences"][0]["text"] == "21 - 60 | 2 | 25 m"
-    assert marked(q)[0] == "2"
+    assert marked(q) == ["2"]
     assert q["reference"].endswith("Table 2.2A (clause 2.2), PDF page 3")
 
 
@@ -163,6 +163,12 @@ def test_plain_text_for_the_command_line(code):
     assert "clause 3.1.2c.(2), PDF page 5" in text and "> (2) have a clear width of at least 900 mm." in text
     assert text.endswith(rules.NOTE)
     assert as_text(quote(code, "How many parking spaces are needed?")) == rules.NOT_FOUND
+
+
+def test_command_line_on_the_fictional_code(capsys):
+    from fmka import cli
+    cli.main(["quote", "--demo", "How wide must the entrance door be?"])
+    assert "clause 2.2.1, PDF page 3" in capsys.readouterr().out
 
 
 def test_every_rule_is_a_named_number():

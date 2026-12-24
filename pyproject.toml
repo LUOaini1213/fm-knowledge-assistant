@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "fmka"
 version = "0.1.0"
-description = "Cited clause search with abstention over Singapore building and FM codes, with a quantity/citation answer guard"
+description = "Finds the clause of a Singapore building or FM code that answers a question and quotes it word for word"
 readme = "README.md"
 # Tested with Python 3.11 (CI, Dockerfile). Dependencies stay in requirements.txt / requirements-ci.txt;
 # install them first, then `pip install -e . --no-deps` makes `python -m fmka.cli` work from any directory.
@@ -13,3 +13,6 @@ requires-python = ">=3.11"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+fmka = ["web/*", "demo_code/*"]

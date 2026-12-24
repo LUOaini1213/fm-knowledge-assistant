@@ -20,6 +20,7 @@ from fmka.quantity import MEASURED, asked_kinds, find_cells, find_quantities
     ("What does a permit cost?", {"money", "percent"}),
     ("How long must the handle be?", {"length", "time"}),           # a length or a duration: both can answer
     ("How large must the opening be?", {"area", "length", "percent"}),
+    ("What K factor must the sprinkler have?", {"number", "percent", "slope", "power"}),
     ("Who may sign the report?", set()),                             # not a quantity
     ("Where may a loading area be placed?", set()),                  # "area" is part of a name here
 ])
@@ -49,6 +50,8 @@ def test_a_quantity_given_in_the_question_is_not_the_asked_one():
     ("comply with SS 578 and Cl.2.3.9", {"standard"}, ["SS 578"]),
     ("see Table 4 and Cl.2.3.9 of SS 578 for details", MEASURED | {"count"}, []),
     ("2 kN/m2 is not 2 m", {"length"}, ["2 m"]),
+    ("the K factor shall be 11.5. See clause 9.2, Cl.4.2 and Table 5.1", {"number"}, ["11.5"]),
+    ("a width of 1.5 m, 2.5% or 0.65 mm", {"number"}, []),
 ])
 def test_find_quantities(text, kinds, found):
     assert [text[a:b] for a, b in find_quantities(text, kinds)] == found
@@ -56,7 +59,8 @@ def test_find_quantities(text, kinds, found):
 
 @pytest.mark.parametrize("row, kinds, given, found", [
     ("51 - 200 | 2 | 1.20m", {"length"}, (), ["1.20m"]),             # the cell with the right unit
-    ("51 - 200 | 2 | 1.20m", {"count"}, (), ["2", "1.20m"]),         # a bare number has no unit to check
+    ("51 - 200 | 2 | 1.20m", {"count"}, (), ["2"]),                  # metres cannot answer "how many"
+    ("51 - 200 | 2 | 1.20m", set(), (), ["2", "1.20m"]),             # nothing is known about the question
     ("1:12 | 6000", MEASURED, ("1:12",), ["6000"]),
     ("6000 | 1:12", MEASURED, ("1:12",), []),                        # what was asked about is not the answer
     ("Pool | 6 h", {"length"}, (), []),                              # hours cannot answer "how deep"
