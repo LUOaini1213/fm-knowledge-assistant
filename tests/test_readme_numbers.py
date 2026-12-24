@@ -39,7 +39,7 @@ def test_readme_and_docs_match_results():
     (cr.README, "0 of 40 answerable questions got a shown answer", "2 of 40 answerable questions got a shown answer"),
     (cr.README, "found 72% of them in 20 test passages", "found 82% of them in 20 test passages"),
     (cr.README, "and 94% of what it listed was right", "and 99% of what it listed was right"),
-    (cr.README, "for 19 of the 28. A question", "for 25 of the 28. A question"),
+    (cr.README, "as unsure, for 19 of the 28.", "as unsure, for 25 of the 28."),
     (cr.README, "第一条引文答对 6 道", "第一条引文答对 16 道"),
     (cr.README, "was right for 11 of 20, before and after", "was right for 14 of 20, before and after"),
     (cr.README, "All 375 passages", "All 385 passages"),

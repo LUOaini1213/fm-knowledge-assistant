@@ -10,7 +10,7 @@ Ask a question about a Singapore building or facilities-management code. The too
 
 **What it does.** You ask "How wide must an exit door be?". You get the sentence of the clause that holds the answer, with the value marked. When it is not clear-cut, up to three clauses are shown to compare. When no clause is a clear match, the tool says so and shows the closest sentences, marked as unsure. Words of your question that are missing from the quoted sentence are named. This catches some wrong matches, not all.
 
-**What was measured.** 36 questions were kept hidden while the rules were made. An AI assistant wrote them in everyday words and checked the answers against the PDFs. They were scored once, then the faults that they showed were fixed, and they were scored once more ([how, and with which limits](docs/quoted-answers.md)):
+**What was measured.** 36 questions were kept hidden while the rules were made. An AI assistant wrote [them](eval/questions_hidden.jsonl) in everyday words and checked the answers against the PDFs. They were scored once, then the faults that they showed were fixed, and they were scored once more ([how, and with which limits](docs/quoted-answers.md)):
 
 | Hidden questions | First scoring | After the fixes |
 |---|---|---|
@@ -23,7 +23,7 @@ Ask a question about a Singapore building or facilities-management code. The too
 
 The percentages show how uncertain a count from so few questions is (95% intervals). The faults were known when the second column was scored, so only the first column is an independent test.
 
-So **most freely worded questions get no clear answer**. The right sentence is on the page, as a quote or marked as unsure, for 19 of the 28. A question in the words of the code does better: on 24 older test questions the first quote was right for 11 of 20, before and after the fixes. Use the tool to find the place, and read the clause before you use a value.
+So **most freely worded questions get no clear answer**. The right sentence is now on the page, as a quote or marked as unsure, for 19 of the 28. An older set went better: on 24 older test questions the first quote was right for 11 of 20, before and after the fixes. Use the tool to find the place, and read the clause before you use a value.
 
 All 375 passages that the tool showed for the development, tuning, test and hidden questions stand word for word on the PDF page that their link opens (or start there and run on to the next page).
 
@@ -99,7 +99,7 @@ The study has not been run, and there are no results. `/study` runs it on one co
 
 ```bash
 python -m pytest -q tests                # no model and no official document needed
-python eval/check_readme.py              # every number in this page and in docs/ against the result files
+python eval/check_readme.py              # the results in this page and in docs/ against the result files
 python eval/eval_claim_guard.py --check  # the checks of the optional language-model path
 python tests/mutate.py                   # plants bugs one by one; every one must fail a test
 ```
