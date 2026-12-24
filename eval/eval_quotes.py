@@ -108,7 +108,7 @@ def is_right(quotation, question):
 def score_question(index, question):
     result = rules.quote(index, question["q"])
     quotes = result["quotes"]
-    row = {"id": question["id"], "status": result["status"],
+    row = {"id": question["id"], "status": result["status"], "cover": result["cover"],
            "shown": [{"document": q["document"], "clause": q["clause_ref"], "page": q["page"]} for q in quotes]}
     if question.get("unanswerable"):
         return {**row, "answerable": False, "not_found": not quotes}, quotes
@@ -134,23 +134,25 @@ def count(rows):
 
 
 # ---------- word for word ----------
+@lru_cache(maxsize=None)
+def plain_pages(path):
+    """[(everything on the page, the page without running headers and page numbers)], both without spaces."""
+    import pymupdf
+    from fmka.parse import page_lines
+    squeeze = lambda text: re.sub(r"\s", "", text)
+    return [(squeeze(page.get_text()), squeeze("".join(lines))) for page, (_, lines) in zip(pymupdf.open(path), page_lines(path))]
+
+
 def is_printed(quotation, source, raw):
     """Does every quoted sentence stand word for word on the PDF page that the link opens (or run on to the next)?"""
-    from fmka.parse import page_lines
-    if source["file"] not in is_printed.pages:
-        is_printed.pages[source["file"]] = [re.sub(r"\s", "", "".join(lines)) for _, lines in page_lines(raw / source["file"])]
-    pages = is_printed.pages[source["file"]]
+    pages = plain_pages(raw / source["file"])
     for s in quotation["sentences"]:
-        text = "".join(pages[s["page"] - 1:s["page"] + 1])
+        here, run_on = pages[s["page"] - 1][0], "".join(text for _, text in pages[s["page"] - 1:s["page"] + 1])
         for piece in s["text"].split(" | ") if s["kind"] == "row" else [s["text"]]:
             words = re.sub(r"\s", "", piece)
-            if words not in text and not PAGE_LIKE.fullmatch(words):
+            if words not in here and words not in run_on:
                 return False
     return True
-
-
-is_printed.pages = {}
-PAGE_LIKE = re.compile(r"\d{1,3}|\W+")  # bare numbers in a table are dropped by page_lines like page numbers
 
 
 # ---------- running ----------

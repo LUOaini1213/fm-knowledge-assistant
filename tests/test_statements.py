@@ -7,7 +7,7 @@ import pytest
 
 from fmka import demo
 from fmka.parse import parse
-from fmka.statements import document_statements, label_clauses, read_rows, split_sentences
+from fmka.statements import document_statements, is_printed, label_clauses, read_rows, split_sentences
 
 SOURCE = json.loads(demo.SOURCES.read_text(encoding="utf-8"))[0]
 
@@ -46,6 +46,11 @@ def test_abbreviations_and_leading_numbers_do_not_end_a_sentence():
     assert [s for s, _ in split_sentences([("Use tiles (e.g. Granite) of min. Class 2, etc. They last.", 1)])] == [
         "Use tiles (e.g. Granite) of min. Class 2, etc. They last."]
     assert len(split_sentences([("It is 5 m. The next is 6 m.", 1)])) == 2
+
+
+def test_a_word_broken_at_its_hyphen_is_joined_again():
+    assert split_sentences([("Floors shall be non-", 1), ("slip. Doors - when", 1), ("shut - are safe.", 1)]) == [
+        ("Floors shall be non-slip.", 1), ("Doors - when shut - are safe.", 1)]
 
 
 # ---------- clause numbers ----------
@@ -102,6 +107,12 @@ def test_table_rows_keep_cells_caption_and_header(fictional):
         "TABLE 2.2A : EXITS OF SITE OFFICES", "People in the office | Number of exits | Travel distance"]
 
 
+def test_a_table_without_numbers_is_not_lost(tmp_path):
+    source = make(tmp_path, [(60, 60, "1.1 Keys"), (60, 80, "Room"), (200, 80, "Key holder"), (60, 100, "Store"), (200, 100, "Site manager")])
+    rows = [s for s in document_statements(source, tmp_path) if s.kind == "row"]
+    assert [s.text for s in rows] == ["Room | Key holder", "Store | Site manager"] and json.loads(rows[1].lead) == [["", "Room | Key holder"]]
+
+
 def test_text_from_before_an_amendment_is_never_a_statement(fictional):
     pages = [p.get_text() for p in pymupdf.open(demo.PDF)]
     assert any("not less than 800 mm" in p for p in pages)  # it is printed in the amendment table
@@ -109,10 +120,29 @@ def test_text_from_before_an_amendment_is_never_a_statement(fictional):
 
 
 def test_every_statement_is_printed_on_its_page(fictional):
+    assert all(s.printed for s in fictional)
     pages = [re.sub(r"\s", "", p.get_text()) for p in pymupdf.open(demo.PDF)]
     for s in fictional:
         for piece in s.text.split(" | "):
             assert re.sub(r"\s", "", piece) in pages[s.page - 1] + (pages[s.page] if s.page < len(pages) else ""), s.text
+
+
+def test_skipped_pages_are_not_read(fictional):
+    assert min(s.page for s in fictional) == 2  # page 1 is the title page
+
+
+def test_words_that_the_page_prints_elsewhere_are_marked(tmp_path):
+    """The two pieces stand side by side but belong to different text; read as one line they form a new sentence."""
+    source = make(tmp_path, [(60, 60, "1.1 Doors"), (130, 80, "at least 900 mm wide."), (60, 80, "The hall door is")])
+    s = document_statements(source, tmp_path)[-1]
+    assert (s.text, s.printed) == ("The hall door is at least 900 mm wide.", False)
+
+
+def test_words_in_another_order_are_not_word_for_word():
+    pages = ["Thestairis900mmwide.Itstandsatthe", "northsideofthehall."]
+    assert is_printed("The stair is 900 mm wide.", 1, pages) and is_printed("It stands at the north side of the hall.", 1, pages)
+    assert not is_printed("The stair is wide.", 1, pages) and not is_printed("The stair is 900 mm wide.", 2, pages)
+    assert is_printed("The stair | 900 mm | 2 | -", 1, pages) and not is_printed("The stair | 800 mm", 1, pages)
 
 
 def test_the_committed_pdf_is_drawn_from_the_committed_text(tmp_path):
@@ -158,6 +188,14 @@ def test_a_note_beside_its_text_is_not_a_table(tmp_path):
     source = make(tmp_path, [(60, 60, "1.1 Ramps"), (60, 80, "Note 1"), (140, 80, "Ramps of 1:25 need no handrail.")])
     note = document_statements(source, tmp_path)[-1]
     assert (note.kind, note.text) == ("sentence", "Note 1 Ramps of 1:25 need no handrail.")
+
+
+def test_a_label_beside_a_paragraph_is_not_mixed_into_it(tmp_path):
+    """The label stands at half height between the two lines of the text beside it."""
+    source = make(tmp_path, [(60, 60, "1.1 Heat"), (200, 80, "Heat shall be taken back from exhaust air where"), (60, 88, "Heat recovery"),
+                             (200, 96, "the supply air is heated.")])
+    texts = [s.text for s in document_statements(source, tmp_path)]
+    assert "Heat shall be taken back from exhaust air where the supply air is heated." in texts and "Heat recovery" in texts
 
 
 def test_running_headers_and_page_numbers_are_not_rows(tmp_path):

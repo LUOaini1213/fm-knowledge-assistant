@@ -39,6 +39,8 @@ def fetch():
 def main(argv=None):
     argv = argv or sys.argv[1:]
     cmd = argv[0] if argv else "help"
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")  # a console that cannot show one sign must not stop the answer
     if cmd == "fetch":
         fetch()
     elif cmd == "build":

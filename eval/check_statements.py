@@ -1,10 +1,11 @@
-"""Check the places inside a clause ("9.7.2a.(3)") against the cross-references that the codes print themselves.
+"""Two checks of statements.py on the official documents; the result file holds counts and clause numbers only.
 
-The Fire Code and the Accessibility Code often point to a part of a clause: "Cl.2.2.13b.(7)(c)", "clause 6.5.3(a)". If
-statements.py reads the lists of a clause rightly, every such part exists under the same name. The result file holds
-counts and clause numbers only.
+1. Places inside a clause ("9.7.2a.(3)") against the cross-references that the codes print themselves. The Fire Code and
+   the Accessibility Code often point to a part of a clause: "Cl.2.2.13b.(7)(c)", "clause 6.5.3(a)". If the lists of a
+   clause are read rightly, every such part exists under the same name.
+2. How many statements do not stand word for word in the plain text of their page. These are never quoted.
 
-python eval/check_places.py     needs the official PDFs; writes eval/results/clause_places.json
+python eval/check_statements.py     needs the official PDFs; writes eval/results/statements.json
 """
 import json
 import re
@@ -29,9 +30,12 @@ def compare(statements, pattern):
 
 
 def main():
-    sources = {s["id"]: s for s in json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))}
-    result = {doc: compare(document_statements(sources[doc], ROOT / "data" / "raw"), pattern) for doc, pattern in PRINTED.items()}
-    out = ROOT / "eval" / "results" / "clause_places.json"
+    sources = json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))
+    statements = {s["id"]: document_statements(s, ROOT / "data" / "raw") for s in sources}
+    result = {"places": {doc: compare(statements[doc], pattern) for doc, pattern in PRINTED.items()},
+              "statements": {doc: {"read": len(rows), "never_quoted": sum(not s.printed for s in rows)}
+                             for doc, rows in statements.items()}}
+    out = ROOT / "eval" / "results" / "statements.json"
     out.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(result, indent=1))
 

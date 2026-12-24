@@ -104,7 +104,8 @@ class StatementIndex:
         self.abbreviations = read_abbreviations([s["text"] for s in statements])
         self.titles = {doc: self.stems(title) for doc, title in titles.items()}
         n = len(statements)
-        self.doc = np.array([s["doc_id"] for s in statements], dtype=object)
+        documents = np.array([s["doc_id"] for s in statements], dtype=object)
+        self.of_document = {doc: documents == doc for doc in titles}
         self.line_from = np.array([s["line_from"] for s in statements], dtype=int)
         self.line_to = np.array([s["line_to"] for s in statements], dtype=int)
         self.has_quantity = np.array([bool(find_quantities(s["text"], MEASURED)) for s in statements], dtype=float)
@@ -134,6 +135,8 @@ class StatementIndex:
     @staticmethod
     def _usable(s):
         """Can this statement stand as an answer? Titles, captions, labels in drawings and pure lead-ins cannot."""
+        if not s["printed"]:
+            return False
         n_words, number = len(re.findall(r"[A-Za-z]{2,}", s["text"])), bool(re.search(r"\d", s["text"]))
         if s["text"].endswith(":") and not number or re.match(r"(?:Figure|Diagram|Photo) \d", s["text"]):
             return False
@@ -153,7 +156,7 @@ class StatementIndex:
             x = np.zeros(n)
             for doc, title in self.titles.items():
                 if t in title:
-                    x[self.doc == doc] = WEIGHTS["title"]
+                    x[self.of_document[doc]] = WEIGHTS["title"]
             if t in self.postings:
                 ids, weights = self.postings[t]
                 x[ids] = weights
@@ -164,7 +167,7 @@ class StatementIndex:
             weight_in[t] = x
         bonus, searched = np.zeros(n), np.zeros(n, dtype=bool)
         for rank, (doc, first, last) in enumerate(clause_hits, start=1):
-            same = (self.doc == doc) & (self.line_from < last) & (self.line_to > first)
+            same = self.of_document[doc] & (self.line_from < last) & (self.line_to > first)
             bonus[same] = np.maximum(bonus[same], SEARCH_BONUS / rank)
             searched |= same
         return Scores(cover=found / np.maximum(asked, 1e-9), score=found / (sum(rarity.values()) or 1.0) + bonus,
@@ -241,7 +244,9 @@ def quote(index, question, docs=None):
     kinds, given = asked_kinds(question), re.findall(r"\d+(?:[.:]\d+)*", question.replace(",", ""))
     if not kinds:
         scores.score += QUANTITY_BONUS * table.has_quantity
-    allowed = table.usable & (scores.cover > 0) & (np.isin(table.doc, docs) if docs else True)
+    allowed = table.usable & (scores.cover > 0)
+    if docs:
+        allowed = allowed & sum((table.of_document[doc] for doc in docs if doc in table.of_document), np.zeros_like(allowed))
     if action := asked_action(question):
         allowed = allowed & (scores.weight_in[action] > 0)
 
@@ -255,7 +260,8 @@ def quote(index, question, docs=None):
               "search": "hybrid" if mode == "hybrid" else "keywords"}
     ranked = [(found[0], with_second_part(table.rows, scores, found[0], found[1:])) for found in ranked]
     top, top_parts = ranked[0] if ranked else (None, [])
-    if not ranked or scores.cover_of(top_parts) < (MIN_COVER if scores.searched[top] else SURE_COVER):
+    result["cover"] = round(float(scores.cover_of(top_parts)), 3) if ranked else 0.0
+    if not ranked or result["cover"] < (MIN_COVER if scores.searched[top] else SURE_COVER):
         result["closest"] = [reference(index, table.rows[best]) for best, _ in ranked]
         return result
     for best, parts in ranked:

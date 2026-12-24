@@ -1,5 +1,7 @@
 """Quoted answers on the fictional code: right clause, exact words, marked quantity, honest "not found"."""
+import io
 import json
+import sys
 
 import pandas as pd
 import pytest
@@ -72,7 +74,7 @@ def test_the_old_text_of_an_amended_clause_is_not_quoted(code):
 def small(*statements, titles=None, search=True):
     """A corpus of made-up statements: (clause, text, lead). Every clause is one chunk, so the search can find it."""
     rows = [{"doc_id": "code", "clause": c, "path": "", "table": "", "heading": "", "page": 1, "kind": "sentence",
-             "lead": json.dumps(lead), "mark": mark, "text": text, "line_from": n, "line_to": n + 1}
+             "lead": json.dumps(lead), "mark": mark, "text": text, "printed": True, "line_from": n, "line_to": n + 1}
             for n, (c, text, lead, mark) in enumerate((*s, *([], "")[len(s) - 2:]) for s in statements)]
     chunks = pd.DataFrame([{"doc_id": "code", "clause": r["clause"], "heading": "", "page": 1, "line_from": r["line_from"],
                             "line_to": r["line_to"], "text": r["text"] if search else "nothing here"} for r in rows])
@@ -127,9 +129,43 @@ def test_an_interval_for_another_action_is_no_answer():
     assert quote(code, "How often must a refuse chute be cleaned?")["status"] == "found"
 
 
+def test_a_missing_word_for_the_measure_is_no_sign_of_a_bad_match():
+    code = small(("1.1", "The gate shall be at least 900 mm."), ("2.1", "The roof shall be cleaned often."), ("3.1", "Paths shall be dry."))
+    assert quote(code, "How wide must the gate be?")["quotes"][0]["clause"] == "1.1"
+
+
+def test_rare_words_count_more_than_common_ones():
+    """Every clause is about doors; "hospital" decides, although "door" and "store" both match in the other clause."""
+    others = [(f"{n}.1", f"The door of store {n} shall be at least 700 mm wide.") for n in range(1, 9)]
+    code = small(*others, ("9.1", "In a hospital it shall be at least 1200 mm wide."))
+    assert quote(code, "How wide must the door of a hospital store be?")["quotes"][0]["clause"] == "9.1"
+
+
+def test_a_quantity_is_preferred_when_the_question_does_not_show_its_kind():
+    code = small(("1.1", "The turning area of a lorry shall be kept free."), ("2.1", "The turning area of a lorry shall be 9 m across."))
+    assert quote(code, "What turning area does a lorry need?")["quotes"][0]["clause"] == "2.1"
+    assert quote(code, "Which turning does a lorry take?")["quotes"][0]["clause"] == "2.1"
+
+
+def test_the_clause_that_the_search_ranks_first_wins_a_tie():
+    text = "The stair shall be at least 900 mm wide."
+    code = small(("1.1", text), ("2.1", text))
+    code.bm25.top = lambda query, k, allowed_ids=None: [(1, 2.0), (0, 1.0)]
+    assert [q["clause"] for q in quote(code, "How wide must the stair be?")["quotes"]] == ["2.1", "1.1"]
+    code.bm25.top = lambda query, k, allowed_ids=None: [(0, 2.0), (1, 1.0)]
+    assert [q["clause"] for q in quote(code, "How wide must the stair be?")["quotes"]] == ["1.1", "2.1"]
+
+
 def test_words_missing_from_the_quote_are_named():
     code = small(("1.1", "A cooling tower shall stand 5 m from a window."))
     assert quote(code, "How far must a cooling tower be from a balcony window?")["quotes"][0]["not_in_quote"] == ["balcony"]
+
+
+def test_text_that_is_not_printed_in_this_order_is_never_quoted():
+    code = small(("1.1", "A fire door shall be at least 900 mm wide."))
+    for row in code.statements():
+        row["printed"] = False
+    assert quote(code, "How wide must a fire door be?")["status"] == "not_found"
 
 
 def test_document_filter():
@@ -154,7 +190,7 @@ def test_whole_clause_for_reading_the_conditions(code):
     lines = whole_clause(code, "fictional_site_code", clause="2.2.1")
     assert any(line["text"].startswith("Exception:") for line in lines)
     assert [line["depth"] for line in whole_clause(code, "fictional_site_code", clause="3.1.2")][-1] == 2
-    assert len(whole_clause(code, "fictional_site_code", table="Table 2.2A")) == 3
+    assert len(whole_clause(code, "fictional_site_code", table="Table 2.2A")) == 4  # header and three rows
     assert whole_clause(code, "fictional_site_code", clause="9.9") == []
 
 
@@ -165,10 +201,13 @@ def test_plain_text_for_the_command_line(code):
     assert as_text(quote(code, "How many parking spaces are needed?")) == rules.NOT_FOUND
 
 
-def test_command_line_on_the_fictional_code(capsys):
+def test_command_line_on_the_fictional_code(capsys, monkeypatch):
     from fmka import cli
     cli.main(["quote", "--demo", "How wide must the entrance door be?"])
     assert "clause 2.2.1, PDF page 3" in capsys.readouterr().out
+    monkeypatch.setattr(sys, "stdout", io.TextIOWrapper(io.BytesIO(), encoding="ascii"))
+    monkeypatch.setattr("fmka.quote.as_text", lambda result: "at least 2 m\u00b2")
+    cli.main(["quote", "--demo", "How large must a room be?"])  # no crash on a console without "\u00b2"
 
 
 def test_every_rule_is_a_named_number():

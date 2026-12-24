@@ -5,6 +5,9 @@ its clause number, its place in the clause ("a.(3)") and the PDF page it is prin
 the page, so a list marker stays with its item and the cells of one table row stay together.
 
 Amendment tables print clauses as they were before a change. They are never turned into statements.
+
+Every statement is compared with the plain text of its page. If its words do not stand there in the same order (cells of
+a table that ran into each other, for example), it is marked and never quoted.
 """
 import json
 import re
@@ -14,7 +17,7 @@ from pathlib import Path
 
 import pymupdf
 
-from .parse import PAGE_NUMBER, running_lines
+from .parse import PAGE_NUMBER, page_lines, running_lines
 
 CLAUSE_NO = re.compile(r"^(?:CLAUSE\s+)?(\d{1,2}(?:\.\d{1,3}){1,4})\.?(?=\s|$)\s*(.*)$")
 ANNEX = re.compile(r"^(ANNEX|APPENDIX)\s+(\d{0,2}(?:\.\d{1,2})?[A-Z]?)\b[\s:–-]*(.*)$")
@@ -47,6 +50,7 @@ class Statement:
     lead: str       # JSON list of [marker, words] that introduce the statement, outermost first
     mark: str
     text: str       # as printed; the cells of a table row are separated by " | "
+    printed: bool   # do these words stand in this order in the plain text of the page?
     line_from: int  # lines of the whole clause (see parse.Chunk)
     line_to: int
 
@@ -239,12 +243,15 @@ def _place(levels, marker, x):
 def paragraphs(rows, right):
     """Split the rows of one clause into paragraphs and table rows, each attached to its list item."""
     item = root = Item("", None, 0)
-    out, levels, previous, table = [], [], None, None  # table = {"caption": str, "header": [..], "body": bool}
+    out, levels = [], []
+    lines = []    # last line of each paragraph that may still go on, one per column of text
+    table = None  # {"caption": str, "header": [..], "body": bool}
 
     def add(kind, text, page, **extra):
         p = Paragraph(item, kind, [(text, page)], len(out), **extra)
         item.paragraphs.append(p)
         out.append(p)
+        return p
 
     for row in rows:
         cells = list(row.cells)
@@ -257,21 +264,23 @@ def paragraphs(rows, right):
             item = Item(marker[0], levels[-1][3] if levels else root, len(out))
             levels.append((style, value, row.x0, item))
             cells = [c for c in [cells[0][marker.end():].strip()] + cells[1:] if c]
-            previous = table = None
+            lines, table = [], None
         elif not row.starts_clause and levels and levels[-1][2] > row.x0 + 3:  # text further left ends the list item
             while levels and levels[-1][2] > row.x0 + 3:
                 levels.pop()
-            item, previous = levels[-1][3] if levels else root, None
+            item, lines = levels[-1][3] if levels else root, []
         if not cells:
             continue
         if NOTE.fullmatch(cells[0]):  # "Note 1" set in front of running text is not a table
             cells = [" ".join(cells)]
         text = " ".join(cells)
+        # A row goes on with the paragraph above it, not with text beside it: a label next to a cell of several lines.
+        above = next((ln for ln in reversed(lines) if min(row.x1, ln["x1"]) > max(row.x0, ln["x0"])), None)
         # Room for the next word at the end of the row above means that the line was broken on purpose.
-        room = previous and previous["x1"] + previous["char"] * (len(text.split()[0]) + 1.5) < right
-        runs_on = previous and not room and not END.search(previous["text"])
+        room = above and above["x1"] + above["char"] * (len(text.split()[0]) + 1.5) < right
+        runs_on = above and not room and not END.search(above["text"])
         if TABLE.match(text) and len(text) < 150 and not END.search(text) and not runs_on:
-            table, previous = {"caption": text, "header": [], "body": False}, None
+            table, lines = {"caption": text, "header": [], "body": False}, []
             continue
         if table and table["caption"] and not table["header"] and not table["body"] and len(cells) == 1 \
                 and TABLE.fullmatch(table["caption"]):  # "Table 5" with its title on the next row
@@ -280,20 +289,22 @@ def paragraphs(rows, right):
         if len(cells) > 1:
             table = table or {"caption": "", "header": [], "body": False}
             joined = " | ".join(cells)
+            add("row", joined, row.page, table=[t for t in [table["caption"]] + table["header"][-3:] if t])
             if not table["body"] and not re.search(r"\d", joined):
-                table["header"].append(joined)
+                table["header"].append(joined)  # rows without numbers at the top head the rows below them
             else:
                 table["body"] = True
-                add("row", joined, row.page, table=[t for t in [table["caption"]] + table["header"][-3:] if t])
-            previous = None
+            lines = []
             continue
         if table and row.x1 > 0.85 * right:  # running text after a table
             table = None
-        if previous and not (room and re.match(r"[A-Z“\"\d]", text) and not UNFINISHED.search(previous["text"])):
-            out[-1].parts.append((text, row.page))
+        if above and not (room and re.match(r"[A-Z“\"\d]", text) and not UNFINISHED.search(above["text"])):
+            paragraph = above["paragraph"]
+            paragraph.parts.append((text, row.page))
         else:
-            add("text", text, row.page)
-        previous = {"text": text, "x1": row.x1, "char": (row.x1 - row.x0) / len(row.text)}
+            paragraph = add("text", text, row.page)
+        lines = [ln for ln in lines if ln is not above] + [{"text": text, "x0": row.x0, "x1": row.x1, "paragraph": paragraph,
+                                                           "char": (row.x1 - row.x0) / len(row.text)}]
     return out
 
 
@@ -301,7 +312,8 @@ def split_sentences(parts):
     """[(sentence, page)] from [(words, page)]; the page is where the sentence starts."""
     text, starts = "", []
     for words, page in parts:
-        text += " " if text else ""
+        broken = re.search(r"\w-$", text) and words[:1].islower()  # "non-" at the end of a line, "slip" on the next
+        text += "" if broken or not text else " "
         starts.append((len(text), page))
         text += words
     cuts = [0] + [m.end() for m in SENTENCE.finditer(text) if re.search(r"[A-Za-z]{2}", text[:m.start()])] + [len(text)]
@@ -346,6 +358,17 @@ def _clause_statements(rows, right):
             yield marks, lead + context, "" if shown or context else p.item.mark, p.kind, p.table, text, page
 
 
+def _squeeze(text):
+    return "".join(text.split())
+
+
+def is_printed(text, page, plain_pages):
+    """Does the text stand word for word on the page, or run on to the next? Spaces and line breaks do not matter."""
+    found = "".join(plain_pages[page - 1:page + 1])
+    return all(part in found or re.fullmatch(r"\d{1,3}|\W+", part)  # parse.page_lines leaves out bare numbers
+               for part in map(_squeeze, text.split(" | ")))
+
+
 def document_statements(source, raw_dir):
     """Statements of one document. Without clause numbers every page is treated as one clause."""
     path, skip = Path(raw_dir) / source["file"], source.get("skip_pages", 0)
@@ -357,6 +380,7 @@ def document_statements(source, raw_dir):
         for m in filter(None, map(CHAPTER.match, page.get_text().splitlines())):
             titles.setdefault(m[1] or m[2], m[3].strip())
     right = sorted(r.x1 for r in rows)[int(0.95 * len(rows))]
+    plain_pages = [_squeeze("".join(lines)) for _, lines in page_lines(path)]
     sections = []
     for row in rows:
         if not sections or row.starts_clause or (not source.get("numbered") and row.page != sections[-1][0].page):
@@ -375,7 +399,7 @@ def document_statements(source, raw_dir):
             out.append(Statement(source["id"], clause, "" if name else "".join(m for m in marks if m.isascii()),
                                  f"Table {name}" if name else "", heading(clause, titles), page,
                                  "row" if kind == "row" else "sentence", json.dumps(lead, ensure_ascii=False), mark, text,
-                                 min(lines), max(lines) + 1))
+                                 is_printed(text, page, plain_pages), min(lines), max(lines) + 1))
     return out
 
 
