@@ -245,7 +245,7 @@ function wholeClause(q) {
   return details;
 }
 
-/** "Clause 4.2", "Table 5", "Annex 3A", or "No clause number, PDF page 8". */
+/** "Clause 4.2", "Table 5", "Annex 3A", or "PDF page 8 (clause number not read)". */
 function placeName(q) {
   if (!q.clause_ref) return t("no_clause", { page: q.page });
   return /^\d/.test(q.clause_ref) ? t("clause", { ref: q.clause_ref }) : q.clause_ref;
