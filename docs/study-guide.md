@@ -8,9 +8,13 @@ four-minute limit, it would take about 50 minutes.
 
 **Before the first person**
 
-1. Put the ten questions in `study/questions.json` and run `python -m fmka.study check` ([format](../study/README.md)).
+1. The ten questions are in `study/questions.json`, with the expected answers. Nobody who takes part may read that file.
+   Run `python -m fmka.study check` ([format](../study/README.md)).
 2. Start the page: `uvicorn fmka.api:app --port 8000`. Open <http://localhost:8000/study> and wait until it has loaded.
+   The first start can take several minutes.
 3. Do the trial run yourself ("Try the two practice questions"). Open one PDF and the search tool from it.
+4. The trial uses the fictional code only. So open <http://localhost:8000> too. It must say "Searching 8 official
+   documents". Ask one question and open its PDF.
 
 **For each person**
 
@@ -33,14 +37,17 @@ four-minute limit, it would take about 50 minutes.
 3. Say only this: "The clock starts when a question appears. You have four minutes. Type the value and the clause number.
    You may give up. In the PDF half you may use Ctrl+F in the PDF." Each half starts with a practice question.
 4. Do not help, do not comment, and do not look at the screen all the time.
+5. Before the second half and after each person, close all other tabs.
 
 **If something goes wrong.** Every answer is saved at once. Open `/study` again and the session goes on where it stopped.
-The clock of an open question keeps running. If somebody stops and wants the answers removed, delete the file with their
+The clock of an open question keeps running, so do not restart the program while a question is open. If somebody stops and wants the answers removed, delete the file with their
 code, for example `data/study/P3.jsonl`.
 
 **Afterwards**
 
 1. Run `python eval/analyse_study.py`. It lists answers that did not match, so that you can check the spelling by hand.
-2. Read the last lines first: they say how little five people can prove. With five people the smallest possible p-value is
+2. Read the line that starts with "How little this can prove" first. With five people the smallest possible p-value is
    0.0625, so this study cannot reach the usual limit of 0.05, even if everybody is faster with the tool.
-3. Report all measures, also when the tool was not faster. Delete `data/study` when you no longer need it.
+3. With five people, three start with the PDFs and two with the tool. People get faster with practice, and that helps the
+   tool a little. Four or eight people would be balanced.
+4. Report all measures, also when the tool was not faster. Delete `data/study` when you no longer need it.
