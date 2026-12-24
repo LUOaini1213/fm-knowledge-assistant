@@ -10,7 +10,9 @@ const TEXTS = {
     example_demo: "How wide must the entrance door be?",
     loading: "Loading the documents ...",
     searching: "Searching ...",
-    official: "Searching {n} official documents. Press / to ask again.",
+    in_english: "The documents are in English. Please ask in English.",
+    official: "Searching {n} official documents.",
+    keys: "Press / to ask again.",
     documents: "Which ones?",
     demo: "Trial with a fictional code. Nothing on this page is a real requirement.",
     use_demo: "Try the fictional code",
@@ -43,7 +45,9 @@ const TEXTS = {
     example_demo: "How wide must the entrance door be?（请用英文提问）",
     loading: "正在载入文件……",
     searching: "正在查找……",
-    official: "在 {n} 份官方文件中查找。按 / 键可再次提问。",
+    in_english: "文件是英文的，请用英文提问。",
+    official: "在 {n} 份官方文件中查找。",
+    keys: "按 / 键可再次提问。",
     documents: "是哪些文件？",
     demo: "这是虚构规范，仅供试用。本页内容都不是真实要求。",
     use_demo: "试用虚构规范",
@@ -85,7 +89,7 @@ function showCorpus() {
   const other = corpus === "demo" ? "official" : "demo";
   const documents = corpora[corpus].documents;
   if (corpus === "demo") line.append(element("strong", {}, t("demo")), " ");
-  else line.append(t("official", { n: documents.length }), " ");
+  else line.append(t("official", { n: documents.length }), " ", element("span", { class: "keys" }, t("keys")), " ");
   if (corpora[other] && corpora[other].ready) {
     line.append(element("button", { type: "button", class: "link", onclick: () => useCorpus(other) }, t(`use_${other}`)));
   } else if (corpora[other]) line.append(t("no_official"));
@@ -216,8 +220,9 @@ $("#search").addEventListener("submit", async (event) => {
   event.preventDefault();
   const question = $("#question").value.trim();
   result = null;
-  message = "searching";
+  message = /[a-z]{2}/i.test(question) ? "searching" : "in_english";
   showResult();
+  if (message === "in_english") return;
   try {
     result = await request("/quote", { question, corpus });
     message = null;

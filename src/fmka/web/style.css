@@ -54,6 +54,7 @@ table.answer td { font-size: 1.1rem; }
 .question { font-size: 1.25rem; line-height: 1.45; margin: 0.5rem 0; }
 .question, .uncopied { user-select: none; }
 .stack > * { margin-top: 0.75rem; }
+@media (pointer: coarse) { .keys { display: none; } }  /* no "/" key on a phone */
 @media (max-width: 30rem) {
   body { padding: 0.5rem 0.75rem 2rem; }
   p.answer { font-size: 1.1rem; }

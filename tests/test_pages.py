@@ -1,5 +1,7 @@
 """The two pages and the routes they use: everything local, the fictional code always available, English and Chinese."""
 import re
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -33,6 +35,13 @@ def test_pages_load_nothing_from_outside(client, path):
 def test_no_address_outside_this_computer_in_any_page_file():
     for file in WEB.iterdir():
         assert not re.search(r"https?://|//[a-z]+\.", file.read_text(encoding="utf-8").replace("// ", "")), file.name
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs node, which GitHub's runners have")
+@pytest.mark.parametrize("script", ["common.js", "app.js", "study.js"])
+def test_the_page_scripts_have_no_syntax_error(script):
+    checked = subprocess.run(["node", "--check", str(WEB / script)], capture_output=True, text=True, timeout=60)
+    assert checked.returncode == 0, checked.stderr
 
 
 @pytest.mark.parametrize("script", ["app.js", "study.js"])

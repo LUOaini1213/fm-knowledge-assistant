@@ -25,7 +25,7 @@ async function request(path, body) {
 /** Interface texts in English and Chinese. Clause text always stays as published. */
 function interfaceLanguage(texts, onChange) {
   let language = new URLSearchParams(location.search).get("lang") || localStorage.getItem("language") || "en";
-  if (!texts[language]) language = "en";
+  if (!Object.hasOwn(texts, language)) language = "en";
   const t = (key, values = {}) => texts[language][key].replace(/\{(\w+)\}/g, (_, name) => values[name]);
   t.language = () => language;
   const apply = () => {
