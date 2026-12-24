@@ -153,10 +153,10 @@ def test_the_check_command_names_questions_that_the_tool_cites_by_page(write, ca
     assert "Note on A3: the tool shows this document by PDF page" in out
 
 
-def test_the_committed_study_questions_can_be_used_and_no_result_exists():
-    """The ten questions are ready. The study has not been run: there must be no result file."""
+def test_the_committed_study_questions_can_be_used():
+    """That no result exists yet is checked with the README (test_readme_numbers.py)."""
     rows = read_questions(study.QUESTIONS, study.official_documents()[0])
-    assert len(rows) == 10 and not (study.QUESTIONS.parent / "results.json").exists()
+    assert len(rows) == 10
     for q in rows:
         assert value_is_right(q["expected_value"], q) and clause_is_right(q["clause"], q)
 
