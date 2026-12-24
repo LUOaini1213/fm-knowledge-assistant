@@ -99,6 +99,21 @@ def test_word_for_word_check_finds_a_changed_quote():
     assert not ev.is_printed(q, source, demo.FOLDER)
 
 
+def test_right_clauses_are_counted_from_the_saved_places(tmp_path, monkeypatch):
+    shown = [{"document": "code", "clause": c, "page": p} for c, p in (("1.4(a)", 8), ("Table 1.4B", 9), ("1.5", 10), (None, 12))]
+    monkeypatch.setattr(ev, "RESULTS", tmp_path)
+    monkeypatch.setattr(ev, "load_questions", lambda split: ([
+        {"id": "a", "gold": [["code", "1.4"]]}, {"id": "b", "gold": [["code", "1.4"]]}, {"id": "c", "gold": [["code", "p11"]]},
+        {"id": "d", "gold": [["code", "1.4"]]}, {"id": "u", "gold": []}], "-"))
+    (tmp_path / "quotes_dev.json").write_text(json.dumps({"rows": [
+        {"id": "a", "answerable": True, "right": [False], "shown": shown[:1]},
+        {"id": "b", "answerable": True, "right": [False, False], "shown": [shown[2], shown[1]]},
+        {"id": "c", "answerable": True, "right": [True], "shown": shown[3:]}, {"id": "d", "answerable": True, "right": [], "shown": []},
+        {"id": "u", "answerable": False, "shown": shown[:1]}]}))
+    counts = ev.right_clauses("dev")
+    assert {name: (c["k"], c["n"]) for name, c in counts.items()} == {"first": (2, 4), "first_three": (3, 4)}
+
+
 def test_the_test_questions_are_scored_once(tmp_path, monkeypatch):
     monkeypatch.setattr(ev, "RESULTS", tmp_path)
     monkeypatch.setattr(ev, "load_questions", lambda *_: pytest.fail("the test questions were loaded again"))

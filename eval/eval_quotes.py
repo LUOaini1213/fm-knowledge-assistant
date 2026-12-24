@@ -5,6 +5,7 @@ python eval/eval_quotes.py --split tuning                      the builder's own
 python eval/eval_quotes.py --split test                        test questions: scored once, after the rules were fixed
 python eval/eval_quotes.py --questions my.jsonl --out my.json  any other file in the format of eval/questions.jsonl
 python eval/eval_quotes.py --sensitivity                       development and tuning questions with every rule changed
+python eval/eval_quotes.py --clauses                           counts right clauses in the saved results; scores nothing
 
 What counts as right: the quote shows one of the expected clauses, and every expected value stands in the quoted
 sentence as a quantity (15% is not found in "15 mm"). A number in a list marker, clause number or page does not count.
@@ -212,6 +213,19 @@ def sensitivity(index):
     return {"questions": {split: len(q) for split, q in splits.items()}, "rows": rows}
 
 
+def right_clauses(split):
+    """How often a quote came from a right clause or page, whatever its sentence. Counted from the saved result file."""
+    gold = {q["id"]: q["gold"] for q in load_questions(split)[0]}
+    saved = json.loads((RESULTS / f"quotes_{split}.json").read_text(encoding="utf-8"))["rows"]
+
+    def right(shown, places):  # the saved place is written as on the page: "1.4(a)", "Table 9.7.3a" or nothing
+        number = re.match(r"(?:Table )?(\d+(?:\.\d+)+)", shown["clause"] or "")
+        return clause_is_right({**shown, "clause": number[1] if number else None}, places)
+    found = [[ok or right(shown, gold[r["id"]]) for shown, ok in zip(r["shown"], r["right"])] for r in saved if r["answerable"]]
+    return {name: {"k": k, "n": len(found), **dict(zip(("low", "high"), (round(x, 3) for x in interval(k, len(found)))))}
+            for name, k in (("first", sum(f[:1] == [True] for f in found)), ("first_three", sum(any(f) for f in found)))}
+
+
 def write(report, out):
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
@@ -225,7 +239,10 @@ def main(argv=None):
     parser.add_argument("--out", help="where to write the result")
     parser.add_argument("--keywords", action="store_true", help="without the embedding model")
     parser.add_argument("--sensitivity", action="store_true", help="change one rule at a time; never uses the test questions")
+    parser.add_argument("--clauses", action="store_true", help="count right clauses in the saved results")
     args = parser.parse_args(argv)
+    if args.clauses:
+        return write({split: right_clauses(split) for split in ("dev", "tuning", "test")}, RESULTS / "quotes_clauses.json")
     if args.sensitivity:
         from fmka.index import Index
         return write({"date": datetime.date.today().isoformat(), "commit": commit(), **sensitivity(Index())},
