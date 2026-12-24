@@ -101,9 +101,11 @@ def test_word_for_word_check_finds_a_changed_quote():
 
 def test_the_test_questions_are_scored_once(tmp_path, monkeypatch):
     monkeypatch.setattr(ev, "RESULTS", tmp_path)
+    monkeypatch.setattr(ev, "load_questions", lambda *_: pytest.fail("the test questions were loaded again"))
     (tmp_path / "quotes_test.json").write_text("{}")
-    with pytest.raises(SystemExit, match="scored once"):
-        ev.main(["--split", "test"])
+    for more in ([], ["--keywords"], ["--out", str(tmp_path / "again.json")]):
+        with pytest.raises(SystemExit, match="scored once"):
+            ev.main(["--split", "test", *more])
 
 
 def test_splits_do_not_overlap_and_tuning_never_loads_test_questions():

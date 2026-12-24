@@ -233,9 +233,9 @@ def main(argv=None):
     if bool(args.split) == bool(args.questions) or (args.questions and not args.out):
         parser.error("give --split, or --questions together with --out")
     out = Path(args.out) if args.out else RESULTS / f"quotes_{args.split}{'_keywords' if args.keywords else ''}.json"
-    if args.split == "test" and out.exists():
-        raise SystemExit(f"The test questions were already scored; see {out.name}. They are scored once, so that no rule can "
-                         "be fitted to them. Use new questions with --questions.")
+    if args.split == "test" and (scored := sorted(RESULTS.glob("quotes_test*.json"))):
+        raise SystemExit(f"The test questions were already scored; see {scored[0].name}. They are scored once, so that no "
+                         "rule can be fitted to them. Use new questions with --questions.")
     questions, fingerprint = load_questions(args.split, args.questions)
     from fmka.index import Index
     index = Index()
