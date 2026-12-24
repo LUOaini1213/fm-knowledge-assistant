@@ -2,7 +2,11 @@
 
 A statement is one sentence, list item or table row, together with the words that introduce it ("Every landing must:"),
 its clause number, its place in the clause ("a.(3)") and the PDF page it is printed on. Text is read by its position on
-the page, so a list marker stays with its item and the cells of one table row stay together.
+the page, so a list marker stays with its item and the cells of one table row stay together. Tables that are drawn with
+lines are read cell by cell (tables.py).
+
+Documents without clause numbers are cited by page. The titles that they print ("3.3.3 Condensate pipes", or the question
+"Q5 Can I ...?" above its answer) are kept as the heading, because they say what the sentences below them are about.
 
 Amendment tables print clauses as they were before a change. They are never turned into statements.
 
@@ -19,12 +23,16 @@ from pathlib import Path
 import pymupdf
 
 from .parse import PAGE_NUMBER, page_lines, running_lines
+from .tables import HEADER_JOIN, left_out, read_table
 
 CLAUSE_NO = re.compile(r"^(?:CLAUSE\s+)?(\d{1,2}(?:\.\d{1,3}){1,4})\.?(?=\s|$)\s*(.*)$")
 ANNEX = re.compile(r"^(ANNEX|APPENDIX)\s+(\d{0,2}(?:\.\d{1,2})?[A-Z]?)\b[\s:–-]*(.*)$")
 CHAPTER = re.compile(r"^(?:CHAPTER\s+(\d{1,2})\b|Chapter\s+(\d{1,2})(?::| -))\s*(.*)$")
 TABLE = re.compile(r"^(?:TABLE|Table)\s+(\d[\w.()]*)")
 OLD_TEXT = re.compile(r"clause before amendment", re.I)
+SECTION = re.compile(r"^(\d{1,2}(?:\.\d{1,2}){0,3})\.?\s+([A-Z“(].{2,120})$")  # "3.3.3 Condensate pipes" in a guide cited by page
+QUESTION, ANSWER = re.compile(r"^(Q\d{1,3})\b[\s.:]*(.*)$"), re.compile(r"^A\d{1,3}\b")
+CELLS = re.compile(rf" \| |{HEADER_JOIN}")
 CONTENTS_LINE = re.compile(r"[.…]{4,}[\s|]*(?:\d{1,3}|[ivxl]{1,6})$")  # "2.1 Doors ........ 14"
 _TOKEN = r"(?:[a-z]|[ivx]{1,5}|\d{1,2})"
 MARKER = re.compile(rf"(?:\({_TOKEN}\)|{_TOKEN}\.(?!\d)|{_TOKEN}\)|[•▪●◦➢\uf0b7])(?=\s|$|[A-Z“])")
@@ -36,6 +44,7 @@ UNFINISHED = re.compile(r"(?:\b(?:and|or|of|the|to|in|by|for|with|an?|at|on|be|t
 SENTENCE = re.compile("".join(rf"(?<!\b{re.escape(a)}\.)" for a in (
     "Cl", "cl", "No", "no", "Nos", "nos", "e.g", "i.e", "etc", "approx", "Fig", "min", "max", "vs", "sq", "Ref", "para"))
     + r"(?<=[.!?])[”\"’)]?\s+(?=[“\"(]?[A-Z])")
+INTRODUCES = re.compile(r":$|[a-z,] [–-]$")  # "Every landing must:", "a structure on a flotation system that -"
 NOTE = re.compile(r"(?:Notes?|Exceptions?|Advisory)(?:\s\d+)?:?")
 CONTINUES = re.compile(r"(?:It|This|These|Those|They|Such|However|Otherwise|In (?:such|this|these))\b")
 
@@ -46,9 +55,9 @@ class Statement:
     clause: str     # "9.7.2", "Annex 3A", or "" in a document without clause numbers
     path: str       # list markers from the outside in: "a.(3)" is item (3) of item a.
     table: str      # "Table 9.7.3a" for a table row, else ""
-    heading: str    # titles of the clause and of the clauses above it
+    heading: str    # titles of the clause and of the clauses above it; in a document cited by page, of the section
     page: int       # PDF page the statement starts on
-    kind: str       # sentence | row
+    kind: str       # sentence | row | header (the header of a drawn table; it answers nothing)
     lead: str       # JSON list of [marker, words] that introduce the statement, outermost first; only printed words.
     #                 "(d) …" is a marker that the page does not print directly in front of these words
     mark: str       # list marker of the item that the statement belongs to
@@ -69,6 +78,13 @@ class Row:
     starts_clause: bool = False
     clause: str = ""
     x_after_marker: float | None = None  # where the words start that follow a list marker, if they are set apart
+    y: float = 0.0
+    size: float = 0.0    # of the letters
+    bold: bool = False
+    header: list | None = None  # only in a drawn table: what stands above the cells
+    table: int | None = None    # only in a drawn table: its number on the page
+    is_header: bool = False
+    section: list = field(default_factory=list)  # in a document cited by page: [title, title of the part, ...]
 
     @property
     def text(self):
@@ -118,8 +134,48 @@ def _page_rows(page_no, pieces):
         lines = [p["line"] for p in group if p["line"] is not None]
         if lines or len(group) > 2:  # otherwise a running header or a page number
             rows.append(Row(page_no, cells, group[0]["x0"], group[-1]["x1"], lines,
-                            x_after_marker=group[1]["x0"] if len(group) > 1 and MARKER.fullmatch(group[0]["text"]) else None))
+                            x_after_marker=group[1]["x0"] if len(group) > 1 and MARKER.fullmatch(group[0]["text"]) else None,
+                            y=group[0]["y0"], size=max(p["size"] for p in group), bold=all(p["bold"] for p in group)))
     return rows
+
+
+def _drawn_tables(page, page_no, pieces, before):
+    """(rows of the tables that are drawn with lines, the pieces of text outside of them, what the next page needs)."""
+    rows, words = [], [w[:5] for w in page.get_text("words")]
+    inside = lambda p, box: box[0] <= (p["x0"] + p["x1"]) / 2 <= box[2] and box[1] <= (p["y0"] + p["y1"]) / 2 <= box[3]
+    last = None
+    for number, drawn in enumerate(page.find_tables(strategy="lines").tables):
+        box = drawn.bbox
+        within = [p for p in pieces if inside(p, box)]
+        found = read_table([row.cells for row in drawn.rows], within, words, before)
+        before = None  # only the first table of a page can go on from the page before
+        if found is None:
+            continue
+        last = found[1]
+        pieces = [p for p in pieces if not inside(p, box)] + left_out(within, found[0])
+        labels = {}  # labels of the rows that stand to the left of the lines
+        for i, row in enumerate(found[0]):
+            if len(row.cells) > 1 and not row.is_header:
+                labels[i] = [p for p in pieces if p["x1"] <= box[0] + 3 and abs((p["y0"] + p["y1"]) / 2 - row.y) < 3
+                             and not MARKER.fullmatch(p["text"])]
+        if sum(map(bool, labels.values())) < 0.5 * len(labels):
+            labels = {}
+        for i, row in enumerate(found[0]):
+            if len(row.cells) == 1:  # a title, or running text across the table
+                rows += _page_rows(page_no, row.cells[0].pieces)
+                continue
+            texts, header, taken = [c.text for c in row.cells], list(row.header), [p for c in row.cells for p in c.pieces]
+            if row.is_header:
+                texts = header[0].split(" | ")
+            if labels.get(i):
+                texts.insert(0, " ".join(p["text"] for p in labels[i]))
+                header[-1:] = [f" | {header[-1]}"] if header else []
+                taken += labels[i]
+                pieces = [p for p in pieces if all(p is not q for q in labels[i])]
+            lines = sorted({p["line"] for p in taken if p["line"] is not None})
+            rows.append(Row(page_no, texts, min(p["x0"] for p in taken), max(p["x1"] for p in taken), lines, y=row.y,
+                            header=header, table=number, is_header=row.is_header))
+    return rows, pieces, last
 
 
 def read_rows(pdf_path, skip_pages=0):
@@ -127,22 +183,24 @@ def read_rows(pdf_path, skip_pages=0):
     pages = []
     for page in pymupdf.open(pdf_path):
         lines = [ln for block in page.get_text("dict")["blocks"] for ln in block.get("lines", [])]
-        pages.append([("".join(s["text"] for s in ln["spans"]).strip(), ln["bbox"], ln["dir"]) for ln in lines])
-    repeat = running_lines([[text for text, _, _ in lines] for lines in pages])
-    out, line = [], 0
+        pages.append([("".join(s["text"] for s in ln["spans"]).strip(), ln["bbox"], ln["dir"], max(s["size"] for s in ln["spans"]),
+                       all("Bold" in s["font"] or s["flags"] & 16 for s in ln["spans"] if s["text"].strip())) for ln in lines])
+    repeat = running_lines([[line[0] for line in lines] for lines in pages])
+    out, line, table_before, document = [], 0, None, pymupdf.open(pdf_path)
     for page_no, lines in enumerate(pages, start=1):
         if page_no <= skip_pages:
             continue
         pieces = []
-        for text, (x0, y0, x1, y1), direction in lines:
+        for text, (x0, y0, x1, y1), direction, size, bold in lines:
             if not text:
                 continue
             kept = text not in repeat and not PAGE_NUMBER.fullmatch(text)  # the same lines as parse.page_lines
             if abs(direction[1]) < 0.5:  # vertical text is a label in a drawing
                 pieces.append({"text": " ".join(text.split()), "x0": x0, "y0": y0, "x1": x1, "y1": y1,
-                               "line": line if kept else None})
+                               "line": line if kept else None, "size": round(size, 1), "bold": bold})
             line += kept
-        out.append(_page_rows(page_no, pieces))
+        drawn, pieces, table_before = _drawn_tables(document[page_no - 1], page_no, pieces, table_before)
+        out.append(sorted(drawn + _page_rows(page_no, pieces), key=lambda r: r.y) if drawn else _page_rows(page_no, pieces))
     # Headers and footers that differ only in the page number: "4 7 CHAPTER 4".
     bare = lambda row: re.sub(r"[\d ]", "", row.text)
     edge = Counter(t for rows in out for t in {bare(r) for r in rows[:2] + rows[-2:]})
@@ -183,20 +241,31 @@ def _chapter(rows, i, last):
     return None
 
 
-def label_clauses(rows, numbered):
+def label_clauses(rows, numbered, unlabelled=None):
     """Set the clause of every row and return {clause or chapter: title}.
+
+    An annex counts its own sections again from 1; their numbers are set in bold: "Appendix 02, 4.1".
+    unlabelled: {page: title} of annexes whose title stands only in the contents (sources.json, "annex_pages").
 
     Codes also print clause numbers in cross-references and measurements at the start of a line. A number starts a
     clause only if it is the next one in order, or a later one in the same chapter followed by a title.
     """
-    titles, last, clause, open_title = {}, None, "", None
+    titles, last, clause, open_title, annex_name = {}, None, "", None, ""
+    unlabelled = dict(unlabelled or {})
     for i, row in enumerate(rows):
+        if m := ANNEX.match(unlabelled.pop(str(row.page), "")):
+            clause, row.starts_clause = f"{m[1].title()} {m[2]}", True
+            titles[clause], annex_name = m[3], clause
+        if row.header is not None:  # a number in a drawn table is no clause number
+            row.clause = clause
+            continue
         annex, m = ANNEX.match(row.text), CLAUSE_NO.match(row.text) if numbered else None
         if open_title and not m and (not titles[open_title] or UNFINISHED.search(titles[open_title].lower())):
             titles[open_title] = f"{titles[open_title]} {row.text}".strip()  # a chapter title on the next row
         open_title = None
         if annex and len(row.text) < 120:
-            clause, row.starts_clause = f"{annex[1].title()} {annex[2]}", True
+            clause = annex_name = f"{annex[1].title()} {annex[2]}"
+            row.starts_clause = True
             titles.setdefault(clause, annex[3])
         elif numbered and (chapter := _chapter(rows, i, last)):
             clause, row.starts_clause, open_title = "", True, str(chapter[0])
@@ -206,10 +275,49 @@ def label_clauses(rows, numbered):
             titled = re.match(r"[A-Z“\"(]", m[2]) and last and number > last and (
                 number[0] == last[0] or number[:2] == (last[0] + 1, 1))
             if _follows(number, last) or titled:
-                last, clause, row.starts_clause = number, m[1], True
+                last, clause, annex_name, row.starts_clause = number, m[1], "", True
+                titles[clause] = m[2]
+            elif annex_name and row.bold:
+                clause, row.starts_clause = f"{annex_name}, {m[1]}", True
                 titles[clause] = m[2]
         row.clause = clause
     return titles
+
+
+def label_sections(rows):
+    """Set the printed section titles of every row of a document that is cited by page.
+
+    A title is set in bold or large letters and starts with a number that comes later than the last one: "3.3.3 Condensate
+    pipes". In a document of questions and answers the question is the title of its answer.
+    """
+    letters = Counter()
+    for row in rows:
+        letters[row.size] += len(row.text)
+    body, titles, section, wraps = letters.most_common(1)[0][0], {}, [], None
+    last = {True: (0,), False: (0,)}  # the last title of a whole chapter, and of a part of a chapter
+    asks = sum(bool(ANSWER.match(row.text)) for row in rows) > 2  # "Q1" can also stand in a drawing
+    for row in rows:
+        strong = row.header is None and (row.bold or row.size > 1.05 * body)
+        question, m = asks and row.header is None and QUESTION.match(row.text), strong and SECTION.match(row.text)
+        number = tuple(int(n) for n in m[1].split(".")) if m else ()
+        whole = len(number) == 1
+        if question:
+            section, wraps = [f"{question[1]} {question[2]}".strip()], "question"
+        elif wraps == "question" and not ANSWER.match(row.text):
+            section[0] += " " + row.text
+        elif m and last[whole] < number and number[0] <= last[whole][0] + 1 and (row.size > 1.05 * body or not whole):
+            last[whole], titles[number] = number, m[2]
+            known = [number[:i] for i in range(1, len(number)) if number[:i] in titles and (i > 1 or number[:1] == last[True])]
+            section = [f"{'.'.join(map(str, n))} {titles[n]}" for n in known + [number]]
+            wraps = (row.size, number) if len(m[2]) > 40 else None
+        elif strong and wraps and wraps != "question" and wraps[0] == row.size and not MARKER.match(row.text) \
+                and not row.text.endswith(":"):  # a long title goes on in the next line
+            titles[wraps[1]] += " " + row.text
+            section[-1] += " " + row.text
+            wraps = None
+        else:
+            wraps = None
+        row.section = section
 
 
 def is_title(text):
@@ -220,7 +328,8 @@ def is_title(text):
 def heading(clause, titles):
     """Titles of the chapter, of the clauses above this one and of the clause itself: "4 COOLING TOWER > 4.2 Siting"."""
     if not re.match(r"\d", clause):
-        return f"{clause} {titles.get(clause, '')}".strip()
+        annex, _, section = clause.partition(", ")
+        return f"{annex} {titles.get(annex, '')}".strip() + (f" > {section} {titles[clause]}" if section else "")
     parts = clause.split(".")
     chain = [".".join(parts[:i]) for i in range(1, len(parts) + 1)]
     return " > ".join(f"{c} {titles[c]}" for c in chain if is_title(titles.get(c, "")))
@@ -288,6 +397,14 @@ def paragraphs(rows, right):
 
     for row in rows:
         cells = list(row.cells)
+        if row.header is not None:
+            if not table or table.get("drawn") != (row.page, row.table) and table["body"]:
+                table = {"caption": "", "header": [], "body": False}
+            table |= {"body": True, "drawn": (row.page, row.table)}
+            add("header" if row.is_header else "row", " | ".join(cells), row.page,
+                table=[t for t in [table["caption"]] + ([] if row.is_header else row.header) if t])
+            lines = []
+            continue
         marker = None
         if row.starts_clause and (m := CLAUSE_NO.match(cells[0])):
             cells = [c for c in [m[2]] + cells[1:] if c]
@@ -362,12 +479,12 @@ def split_sentences(parts):
 
 # ---------- statements ----------
 def _introduction(item, before):
-    """The words in `item` that introduce the list after it: its title and the nearest text ending with a colon."""
+    """The words in `item` that introduce the list after it: its title and the nearest text ending with a colon or a dash."""
     texts = [p.sentences[-1][0] for p in item.paragraphs if p.kind == "text" and p.position < before]
     if not texts:
         return []
     title = [texts[0]] if item.mark and is_title(texts[0]) else []
-    colon = [t for t in texts[-4:] if t.endswith(":")][-1:]
+    colon = [t for t in texts[-4:] if INTRODUCES.search(t)][-1:]
     return title + (colon if colon != title else []) or ([texts[-1]] if is_title(texts[-1]) else [])
 
 
@@ -389,10 +506,10 @@ def _clause_statements(rows, right):
                      own[0].sentences[-1][0] if own and p.item.mark and is_title(own[0].sentences[-1][0]) else None)
         if title:
             lead.append([p.item.mark, title])
-        elif p.kind == "row" and p.item.mark:
+        elif p.kind != "text" and p.item.mark:
             lead += [[p.item.mark if i == 0 else "", w] for i, w in enumerate(_introduction(p.item, p.position) or [""])]
         lead += [["", words] for words in p.table]
-        shown = bool(title) or (p.kind == "row" and p.item.mark)  # the marker already stands in the lead
+        shown = bool(title) or (p.kind != "text" and p.item.mark)  # the marker already stands in the lead
         for i, (text, page) in enumerate(p.sentences):
             context = [["" if shown else p.item.mark, p.sentences[i - 1][0]]] if i and CONTINUES.match(text) else []
             yield marks, lead + context, "" if shown or context else p.item.mark, p.kind, p.table, text, page
@@ -406,7 +523,7 @@ def is_printed(text, page, plain_pages):
     """Does the text stand word for word on the page, or run on to the next? Spaces and line breaks do not matter."""
     found = "".join(plain_pages[page - 1:page + 1])
     return all(part in found or re.fullmatch(r"\d{1,3}|\W+", part)  # parse.page_lines leaves out bare numbers
-               for part in map(_squeeze, text.split(" | ")))
+               for part in map(_squeeze, CELLS.split(text)))
 
 
 def mark_is_printed(mark, text, page):
@@ -418,7 +535,7 @@ def printed_lead(lead, first_page, page, plain_pages, full_pages):
     """The lead-in as it may be shown: without words that the clause does not print in this order up to this page."""
     plain, full = ("".join(pages[first_page - 1:page + 1]) for pages in (plain_pages, full_pages))
     shown = [[mark, words] for mark, words in lead
-             if all(cell in plain or cell in full or re.fullmatch(r"\d{1,3}|\W+", cell) for cell in map(_squeeze, words.split(" | ")))]
+             if all(cell in plain or cell in full or re.fullmatch(r"\d{1,3}|\W+", cell) for cell in map(_squeeze, CELLS.split(words)))]
     return [[mark if not mark or not words or mark_is_printed(mark, words, full) else f"{mark} …", words] for mark, words in shown]
 
 
@@ -428,7 +545,9 @@ def document_statements(source, raw_dir):
     rows = read_rows(path, skip)
     if not rows:
         return []
-    titles = label_clauses(rows, source.get("numbered"))
+    titles = label_clauses(rows, source.get("numbered"), source.get("annex_pages"))
+    if not source.get("numbered"):
+        label_sections(rows)
     for page in pymupdf.open(path).pages(0, skip):  # chapter titles that are only printed in the table of contents
         for m in filter(None, map(CHAPTER.match, page.get_text().splitlines())):
             titles.setdefault(m[1] or m[2], m[3].strip())
@@ -437,7 +556,8 @@ def document_statements(source, raw_dir):
     full_pages = [_squeeze(page.get_text()) for page in pymupdf.open(path)]
     sections = []
     for row in rows:
-        if not sections or row.starts_clause or (not source.get("numbered") and row.page != sections[-1][0].page):
+        if not sections or row.starts_clause or (not source.get("numbered") and (
+                row.page != sections[-1][0].page or row.section is not sections[-1][0].section)):
             sections.append([])
         sections[-1].append(row)
     out = []
@@ -451,8 +571,9 @@ def document_statements(source, raw_dir):
             if number and number[0] in titles:
                 clause = number[0]
             out.append(Statement(source["id"], clause, "" if name else "".join(m for m in marks if m.isascii()),
-                                 f"Table {name}" if name else "", heading(clause, titles), page,
-                                 "row" if kind == "row" else "sentence",
+                                 f"Table {name}" if name else "",
+                                 " > ".join(section[0].section) or heading(clause, titles), page,
+                                 "sentence" if kind == "text" else kind,
                                  json.dumps(printed_lead(lead, section[0].page, page, plain_pages, full_pages), ensure_ascii=False),
                                  mark, mark_is_printed(mark, text, full_pages[page - 1]), text,
                                  is_printed(text, page, plain_pages), min(lines), max(lines) + 1))

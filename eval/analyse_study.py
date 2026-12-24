@@ -10,7 +10,8 @@ Decided on 2026-12-24, before anyone took part:
 * Only people who finished both halves are compared. Practice questions never count.
 * Test: exact sign-flip permutation test on the difference of each person (PDFs minus tool), two-sided.
 Changed on 2026-12-25, also before anyone took part: in a document whose clause numbers the tool does not read, the PDF
-page counts as a right place in both halves; units written out ("metres") count as right.
+page counts as a right place in both halves; units written out ("metres") count as right. An even number of people is
+recommended (4 or 6), so that each set of questions is used equally often with the tool. The report says when it is not.
 
 The result file holds codes, times and right/wrong. It holds no names and no typed answers.
 """
@@ -94,7 +95,9 @@ def analyse(folder, questions, practice):
     finished = {code: a for code, a in everyone.items() if len(a) == len(questions)}
     result = {"finished": sorted(finished, key=lambda c: int(c[1:])),
               "not_finished": {code: len(a) for code, a in everyone.items() if code not in finished}, "broken_lines": broken,
-              "started_with": {c: sum(a[0]["condition"] == c for a in finished.values()) for c in CONDITIONS}}
+              "started_with": {c: sum(a[0]["condition"] == c for a in finished.values()) for c in CONDITIONS},
+              "set_with_tool": {s: sum(any(a["set"] == s and a["condition"] == "tool" for a in person) for person in finished.values())
+                                for s in "AB"}}
     if not finished:
         return result
     answers = [a for person in finished.values() for a in person]
@@ -128,6 +131,7 @@ def in_words(result):
         return ["Nobody has finished the study yet. There is nothing to report."] + left
     time, answers, second = result["time"], result["answers"], result["time_wrong_counts_as_cap"]
     cap, people, first = study.CAP_SECONDS, "person" if n == 1 else "people", result["started_with"]
+    sets = result["set_with_tool"]
     smallest = time["smallest_possible_p"]
     side = lambda gap: 0 if abs(gap) < 0.5 else 1 if gap > 0 else -1
     lines = [
@@ -148,7 +152,12 @@ def in_words(result):
         f"Order: {first['pdf']} of {n} started with the PDFs and {first['tool']} with the tool. "
         + ("Both orders are equally frequent." if first["pdf"] == first["tool"] else
            "People get faster with practice, so the half that comes second has an advantage. Here that helps "
-           f"{'the tool' if first['pdf'] > first['tool'] else 'the PDFs'} a little. Four or eight people would be balanced."),
+           f"{'the tool' if first['pdf'] > first['tool'] else 'the PDFs'} a little."),
+        f"Question sets: set A was answered with the tool by {sets['A']} of {n} and set B by {sets['B']}. "
+        + ("Both sets were used equally often with the tool." if sets["A"] == sets["B"] else
+           "The two sets are not equally hard, so the comparison leans to one side. "
+           + (f"The number of people is odd ({n}). " if n % 2 else "") + "Let the next codes take part until both sets are "
+           "used equally often: 4 or 6 people in all, in the order P1, P2, P3, ..."),
         f"How little this can prove: with {n} {people} the smallest possible p is {smallest:.4f}. "
         + ("Even if everybody had been faster with the tool, the result would not reach the usual limit of 0.05. "
            if smallest > 0.05 else "")

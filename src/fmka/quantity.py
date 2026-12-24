@@ -28,7 +28,7 @@ UNITS = {
     "percent": _DIGITS + r"\s?(?:%|per ?cent\b)",
     "temperature": _DIGITS + r"\s?[°º]\s?C\b",
     "pressure": _DIGITS + r"\s?(?:kPa|MPa|Pa|bar|psi|kN/m2|kN/m²)\b",
-    "flow": _DIGITS + r"\s?(?:[Ll]/min|[Ll]/s|L/d|m3/h|m³/h|cmh)\b",
+    "flow": _DIGITS + r"\s?(?:(?:[Ll]/min|[Ll]/s|L/d|m3/h|m³/h|cmh)\b|air changes?(?: (?:per|an) hour)?)",
     "light": _DIGITS + r"\s?(?:lux|lx)\b",
     "sound": _DIGITS + r"\s?dB(?:A\b|\(A\)|\b)",
     "force": _DIGITS + r"\s?(?:kg|kN|N|tonnes?)\b(?!/)",
@@ -36,8 +36,8 @@ UNITS = {
     "power": _DIGITS + r"\s?(?:kWh|MWh|kW|W)\b",
     "money": r"\$\s?" + r"\d[\d,.]*",
     "slope": r"\b1\s?:\s?\d+(?:\.\d+)?\b|\b1 in \d+\b|" + _DIGITS + r"\s?(?:[°º](?!\s?C)|degrees\b)",
-    # a bare number in front of a noun: "25 persons", "two exits"
-    "count": _NOT_A_NAME + rf"{_DIGITS}(?:\s(?:persons?|people|occupants?|storeys?|points?)\b"
+    # a bare number in front of a noun: "25 persons", "two exits"; or a rate: "200 per 100 sq m"
+    "count": _NOT_A_NAME + rf"{_DIGITS}(?:\s(?:persons?|people|occupants?|storeys?|points?)\b|(?=\sper\s)"
                rf"|(?=\s(?!{_TIME}|(?:and|or|of|to|for|in|at|by|as|per|metres?)\b)[a-z]{{3,}}))|{_WORDS}\b(?![ -]{_TIME})",
     "number": _NOT_A_NAME + r"(?<![\w.:/])\d+\.\d+(?!\.?\w|\s?[:/%°º²³]|\s(?:mm|cm|m|km|kg|sq)\b)",  # a ratio or factor: "1.45"
     "standard": r"\b(?:SS|BS|EN|ISO|IEC|ASTM|NFPA|UL|AS|CP)(?:\s(?:EN|ISO|IEC|CP))*\s?[A-Z]?\d[\w.:-]*\w",
@@ -56,7 +56,7 @@ ASKS = [(re.compile(pattern, re.I), set(kinds.split())) for pattern, kinds in (
     (r"\bhow (?:soon|quickly)|\bhow many (?:years|months|weeks|days|hours|minutes)|\b(?:duration|validity|valid)\b|"
      r"\bfire[- ](?:resist|rat)|resistance rating|\bhow much time\b|"
      r"\b(?:long|short)est (?:\w+ )?(?:time|period|duration|interval|wait)\b", "time"),
-    (r"\bintervals?\b", "time frequency length"), (r"\bhow long\b|\b(?:period|length)\b", "time length"),
+    (r"\bintervals?\b|\b(?:how soon|when)\b.*\b(?:again|repeated|next)\b", "time frequency length"), (r"\bhow long\b|\b(?:period|length)\b", "time length"),
     (r"\bhow (?:wide|high|tall|deep|far|thick|close|near)|\b(?:width|height|depth|distance|clearance|headroom|thickness|"
      r"spacing|gap|radius|diameter|circle|dimensions?|offset|setback|apart|(?:wid|high|tall|deep|thick)est|"
      r"(?:long|short)est(?! (?:\w+ )?(?:time|period|duration|interval|wait)\b))\b", "length"),
@@ -65,9 +65,9 @@ ASKS = [(re.compile(pattern, re.I), set(kinds.split())) for pattern, kinds in (
     (r"\b(?:percentage|per ?cent|proportion|share|fraction)\b|\bhow much of\b|\bby how much\b", "percent"),
     (r"\bhow many (?!years|months|weeks|days|hours|minutes|times)|\bnumber of\b|\boccupant load\b", "count"),
     (r"\btemperature|\bhow (?:warm|hot|cold)", "temperature"),
-    (r"\bpressure", "pressure"), (r"\bflow", "flow"), (r"\billuminance|\blux\b|\bhow bright|\blighting level", "light"),
-    (r"\bhow loud|\bnoise|\bsound level", "sound"), (r"\b(?:gradient|slope|steep(?:est)?)\b", "slope"),
-    (r"\bvolume\b|\bhow much water", "volume"), (r"\bforce\b|\bhow (?:heavy|strong)|(?<!occupant )\bload\b|\bweight", "force pressure"),
+    (r"\bpressure", "pressure"), (r"\bflow|\bair changes?\b", "flow"), (r"\billuminance|\blux\b|\bhow bright|\blighting level", "light"),
+    (r"\bhow loud|\bnoise|\bsound level", "sound"), (r"\b(?:gradient|slope|steep(?:est)?|(?:what|how much) fall)\b", "slope"),
+    (r"\bvolume\b|\bhow much water", "volume"), (r"\bforce\b|\bhow (?:heavy|strong|hard)|(?<!occupant )\bload\b|\bweight", "force pressure"),
     (r"\bspeed\b|\bhow fast", "speed"), (r"\bpower\b|\benergy use", "power"),
     (r"\b(?:cost|price|fee|fine|penalty)\b", "money percent"), (r"\b(?:factor|ratio|coefficient)\b", "number percent slope power"),
     (r"\b(?:which|what)(?: \w+)? standards?\b", "standard"))]
@@ -105,6 +105,18 @@ def asked_kinds(question):
     return set() if asked_meaning(question) else set().union(*asked_parts(question))
 
 
+_PEOPLE = re.compile(r"\d+ (?:people|persons|occupants|men|women|workers|guests|storeys?)\b", re.I)
+
+
+def given_kinds(question):
+    """Kinds of the quantities that the question gives itself: "Does a 60 sq m room need ...?" -> area.
+
+    Such a question is often answered by a limit of the same kind: "in any room larger than 75 m2".
+    """
+    given = {kind for kind in MEASURED - {"frequency"} if UNITS[kind].search(question)}
+    return given | ({"count"} if _PEOPLE.search(question) else set())
+
+
 def find_quantities(text, kinds):
     """[(start, end)] of the quantities of the given kinds, each with the words that qualify it."""
     spans = []
@@ -119,7 +131,7 @@ def find_quantities(text, kinds):
     return spans
 
 
-_ONLY_A_NUMBER = re.compile(r"[^A-Za-z]*\d[^A-Za-z]*")
+_ONLY_A_NUMBER = re.compile(r"(?=[^A-Za-z]*\d)[^A-Za-z]*(?:x(?=[^A-Za-z]*\d)[^A-Za-z]*)?")  # "850", "1200 x 1200"
 
 
 def _kinds_in_header(header):

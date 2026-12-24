@@ -1,4 +1,7 @@
-"""Build and load the knowledge index: chunks and statements tables, dense vectors with an HNSW index, and an in-memory BM25.
+"""Build and load the knowledge index: chunks and statements, a vector for each of them, and an in-memory BM25.
+
+The vectors of the chunks have an HNSW index in the database (search.py). The vectors of the statements are read into
+memory and compared one by one with the question (meaning.py), which takes some milliseconds.
 
 Nothing built here is committed: the chunk text and vectors are derived from documents whose terms do not allow
 redistribution, so each user rebuilds them locally from the official URLs in sources.json (python -m fmka.cli build).
@@ -12,6 +15,7 @@ from pathlib import Path
 import duckdb
 import pandas as pd
 
+from .meaning import pack, statement_text, unpack
 from .parse import parse_all
 from .retrieval import BM25, VectorStore
 from .statements import COLUMNS, all_statements
@@ -44,8 +48,10 @@ def build(sources=ROOT / "sources.json", raw=ROOT / "data" / "raw", db=DB, model
     titles = {s["id"]: s["title"] for s in json.loads(Path(sources).read_text(encoding="utf-8"))}
     statements = pd.DataFrame(all_statements(sources, raw), columns=COLUMNS)
     model = model or embedder()
-    vecs = model.encode([passage_text(r, titles) for r in chunks.to_dict("records")], batch_size=64,
-                        normalize_embeddings=True, show_progress_bar=False)
+    encode = lambda texts: model.encode(texts, batch_size=64, normalize_embeddings=True, show_progress_bar=False)
+    vecs = encode([passage_text(r, titles) for r in chunks.to_dict("records")])
+    texts = [statement_text({**s, "lead": json.loads(s["lead"])}, titles.get(s["doc_id"], s["doc_id"])) for s in statements.to_dict("records")]
+    statement_vectors = pd.DataFrame({"position": range(len(texts)), "v": pack(encode(texts)) if texts else []})
     db.parent.mkdir(parents=True, exist_ok=True)
     # Build beside the destination, then publish only the fully closed database.
     # An extension/vector/write failure must leave the previous index usable.
@@ -58,6 +64,7 @@ def build(sources=ROOT / "sources.json", raw=ROOT / "data" / "raw", db=DB, model
             con.execute("BEGIN TRANSACTION")
             con.execute("create table chunks as select * from chunks")
             con.execute("create table statements as select * from statements")
+            con.execute("create table statement_vectors as select position::INTEGER as position, v::BLOB as v from statement_vectors")
             con.execute("create table sources as select * from read_json_auto(?)", [str(sources)])
             VectorStore(con, DIM).build(chunks.chunk_id, vecs)
             con.execute("COMMIT")
@@ -72,6 +79,7 @@ class Corpus:
     """Chunks, statements and sources in memory: what keyword search and quoted answers need."""
 
     search_mode = "bm25"
+    statement_vectors = None
 
     def __init__(self, chunks, sources, statements=None):
         self.chunks = chunks
@@ -99,6 +107,7 @@ class Corpus:
         return cls(pd.DataFrame(parse_all(sources_path, raw_dir)), sources, all_statements(sources_path, raw_dir))
 
 
+OLD_INDEX = "This index was built by an older version. Run: python -m fmka.cli build"
 NO_INDEX = ("The official documents are not indexed on this computer. Run: python -m fmka.cli fetch, then python -m fmka.cli "
             "build. The fictional code works without them.")
 
@@ -117,8 +126,16 @@ class Index(Corpus):
         with self.con.cursor() as cursor:
             columns = cursor.execute("select column_name from duckdb_columns() where table_name = 'statements'").fetchall()
             if {name for name, in columns} != set(COLUMNS):
-                raise RuntimeError("This index was built by an older version. Run: python -m fmka.cli build")
-            return cursor.execute("select * from statements").df().to_dict("records")
+                raise RuntimeError(OLD_INDEX)
+            return cursor.execute("select * from statements order by rowid").df().to_dict("records")
+
+    @cached_property
+    def statement_vectors(self):
+        """One row for every statement, in the same order."""
+        with self.con.cursor() as cursor:
+            if not cursor.execute("select 1 from duckdb_tables() where table_name = 'statement_vectors'").fetchall():
+                raise RuntimeError(OLD_INDEX)
+            return unpack([v for v, in cursor.execute("select v from statement_vectors order by position").fetchall()])
 
     @property
     def model(self):

@@ -2,8 +2,8 @@
 
 中文版：[study-guide.zh.md](study-guide.zh.md)
 
-**The question:** does the tool save time compared with the PDF files alone? **Who:** five people who can read English
-building codes. **How long:** 20 to 25 minutes each, one at a time, on this computer. If every question ran to the
+**The question:** does the tool save time compared with the PDF files alone? **Who:** four or six people who can read
+English building codes, never an odd number (see "Afterwards", 3). **How long:** 20 to 25 minutes each, one at a time, on this computer. If every question ran to the
 four-minute limit, it would take about 50 minutes.
 
 **Before the first person**
@@ -18,12 +18,12 @@ four-minute limit, it would take about 50 minutes.
 
 **For each person**
 
-1. Give the next code: P1, P2, P3, P4, P5. Never type a name. The order is fixed by the code:
+1. Give the next code: P1, P2, P3 and so on. Never type a name. The order is fixed by the code:
 
    | Code | First half | Second half |
    |---|---|---|
    | P1, P5 | PDFs, questions A | tool, questions B |
-   | P2 | tool, questions A | PDFs, questions B |
+   | P2, P6 | tool, questions A | PDFs, questions B |
    | P3 | PDFs, questions B | tool, questions A |
    | P4 | tool, questions B | PDFs, questions A |
 
@@ -46,8 +46,10 @@ code, for example `data/study/P3.jsonl`.
 **Afterwards**
 
 1. Run `python eval/analyse_study.py`. It lists answers that did not match, so that you can check the spelling by hand.
-2. Read the line that starts with "How little this can prove" first. With five people the smallest possible p-value is
-   0.0625, so this study cannot reach the usual limit of 0.05, even if everybody is faster with the tool.
-3. With five people, three start with the PDFs and two with the tool. People get faster with practice, and that helps the
-   tool a little. Four or eight people would be balanced.
+2. Read the line that starts with "How little this can prove" first. With four people the smallest possible p-value is
+   0.125, so four people cannot reach the usual limit of 0.05, even if everybody is faster with the tool. With six people
+   it is 0.031.
+3. Why an even number: with four or six people, each set of questions is used equally often with the tool, and as many
+   people start with the PDFs as with the tool. The two sets are not equally hard for the tool, so with an odd number the
+   result leans to one side. If somebody drops out, let the next code take part. The analysis says when the sets are uneven.
 4. Report all measures, also when the tool was not faster. Delete `data/study` when you no longer need it.

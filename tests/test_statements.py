@@ -10,7 +10,7 @@ import pytest
 
 from fmka import demo
 from fmka.parse import parse
-from fmka.statements import (document_statements, is_printed, label_clauses, mark_is_printed, printed_lead, read_rows,
+from fmka.statements import (Row, document_statements, heading, is_printed, label_clauses, mark_is_printed, printed_lead, read_rows,
                              split_sentences)
 
 SOURCE = json.loads(demo.SOURCES.read_text(encoding="utf-8"))[0]
@@ -58,19 +58,18 @@ def test_a_word_broken_at_its_hyphen_is_joined_again():
 
 
 # ---------- clause numbers ----------
-class FakeRow:
-    def __init__(self, text):
-        self.cells, self.text, self.starts_clause, self.clause = text.split(" | "), text.replace(" | ", " "), False, ""
+def row(text, **more):
+    return Row(1, text.split(" | "), 0, 100, [], **more)
 
 
 def clauses(*texts):
-    rows = [FakeRow(t) for t in texts]
+    rows = [row(t) for t in texts]
     label_clauses(rows, numbered=True)
     return [r.clause for r in rows]
 
 
 def titles(*texts):
-    return label_clauses([FakeRow(t) for t in texts], numbered=True)
+    return label_clauses([row(t) for t in texts], numbered=True)
 
 
 def test_only_the_next_number_in_order_starts_a_clause():
@@ -294,3 +293,67 @@ def test_printed_cross_references_are_compared_with_the_places_that_were_read():
     shown = [SimpleNamespace(heading=h) for h in ("1 Doors & walls > 1.1 General", "1 Doors & walls", "2 Clear of obstruction > 2.1 Gas", "Annex 1A")]
     assert check.compare_chapters(shown, {"1": "Doors &  Walls", "2": "Special installations", "3": "Lifts"}) == {
         "chapters": 3, "same_title": 1, "different": ["2", "3"]}
+
+
+# ---------- titles in documents that are cited by page ----------
+def pages_of(tmp_path, *pages):
+    """A guide without clause numbers from pages of (y, words, size): letters larger than 10 are a title."""
+    doc = pymupdf.open()
+    for lines in pages:
+        page = doc.new_page()
+        for y, words, size in lines:
+            page.insert_text((60, y), words, fontsize=size)
+    doc.save(tmp_path / "code.pdf")
+    return document_statements({"id": "code", "file": "code.pdf", "numbered": False, "title": "Guide"}, tmp_path)
+
+
+BODY = [(y, "Some more words of ordinary text stand here, so that this is the usual size.", 10) for y in (600, 640, 680)]
+
+
+def test_printed_section_titles_are_the_heading_of_the_sentences_below_them(tmp_path):
+    found = pages_of(tmp_path, [(60, "1 Drains", 14), (90, "1.1 Reduce the risk of choked condensate drain pipes in rooms", 13),
+                                (106, "with cooling units", 13), (130, "Pipes shall fall at least 1:100.", 10),
+                                (150, "5.2 litres are lost every day.", 10), (170, "Traps shall be deep.", 10)] + BODY,
+                     [(60, "Covers shall be tight.", 10), (90, "1.2 Covers", 13), (110, "Lids shall be light.", 10)] + BODY)
+    heading = {s.text: s.heading for s in found}
+    first = "1 Drains > 1.1 Reduce the risk of choked condensate drain pipes in rooms with cooling units"
+    assert heading["Pipes shall fall at least 1:100."] == heading["Traps shall be deep."] == first
+    assert heading["Covers shall be tight."] == first, "a section goes on over the page"
+    assert heading["Lids shall be light."] == "1 Drains > 1.2 Covers" and all(s.clause == "" for s in found)
+    assert find(found, "Lids").page == 2 and find(found, "Pipes shall").line_to < find(found, "Lids").line_from
+
+
+def test_a_question_is_the_title_of_its_answer_also_on_the_next_page(tmp_path):
+    found = pages_of(tmp_path, [(60, "Q1 I own a flat. Can I ask", 10), (76, "my own engineer?", 10), (100, "A1 No.", 10)] + BODY,
+                     [(60, "All owners appoint one engineer.", 10), (90, "Q2 Who pays?", 10), (110, "A2 The owners pay.", 10),
+                      (130, "Q3 When?", 10), (150, "A3 Every year.", 10)] + BODY)
+    heading = {s.text: s.heading for s in found}
+    assert heading["All owners appoint one engineer."] == "Q1 I own a flat. Can I ask my own engineer?"
+    assert heading["A2 The owners pay."] == "Q2 Who pays?" and heading["A3 Every year."] == "Q3 When?"
+
+
+def test_a_label_in_a_drawing_is_no_question(tmp_path):
+    found = pages_of(tmp_path, [(60, "Q2 pump", 10), (100, "Pumps shall be quiet.", 10)] + BODY)
+    assert find(found, "Pumps").heading == ""
+
+
+# ---------- annexes ----------
+def test_an_annex_counts_its_own_sections(tmp_path):
+    rows = [row("2.1 General"), row("2.2 Siting"), row("APPENDIX 02 - Manual"), row("1.0 General", bold=True), row("Keep it."),
+            row("4.1 Evacuation", bold=True), row("4.3 metres of hose"), row("3.1 Next")]
+    found = label_clauses(rows, numbered=True)
+    assert [r.clause for r in rows] == ["2.1", "2.2", "Appendix 02", "Appendix 02, 1.0", "Appendix 02, 1.0", "Appendix 02, 4.1",
+                                        "Appendix 02, 4.1", "3.1"]
+    assert heading("Appendix 02, 4.1", found) == "Appendix 02 Manual > 4.1 Evacuation" and heading("Appendix 02", found) == "Appendix 02 Manual"
+
+
+def test_an_annex_whose_title_stands_only_in_the_contents_is_named_in_the_source_list():
+    rows = [row("2.1 General"), row("Keep it."), Row(2, ["Hand it over."], 0, 100, []), Row(3, ["Read it."], 0, 100, [])]
+    titles_found = label_clauses(rows, True, {"2": "APPENDIX 02 - Manual"})
+    assert [r.clause for r in rows] == ["2.1", "2.1", "Appendix 02", "Appendix 02"] and titles_found["Appendix 02"] == "Manual"
+
+
+def test_a_dash_introduces_a_list_as_a_colon_does(tmp_path):
+    found = document_statements(make(tmp_path, [(60, 80, "1.1 Boats"), (60, 100, "A floating structure is a structure that -"),
+                                                (75, 120, "i."), (95, 120, "is supported by water;"), (75, 140, "ii."), (95, 140, "is moored.")]), tmp_path)
+    assert json.loads(find(found, "is moored.").lead) == [["", "A floating structure is a structure that -"]]

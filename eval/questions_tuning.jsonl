@@ -6,7 +6,7 @@
 {"id": "t06", "q": "How thick must a rubbish chute door be so that it does not need a fire rating?", "gold": [["firecode2023", "3.8.6"]], "expect": ["1.5 mm"]}
 {"id": "t07", "q": "What is the total number of people allowed in one outlet's outdoor refreshment area?", "gold": [["firecode2023", "9.7.4"]], "expect": ["200 persons"]}
 {"id": "t08", "q": "To what height can Class 3 hazardous goods be stacked in a warehouse without sprinklers?", "gold": [["firecode2023", "9.8.4"]], "expect": ["3.6 m"]}
-{"id": "t09", "q": "How often must a kitchen exhaust duct be degreased?", "gold": [["firecode2023", "7.1.13"]], "expect": ["12 months"]}
+{"id": "t09", "q": "How often must a kitchen exhaust duct be degreased?", "gold": [["firecode2023", "7.1.13"], ["firecode2023", "Appendix 02, 4.12"]], "expect": ["12 months"]}
 {"id": "t10", "q": "For how many years is a certificate of conformity for a fire safety product valid?", "gold": [["firecode2023", "11.3.3"]], "expect": ["5 years"]}
 {"id": "t11", "q": "How loud must fire alarm sounders be?", "gold": [["firecode2023", "6.3.1"]], "expect": ["65 dBA"]}
 {"id": "t12", "q": "How far from the exit may the hose reel for an outdoor display area be?", "gold": [["firecode2023", "9.5.2"]], "expect": ["5 m"]}

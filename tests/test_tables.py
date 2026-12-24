@@ -1,0 +1,116 @@
+"""Tables that are drawn with lines: cells of several lines, headers of several rows, labels beside several rows."""
+import json
+
+import pymupdf
+import pytest
+
+from fmka.statements import document_statements
+from fmka.tables import read_table
+
+
+def drawn(tmp_path, *pages, numbered=True):
+    """A PDF from pages of (texts, lines): texts are (x, y, words), lines are (x0, y0, x1, y1)."""
+    doc = pymupdf.open()
+    for texts, lines in pages:
+        page = doc.new_page()
+        for x, y, words in texts:
+            page.insert_text((x, y), words, fontsize=10)
+        for x0, y0, x1, y1 in lines:
+            page.draw_line((x0, y0), (x1, y1))
+    doc.save(tmp_path / "code.pdf")
+    return document_statements({"id": "code", "file": "code.pdf", "numbered": numbered, "title": "Code"}, tmp_path)
+
+
+def grid(xs, ys):
+    return [(x, ys[0], x, ys[-1]) for x in xs] + [(xs[0], y, xs[-1], y) for y in ys]
+
+
+def rows(statements):
+    return [(s.text, json.loads(s.lead)[-1][1] if json.loads(s.lead) else "") for s in statements if s.kind == "row"]
+
+
+TITLE = [(60, 70, "1.1 Refuse"), (60, 90, "The output shall be as follows:")]
+
+
+def test_a_cell_of_several_lines_stays_with_its_value(tmp_path):
+    """The value stands in the middle of the lines of its label, at the height of none of them."""
+    found = drawn(tmp_path, (TITLE + [
+        (105, 115, "Premises"), (305, 115, "Litres per day"),
+        (105, 135, "Restaurant / eating house /"), (105, 149, "canteen / pantry"), (305, 142, "200 per 100 sq m"),
+        (105, 165, "Petrol station"), (305, 165, "300 per premises")], grid((100, 300, 480), (102, 122, 155, 172))))
+    assert rows(found) == [("Restaurant / eating house / canteen / pantry | 200 per 100 sq m", "Premises | Litres per day"),
+                           ("Petrol station | 300 per premises", "Premises | Litres per day")]
+    header = next(s for s in found if s.kind == "header")
+    assert header.text == "Premises | Litres per day" and all(s.printed for s in found)
+    assert {s.clause for s in found} == {"1.1"} and len({s.line_to for s in found}) == 1
+
+
+def test_a_header_of_several_rows_is_read_from_the_top_down(tmp_path):
+    lines = [(100, 100, 480, 100), (200, 120, 480, 120), (100, 140, 480, 140), (100, 160, 480, 160),
+             (100, 100, 100, 160), (200, 100, 200, 160), (340, 120, 340, 160), (480, 100, 480, 160)]
+    found = drawn(tmp_path, (TITLE + [(105, 114, "Use"), (205, 114, "Travel distance (m)"), (205, 134, "One way"), (345, 134, "Two ways"),
+                                      (105, 154, "Offices"), (205, 154, "15"), (345, 154, "45")], lines))
+    assert rows(found) == [("Offices | 15 | 45", "Use | Travel distance (m) › One way | Travel distance (m) › Two ways")]
+
+
+def test_several_rows_between_two_lines_are_told_apart_by_their_values(tmp_path):
+    texts = [(105, 115, "Pool"), (305, 115, "Time"), (105, 135, "Pool for children"), (105, 149, "and beginners"), (305, 135, "2 h"),
+             (105, 165, "Pool for others"), (305, 165, "6 h"), (105, 187, "Spa"), (305, 187, "30 min")]
+    found = drawn(tmp_path, (TITLE + texts, grid((100, 300, 480), (102, 122, 172, 192))))
+    assert [text for text, _ in rows(found)] == ["Pool for children and beginners | 2 h", "Pool for others | 6 h", "Spa | 30 min"]
+
+
+def test_values_without_lines_between_them_go_to_the_rows_beside_them(tmp_path):
+    """1:12, 1:14 and 1:16 are drawn apart, their runs stand in one open column. "1:12 | 6000 9000 12000" would be wrong."""
+    lines = [(100, 100, 480, 100), (100, 120, 480, 120), (100, 140, 200, 140), (100, 160, 200, 160), (100, 180, 480, 180),
+             (100, 100, 100, 180), (200, 100, 200, 180), (340, 100, 340, 180), (480, 100, 480, 180)]
+    texts = [(105, 114, "Gradient"), (205, 114, "Maximum run (mm)"), (345, 114, "Handrails"), (345, 154, "Mandatory")]
+    for n, (slope, run) in enumerate((("1:12", "6000"), ("1:14", "9000"), ("1:16", "12000"))):
+        texts += [(105, 134 + 20 * n, slope), (205, 134 + 20 * n, run)]
+    assert [text for text, _ in rows(drawn(tmp_path, (TITLE + texts, lines)))] == [
+        "1:12 | 6000 | Mandatory", "1:14 | 9000 | Mandatory", "1:16 | 12000 | Mandatory"]
+
+
+def test_a_table_that_goes_on_keeps_its_header(tmp_path):
+    first = (TITLE + [(105, 114, "Use"), (305, 114, "Width (m)"), (105, 134, "Shops"), (305, 134, "1.2")], grid((100, 300, 480), (100, 120, 140)))
+    second = ([(105, 64, "Schools"), (305, 64, "1.5"), (105, 84, "Hotels"), (305, 84, "1.1")], grid((100, 300, 480), (50, 70, 90)))
+    found = drawn(tmp_path, first, second)
+    assert rows(found)[1:] == [("Schools | 1.5", "Use | Width (m)"), ("Hotels | 1.1", "Use | Width (m)")]
+    assert [s.page for s in found if s.kind == "row"] == [1, 2, 2]
+    other = ([(105, 64, "Schools"), (205, 64, "1.5"), (105, 84, "Hotels"), (205, 84, "1.1")], grid((100, 200, 480), (50, 70, 90)))
+    assert rows(drawn(tmp_path, first, other))[1:] == [("Schools | 1.5", ""), ("Hotels | 1.1", "")]  # other columns, another table
+
+
+def test_a_label_of_a_group_leads_its_rows(tmp_path):
+    found = drawn(tmp_path, (TITLE + [
+        (105, 114, "Use"), (305, 114, "Width (m)"), (105, 134, "ASSEMBLY"), (105, 154, "Theatre"), (305, 154, "1.8"),
+        (105, 174, "Cinema"), (305, 174, "1.6")],
+        [(100, y, 480, y) for y in (100, 120, 140, 160, 180)] + [(100, 100, 100, 180), (480, 100, 480, 180), (300, 100, 300, 120), (300, 140, 300, 180)]))
+    assert [json.loads(s.lead)[-2:] for s in found if s.kind == "row"] == [[["", "ASSEMBLY"], ["", "Use | Width (m)"]]] * 2
+
+
+def test_labels_to_the_left_of_the_lines_belong_to_their_rows(tmp_path):
+    found = drawn(tmp_path, (TITLE + [(305, 114, "WC"), (395, 114, "Urinal"), (105, 134, "Up to 20 men"), (305, 134, "1"), (395, 134, "2"),
+                                      (105, 154, "Up to 40 men"), (305, 154, "2"), (395, 154, "4")], grid((300, 390, 480), (100, 120, 140, 160))))
+    assert rows(found) == [("Up to 20 men | 1 | 2", " | WC | Urinal"), ("Up to 40 men | 2 | 4", " | WC | Urinal")]
+
+
+def test_a_frame_around_text_is_no_table(tmp_path):
+    texts = [(105, 114, "Doors shall be 900 mm wide."), (105, 134, "Paths shall be 1200 mm wide."), (105, 154, "Ramps shall be dry.")]
+    found = drawn(tmp_path, (TITLE + texts, grid((100, 470, 480), (100, 120, 140, 160))))
+    assert not rows(found) and any(s.text == "Doors shall be 900 mm wide." for s in found)
+
+
+def test_a_line_of_text_through_two_cells_is_cut_between_its_words():
+    piece = {"text": "Target Bonus", "x0": 12, "y0": 2, "x1": 90, "y1": 12, "line": 0, "size": 10, "bold": False}
+    values = [{**piece, "text": t, "x0": x, "x1": x + 10, "y0": 22, "y1": 32, "line": n} for n, (t, x) in enumerate((("8", 12), ("9", 62)), start=1)]
+    words = [(12, 2, 40, 12, "Target"), (60, 2, 90, 12, "Bonus")]
+    found, _ = read_table([[(0, 0, 50, 15), (50, 0, 100, 15)], [(0, 20, 50, 35), (50, 20, 100, 35)]], [piece, *values], words)
+    assert [[c.text for c in row.cells] for row in found] == [["Target", "Bonus"], ["8", "9"]] and found[0].is_header
+
+
+@pytest.mark.parametrize("numbered", [True, False])
+def test_a_number_in_a_table_starts_no_clause_and_no_section(tmp_path, numbered):
+    found = drawn(tmp_path, ([(60, 70, "1.1 Doors"), (105, 114, "No."), (305, 114, "Item"), (105, 134, "1.2 Paths"), (305, 134, "Dry"),
+                              (105, 154, "1.3 Ramps"), (305, 154, "Flat")], grid((100, 300, 480), (100, 120, 140, 160))), numbered=numbered)
+    assert {s.clause for s in found} == ({"1.1"} if numbered else {""}) and not any("1.2" in s.heading for s in found)

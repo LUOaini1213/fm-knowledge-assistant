@@ -15,20 +15,22 @@ const TEXTS = {
     asked: "Question: {question}",
     only_in: "Searched only in: {titles}",
     official: "Searching {n} official documents.",
-    keys: "Press / to ask again.",
+    keys: "Press / to ask again, c to read the clause around the first sentence.",
     documents: "Which ones?",
-    demo: "Trial with a fictional code. Nothing on this page is a real requirement.",
+    demo: "Trial with a fictional code, searched by keywords. Nothing on this page is a real requirement.",
     use_demo: "Try the fictional code",
     use_official: "Use the official documents",
     no_official: "The official documents are not on this computer yet; the README says how to add them.",
     keywords: "Keyword search only: the search model is not installed.",
     found: "Best match. Read the clause before you use the value.",
-    candidates: "{n} clauses fit. Compare them.",
+    candidates: "{n} places fit. Compare them.",
     unsure: "No clear match. The documents may still cover this. Look at these clauses first, or try other words.",
     not_found: "Not found in these documents. Try other words.",
     closest: "The closest sentences. They may not answer your question.",
     clause: "Clause {ref}",
-    no_clause: "PDF page {page} (clause number not read)",
+    section: "Section {ref}, PDF page {page}",
+    asked_there: "{ref}, PDF page {page}",
+    no_clause: "PDF page {page} (no clause number)",
     copy: "Copy",
     copy_label: "Copy {ref}",
     copied: "Copied",
@@ -38,6 +40,7 @@ const TEXTS = {
     whole_clause: "Read the whole clause",
     whole_table: "Read the whole table",
     whole_page: "Read the whole page",
+    by_meaning: "Found by its meaning. The sentence uses other words than your question, so check that it is about the same thing.",
     missing: "Check the match. In your question but not in this quote: {words}",
     around: "Only in the heading or lead-in, not in the quoted sentence: {words}",
     also: "Your question also asks for something that is not in this quote: {kinds}",
@@ -76,20 +79,22 @@ const TEXTS = {
     asked: "问题：{question}",
     only_in: "只查了这份文件：{titles}",
     official: "在 {n} 份官方文件中查找。",
-    keys: "按 / 键可再次提问。",
+    keys: "按 / 键可再次提问，按 c 键可查看第一句所在的整条条文。",
     documents: "是哪些文件？",
-    demo: "这是虚构规范，仅供试用。本页内容都不是真实要求。",
+    demo: "这是虚构规范，仅供试用，只做关键词查找。本页内容都不是真实要求。",
     use_demo: "试用虚构规范",
     use_official: "使用官方文件",
     no_official: "这台电脑上还没有官方文件；添加方法见 README。",
     keywords: "目前只做关键词查找：没有安装检索模型。",
     found: "最接近的一条。使用数值前请先读条文。",
-    candidates: "有 {n} 条条文符合，请比较。",
+    candidates: "有 {n} 处符合，请比较。",
     unsure: "没有找到明确符合的条文，但文件里可能仍有相关规定。请先看下面几条，或换个说法再查。",
     not_found: "这些文件里没有找到。请换个说法再查。",
     closest: "最接近的几句原文，不一定能回答你的问题。",
     clause: "条文 {ref}",
-    no_clause: "PDF 第 {page} 页（未读取条文编号）",
+    section: "第 {ref} 节，PDF 第 {page} 页",
+    asked_there: "{ref}，PDF 第 {page} 页",
+    no_clause: "PDF 第 {page} 页（没有条文编号）",
     copy: "复制",
     copy_label: "复制 {ref}",
     copied: "已复制",
@@ -99,6 +104,7 @@ const TEXTS = {
     whole_clause: "查看整条条文",
     whole_table: "查看整张表",
     whole_page: "查看整页",
+    by_meaning: "这一句是按意思找到的，用词和你的问题不同。请确认说的是同一件事。",
     missing: "请确认引文说的就是你问的内容。问题里有、引文里没有的词：{words}",
     around: "只出现在标题或引导语里、不在引文里的词：{words}",
     also: "你的问题还问了引文里没有的内容：{kinds}",
@@ -235,9 +241,12 @@ function wholeClause(q) {
     try {
       const lines = await request(`/clause?${where}`);
       const quoted = new Set(q.sentences.map((s) => s.text));
-      details.append(element("div", { lang: "en" }, ...lines.map((line) =>
+      const text = element("div", { lang: "en", class: "text", tabindex: "0" }, ...lines.map((line) =>
         element("p", { class: `depth-${Math.min(line.depth, 4)}${quoted.has(line.text) ? " quoted" : ""}` },
-          `${line.mark} ${line.text}`.trim()))));
+          `${line.mark} ${line.text}`.trim())));
+      details.append(text);
+      const first = text.querySelector(".quoted");  // a long clause opens at the quoted sentence, not at its start
+      if (first) text.scrollTop = first.offsetTop - text.offsetTop - text.clientHeight / 3;
     } catch (error) {
       details.append(element("p", {}, t("failed", { why: error.message })));
     }
@@ -245,8 +254,9 @@ function wholeClause(q) {
   return details;
 }
 
-/** "Clause 4.2", "Table 5", "Annex 3A", or "PDF page 8 (clause number not read)". */
+/** "Clause 4.2", "Table 5", "Annex 3A", "Section 3.3.3, PDF page 136", "Q5, PDF page 3" or "PDF page 8 (no clause number)". */
 function placeName(q) {
+  if (!q.clause_ref && q.section) return t(/^\d/.test(q.section) ? "section" : "asked_there", { ref: q.section, page: q.page });
   if (!q.clause_ref) return t("no_clause", { page: q.page });
   return /^\d/.test(q.clause_ref) ? t("clause", { ref: q.clause_ref }) : q.clause_ref;
 }
@@ -255,7 +265,7 @@ function placeName(q) {
 function checks(q) {
   const kinds = q.also_asked.map((part) => part.map((kind) => t(kind)).join(` ${t("or")} `)).join("; ");
   const words = (key, list) => (list.length ? t(key, { words: list.join(", ") }) : "");
-  return [["check", kinds ? t("also", { kinds }) : ""], ["check", words("missing", q.not_in_quote)], ["note", words("around", q.only_around)]]
+  return [["check", kinds ? t("also", { kinds }) : ""], ["check", q.other_words ? t("by_meaning") : ""], ["check", words("missing", q.not_in_quote)], ["note", words("around", q.only_around)]]
     .filter(([, text]) => text).map(([style, text]) => element("p", { class: style }, text));
 }
 
@@ -265,7 +275,7 @@ function card(q, sure) {
     quotation(q),
     ...(sure ? [element("p", { class: "note" }, t("note")), ...checks(q)] : []),
     element("p", { class: "where" }, element("strong", { class: "number" }, placeName(q)),
-      copyButton(q.clause_ref || `PDF page ${q.page}`), pdfLink(q)),
+      copyButton(q.clause_ref || (q.section ? `${q.section}, PDF page ${q.page}` : `PDF page ${q.page}`)), pdfLink(q)),
     element("p", { class: "small" }, `${withEdition(q)}, ${q.agency}`,
       q.heading ? element("span", { class: "path" }, q.heading) : null),
     wholeClause(q));
@@ -306,15 +316,21 @@ $("#search").addEventListener("submit", async (event) => {
   result = answer;
   message = problem;
   showResult();
-  if (matchMedia("(pointer: coarse)").matches) $("#question").blur();  // hide the keyboard of a phone
-  else $("#question").select();
+  $("#status").focus();  // so that "/" and "c" work, Tab goes on into the results, and a phone hides its keyboard
 });
 
+const typing = () => /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+
 document.addEventListener("keydown", (event) => {
-  if (event.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
+  if (event.key === "/" && !typing()) {
     event.preventDefault();
     $("#question").focus();
     $("#question").select();
+  }
+  const first = document.querySelector(".cards .whole");
+  if (event.key === "c" && first && !event.ctrlKey && !event.metaKey && !event.altKey && !typing()) {
+    first.open = !first.open;
+    first.scrollIntoView({ block: "nearest" });
   }
 });
 

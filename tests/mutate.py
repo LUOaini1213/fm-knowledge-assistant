@@ -159,7 +159,7 @@ MUTANTS = [
     ("src/fmka/quote.py", "scores.score += table.defines(set(scores.written))", "pass"),
     ("src/fmka/quote.py", "named <= title | agencies[doc]]", "named & title]"),
     ("src/fmka/quote.py", "            return docs, m[2]", "            return docs, question"),
-    ("src/fmka/quote.py", 'if s["text"].endswith(":") and not number or re.match(r"(?:Figure|Diagram|Photo) \\d", s["text"]):', "if False:"),
+    ("src/fmka/quote.py", 'if INTRODUCES.search(s["text"]) and not number or re.match(r"(?:Figure|Diagram|Photo) \\d", s["text"]):', "if False:"),
     ("src/fmka/quote.py", '(bool(title) and s["text"].startswith(title))', "False"),
     ("src/fmka/quote.py", 'in introducing and not find_quantities(s["text"], MEASURED)))', "in introducing))"),
     ("src/fmka/quote.py", 'or ((s["doc_id"], s["clause"], s["text"]) in introducing and', "or (False and"),

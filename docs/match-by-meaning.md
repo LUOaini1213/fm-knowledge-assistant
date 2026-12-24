@@ -26,7 +26,7 @@ The aim is a tool for questions in everyday words. So every share below is taken
 
 ### Candidates
 
-- **Text that stands for a statement:** (T1) the sentence alone; (T2) title of the clause, lead-in, sentence; (T3) title of the document, titles of the chapter and the clause, lead-in, sentence.
+- **Text that stands for a statement:** (T1) the sentence alone; (T2) title of the clause, lead-in, sentence; (T3) title of the document, titles of the chapter and the clause, lead-in, sentence; (T4) the better of T2 and T3, with every cell of a table row written behind the header of its column.
 - **Text that stands for the question:** the whole question; or the better of the whole question and its last sentence, because people first describe their case and then ask.
 - **Ranking:** (R0) words only, as now; (R1) meaning only; (R2) rank fusion of meaning and words; (R3) a weighted sum of meaning, words, the kind of quantity asked for, and the rank of the clause in the present search.
 

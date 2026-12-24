@@ -8,6 +8,7 @@
   "edition": "2023",
   "url": "https://www.scdf.gov.sg/docs/default-source/fire-safety-docs/firecode-2023-111220241013.pdf?sfvrsn=b3dc3c15_3",
   "skip_pages": 3,
+  "annex_pages": {"280": "APPENDIX 02 - Fire Safety Instruction Manual"},
   "sha256": "fd8c30cb5b839eccf5bf25edc0aba4d8872d901478d85d5a52845d2671a6841f"
  },
  {

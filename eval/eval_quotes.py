@@ -1,13 +1,12 @@
 """Measure the quoted answers (fmka/quote.py) on questions whose clause and value are known.
 
-python eval/eval_quotes.py --split dev                         development questions, used to choose the rules
-python eval/eval_quotes.py --split tuning                      the builder's own tuning questions, used for the rules too
-python eval/eval_quotes.py --split test                        test questions: scored once, after the rules were fixed
-python eval/eval_quotes.py --split hidden                      questions that the builder had not seen: scored once
-python eval/eval_quotes.py --split test --after-fixes          once more after the faults of the first scoring were fixed
+python eval/eval_quotes.py --all                               the five development sets, with the search model and without it
+python eval/eval_quotes.py --split dev2                        one of them
+python eval/eval_quotes.py --final final.jsonl                 questions kept apart until the end: scored once, never again
 python eval/eval_quotes.py --questions my.jsonl --out my.json  any other file in one of the two question formats
-python eval/eval_quotes.py --sensitivity                       development and tuning questions with every rule changed
-python eval/eval_quotes.py --clauses                           counts right clauses in the saved results; scores nothing
+
+The development sets are dev, tuning, test, hidden and dev2. "test" and "hidden" were kept apart in the first round. Their
+answers have been seen since, so they are development questions now. The first round's results are in results/first_round.
 
 What counts as right: the quote shows one of the expected clauses, and every expected value stands in the quoted
 sentence as a quantity (15% is not found in "15 mm"). A number in a list marker, clause number or page does not count.
@@ -30,11 +29,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from fmka import quote as rules  # noqa: E402
 from fmka.quantity import UNITS, find_cells, find_quantities  # noqa: E402
+from fmka.statements import CELLS  # noqa: E402
 
 RESULTS = ROOT / "eval" / "results"
 QUESTIONS = ROOT / "eval" / "questions.jsonl"
 TUNING = ROOT / "eval" / "questions_tuning.jsonl"
 HIDDEN = ROOT / "eval" / "questions_hidden.jsonl"
+DEV2 = ROOT / "eval" / "questions_dev2.jsonl"
+SPLITS = ("dev", "tuning", "test", "hidden", "dev2")
 DEV = {f"q{i:02d}" for i in range(1, 21)} | {f"u{i:02d}" for i in range(1, 5)}
 SAME_UNIT = {spelling: unit for unit, spellings in {
     "mm": "millimetre millimetres", "m": "metre metres meter meters", "m2": "m² sqm squaremetre squaremetres", "m3": "m³",
@@ -72,6 +74,7 @@ def values_in(text):
 def value_is_shown(expected, quotation, marked_only=False):
     """Does the expected value ("850 mm", "15%", "1:12", "SS 578") stand in the quoted sentence as a quantity?
 
+    A value of several words or numbers ("1800 3425222", "1200 x 1200") also counts when it stands there as printed.
     marked_only: look only at the parts that the page highlights.
     """
     for s in quotation["sentences"]:
@@ -83,6 +86,9 @@ def value_is_shown(expected, quotation, marked_only=False):
             if re.search(rf"(?<!\w){re.escape(expected.lower())}(?!\w)", text.lower()):
                 return True
             continue
+        if " " in expected and len(re.findall(r"\d+", expected)) > 1 and not marked_only and re.search(
+                rf"(?<!\w){re.escape(' '.join(expected.lower().split()))}(?!\w)", " ".join(s["text"].lower().split())):
+            return True
         wanted = values_in(expected)
         wanted = {v for v in wanted if v[1]} or wanted
         shown = set().union(*map(values_in, pieces)) if pieces else set()
@@ -100,7 +106,7 @@ def clause_is_right(quotation, gold):
         page = re.fullmatch(r"p(\d+)", place)
         shown = quotation["clause"] or ""
         if quotation["document"] == document and (
-                quotation["page"] - int(page[1]) in (0, 1) if page else shown == place or shown.startswith(place + ".")):
+                quotation["page"] - int(page[1]) in (0, 1) if page else shown == place or shown.startswith((place + ".", place + ","))):
             return True
     return False
 
@@ -111,32 +117,40 @@ def is_right(quotation, question):
 
 def score_question(index, question):
     result = rules.quote(index, question["q"])
-    quotes = result["quotes"]
-    row = {"id": question["id"], "status": result["status"], "cover": result["cover"],
+    quotes, on_page = result["quotes"], result["quotes"] or result["closest"]
+    row = {"id": question["id"], "status": result["status"], "confidence": result.get("confidence"), "cover": result["cover"],
            **{name: [{"document": q["document"], "clause": q["clause_ref"], "page": q["page"]} for q in found]
               for name, found in (("shown", quotes), ("closest", result["closest"]))}}
     if question.get("unanswerable"):
-        return {**row, "answerable": False, "not_found": not quotes}, quotes + result["closest"]
+        return {**row, "answerable": False, "not_found": not quotes}, on_page
     right = [is_right(q, question) for q in quotes]
     return {**row, "answerable": True, "right": right, "closest_right": [is_right(q, question) for q in result["closest"]],
+            "first_clause_right": bool(on_page) and clause_is_right(on_page[0], question["gold"]),
             "highlighted": bool(right) and right[0] and all(value_is_shown(v, quotes[0], True) for v in question["expect"])
-            }, quotes + result["closest"]
+            }, on_page
 
 
 def count(rows):
     """The counts that the README reports, each with its exact 95% interval."""
-    answerable = [r for r in rows if r["answerable"]]
-    others = [r for r in rows if not r["answerable"]]
-    counts = {
-        "first_right": (sum(r["right"][:1] == [True] for r in answerable), len(answerable)),
-        "first_three_right": (sum(any(r["right"]) for r in answerable), len(answerable)),
-        "wrong_first": (sum(r["right"][:1] == [False] for r in answerable), len(answerable)),
-        "nothing_shown": (sum(not r["right"] for r in answerable), len(answerable)),
-        "right_value_highlighted": (sum(r["highlighted"] for r in answerable), len(answerable)),
-        # The right sentence is not quoted as the answer but stands in the list of closest clauses, marked as unsure.
-        "only_among_closest": (sum(any(r["closest_right"]) for r in answerable), len(answerable)),
-        "correct_not_found": (sum(r["not_found"] for r in others), len(others)),
-    }
+    answerable, others = [r for r in rows if r["answerable"]], [r for r in rows if not r["answerable"]]
+    best_match = [r for r in rows if r["status"] == "found"]
+    of_answerable = {
+        # shown as an answer
+        "first_right": lambda r: r["right"][:1] == [True],
+        "first_three_right": lambda r: any(r["right"]),
+        "first_clause_right": lambda r: bool(r["right"]) and r["first_clause_right"],
+        "wrong_first": lambda r: r["right"][:1] == [False],
+        "right_value_highlighted": lambda r: r["highlighted"],
+        # not shown as an answer; the right sentence can still stand in the list of closest ones, marked as unsure
+        "nothing_shown": lambda r: not r["right"],
+        "only_among_closest": lambda r: any(r["closest_right"]),
+        # what stands on the page, whether the tool is sure or not
+        "top_sentence_right": lambda r: (r["right"] + r["closest_right"])[:1] == [True],
+        "top_clause_right": lambda r: r["first_clause_right"],
+        "right_on_page": lambda r: any(r["right"] + r["closest_right"])}
+    counts = {name: (sum(map(bool, map(test, answerable))), len(answerable)) for name, test in of_answerable.items()}
+    counts["best_match_right"] = (sum(r["answerable"] and r["right"][:1] == [True] for r in best_match), len(best_match))
+    counts["correct_not_found"] = (sum(r["not_found"] for r in others), len(others))
     return {name: {"k": k, "n": n, **dict(zip(("low", "high"), (round(x, 3) for x in interval(k, n))))}
             for name, (k, n) in counts.items() if n}
 
@@ -165,7 +179,7 @@ def is_printed(quotation, source, raw):
             return False
     first = quotation["sentences"][0]["page"]
     before = "".join(text for pair in pages[max(0, first - 20):first + 1] for text in pair)  # a clause can be many pages long
-    return all(re.sub(r"\s", "", cell) in before for mark, words in quotation["lead"] for cell in words.split(" | "))
+    return all(re.sub(r"\s", "", cell) in before for mark, words in quotation["lead"] for cell in CELLS.split(words))
 
 
 # ---------- running ----------
@@ -179,20 +193,35 @@ def commit():
         return None
 
 
+_CLAUSE_NAME = re.compile(r"\d+(?:\.\d+)+|(?:Annex|Appendix) \w[\w.]*(?:, \d+(?:\.\d+)+)?")
+
+
+def gold_places(question, numbered):
+    """[[document, place]] of a question: the clause it names, or the PDF page in a document read without clause numbers.
+
+    also_right lists further places as [document, "9.5.2b.(4)(c), p191"], [document, "Annex A item 15, p20"] or [document, "p148"].
+    """
+    places = [(question["document"], f"{question['clause']}, p{question['pdf_page']}")] + [tuple(p) for p in question.get("also_right", [])]
+    out = []
+    for document, place in places:
+        clause, page = _CLAUSE_NAME.match(place), re.search(r"\bp(\d+)$", place)
+        out.append([document, clause[0] if clause and numbered[document] or not page else page[0]])
+    return out
+
+
 def common_format(question):
-    """A question of questions_hidden.jsonl in the format of questions.jsonl. Others are returned as they are."""
+    """A question of questions_hidden.jsonl or questions_dev2.jsonl in the format of questions.jsonl. Others are returned as they are."""
     if "q" in question:
         return question
     if not question["answerable"]:
         return {"id": question["id"], "q": question["question"], "gold": [], "expect": [], "unanswerable": True}
-    sources = {s["id"]: s for s in json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))}
-    place = question["clause"] if sources[question["document"]]["numbered"] else f"p{question['pdf_page']}"
-    return {"id": question["id"], "q": question["question"], "gold": [[question["document"], place]], "expect": question["values"]}
+    numbered = {s["id"]: s["numbered"] for s in json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))}
+    return {"id": question["id"], "q": question["question"], "gold": gold_places(question, numbered), "expect": question["values"]}
 
 
 def load_questions(split, path=None):
-    path = Path(path) if path else {"tuning": TUNING, "hidden": HIDDEN}.get(split, QUESTIONS)
-    rows = [common_format(json.loads(line)) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    path = Path(path) if path else {"tuning": TUNING, "hidden": HIDDEN, "dev2": DEV2}.get(split, QUESTIONS)
+    rows = [common_format(json.loads(line)) for line in path.read_text(encoding="utf-8-sig").splitlines() if line.strip()]
     if split in ("dev", "test"):
         rows = [r for r in rows if (r["id"] in DEV) == (split == "dev")]
     return rows, hashlib.sha256(path.read_text(encoding="utf-8").encode()).hexdigest()
@@ -210,77 +239,20 @@ def evaluate(index, questions, raw=ROOT / "data" / "raw"):
     return {"counts": count(rows), "word_for_word": {"k": printed, "n": checked}, "rows": rows}
 
 
-VARIANTS = {"MIN_COVER": (0.5, 0.55, 0.65, 0.7), "SURE_COVER": (0.6, 0.75, 0.95), "SEARCH_BONUS": (0.0, 0.075, 0.3),
-            "QUANTITY_BONUS": (0.0, 0.2), "CLOSE": (0.15, 0.35), "SECOND_PART": (0.06, 0.24)}
+FINAL = RESULTS / "quotes_final.json"
 
 
-NAMES = {"firecode2023": "Fire Code", "accessibility2025": "Accessibility Code", "copeh2024": "Environmental Health Code",
-         "lift_obc2024": "Lift maintenance contracts guide", "psi_owner2024": "Structural inspection, building owner's guide",
-         "psi_engineer2024": "Structural inspection guidelines for engineers",
-         "gm_maintainability_eb": "Green Mark Maintainability guide", "gm_energy": "Green Mark Energy guide"}
-
-
-def sensitivity(index):
-    """Counts on the development and tuning questions with the chosen rules, and with one rule changed at a time.
-
-    The last row asks the same questions with the name of the right document in front ("Fire Code: ...").
-    """
-    hits = lru_cache(maxsize=None)(lambda question, k, mode, docs: rules_search(index, question, k=k, mode=mode, docs=docs))
-    rules_search = rules.search
-    rules.search = lambda index, question, k, mode, docs=None: hits(question, k, mode, tuple(docs) if docs else None)
-    splits = {split: load_questions(split)[0] for split in ("dev", "tuning")}
-
-    def counts():
-        found = {split: count([score_question(index, q)[0] for q in questions]) for split, questions in splits.items()}
-        return {split: {name: c["k"] for name, c in f.items()} for split, f in found.items()}
-    rows = [{"rule": None, "value": None, **counts()}]
-    for name, values in VARIANTS.items():
-        chosen = getattr(rules, name)
-        for value in values:
-            setattr(rules, name, value)
-            rows.append({"rule": name, "value": value, "chosen": chosen, **counts()})
-            print(rows[-1], flush=True)
-        setattr(rules, name, chosen)
-    for questions in splits.values():
-        questions[:] = [{**q, "q": f"{NAMES[q['gold'][0][0]]}: {q['q']}"} if q["gold"] else q for q in questions]
-    rows.append({"rule": "document named", "value": True, "chosen": False, **counts()})
-    print(rows[-1], flush=True)
-    rules.search = rules_search
-    return {"questions": {split: len(q) for split, q in splits.items()}, "rows": rows}
-
-
-def right_clauses(split, after=""):
-    """How often a quote came from a right clause or page, whatever its sentence. Counted from the saved result file."""
-    gold = {q["id"]: q["gold"] for q in load_questions(split)[0]}
-    saved = json.loads((RESULTS / f"quotes_{split}{after}.json").read_text(encoding="utf-8"))["rows"]
-
-    def right(shown, places):  # the saved place is written as on the page: "1.4(a)", "Table 9.7.3a" or nothing
-        number = re.match(r"(?:Table )?(\d+(?:\.\d+)+)", shown["clause"] or "")
-        return clause_is_right({**shown, "clause": number[1] if number else None}, places)
-    found = [[ok or right(shown, gold[r["id"]]) for shown, ok in zip(r["shown"], r["right"])] for r in saved if r["answerable"]]
-    return {name: {"k": k, "n": len(found), **dict(zip(("low", "high"), (round(x, 3) for x in interval(k, len(found)))))}
-            for name, k in (("first", sum(f[:1] == [True] for f in found)), ("first_three", sum(any(f) for f in found)))}
-
-
-ONCE = ("test", "hidden")
-
-
-def scored_once(split, path, after_fixes):
-    """Where the result of a test set goes. Stops every scoring that could be used to fit the rules to its questions."""
-    if split not in ONCE:
-        if after_fixes:
-            raise SystemExit("--after-fixes is only for the test and the hidden questions.")
-        kept_apart = {q["q"] for s in ONCE for q in load_questions(s)[0]} if path else set()
-        if kept_apart & {q["q"] for q in load_questions(None, path)[0]}:
-            raise SystemExit("This file holds test or hidden questions. Use --split test or --split hidden.")
-        return None
-    first, again = RESULTS / f"quotes_{split}.json", RESULTS / f"quotes_{split}_after_fixes.json"
-    if after_fixes and not first.exists():
-        raise SystemExit(f"The {split} questions have not been scored yet. Leave out --after-fixes.")
-    if (again if after_fixes else first).exists():
-        raise SystemExit(f"The {split} questions were already scored; see {(again if after_fixes else first).name}. They are "
-                         "scored once, so that no rule can be fitted to them. Use new questions with --questions.")
-    return again if after_fixes else first
+def score_final(path):
+    """Where the result of the questions goes that were kept apart. They are scored once, with committed code."""
+    if FINAL.exists():
+        raise SystemExit(f"The final questions were already scored; see {FINAL.name}. They are scored once, so that no rule can "
+                         "be fitted to them. Use new questions with --questions.")
+    if (commit() or "-dirty").endswith("-dirty"):
+        raise SystemExit("Commit src/ and eval/ first: the result must name the code that it was scored with.")
+    seen = {q["q"] for split in SPLITS for q in load_questions(split)[0]}
+    if seen & {q["q"] for q in load_questions(None, path)[0]}:
+        raise SystemExit("This file holds development questions. The final questions must be new.")
+    return FINAL
 
 
 def write(report, out):
@@ -289,44 +261,46 @@ def write(report, out):
     print("written:", out)
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--split", choices=["dev", "tuning", "test", "hidden"])
-    parser.add_argument("--after-fixes", action="store_true", help="second and last scoring of the test or hidden questions")
-    parser.add_argument("--questions", help="another question file; needs --out")
-    parser.add_argument("--out", help="where to write the result")
-    parser.add_argument("--keywords", action="store_true", help="without the embedding model")
-    parser.add_argument("--sensitivity", action="store_true", help="change one rule at a time; never uses the test questions")
-    parser.add_argument("--clauses", action="store_true", help="count right clauses in the saved results")
-    args = parser.parse_args(argv)
-    if args.clauses:
-        return write({f"{split}{after}": right_clauses(split, after) for split, after in (
-            ("dev", ""), ("tuning", ""), *((s, a) for s in ONCE for a in ("", "_after_fixes")))}, RESULTS / "quotes_clauses.json")
-    if args.sensitivity:
-        from fmka.index import Index
-        return write({"date": datetime.date.today().isoformat(), "commit": commit(), **sensitivity(Index())},
-                     RESULTS / "quotes_sensitivity.json")
-    if bool(args.split) == bool(args.questions) or (args.questions and not args.out):
-        parser.error("give --split, or --questions together with --out")
-    once = scored_once(args.split, args.questions, args.after_fixes)
-    if once and (args.out or args.keywords):
-        raise SystemExit("The test and hidden questions are scored once, with the hybrid search, into their own file.")
-    out = once or (Path(args.out) if args.out else RESULTS / f"quotes_{args.split}{'_keywords' if args.keywords else ''}.json")
-    questions, fingerprint = load_questions(args.split, args.questions)
-    from fmka.index import Index
-    index = Index()
-    if args.keywords:
-        index.search_mode = "bm25"
+def score(index, questions, fingerprint, out):
+    names = {"words": (rules, ("WEIGHTS", "SEARCH_BONUS", "QUANTITY_BONUS", "CLAUSES_SEARCHED", "MIN_COVER", "SURE_COVER", "CLOSE",
+                               "MAX_QUOTES", "SECOND_PART")),
+             "meaning": (rules.meaning, ("WORDS", "KIND", "CLOSE", "LEAD", "SURE", "MAX_ITEMS"))}
     report = {"date": datetime.date.today().isoformat(), "commit": commit(), "questions_sha256": fingerprint,
-              **({"after_fixes": "The faults that the first scoring showed were known and fixed before this one."} if args.after_fixes else {}),
-              "search": "hybrid" if index.search_mode == "hybrid" else "keywords",
-              "rules": {name: getattr(rules, name) for name in ("WEIGHTS", "SEARCH_BONUS", "QUANTITY_BONUS",
-                        "CLAUSES_SEARCHED", "MIN_COVER", "SURE_COVER", "CLOSE", "MAX_QUOTES", "SECOND_PART")},
+              "search": "meaning" if index.search_mode == "hybrid" else "keywords",
+              "rules": {part: {name: getattr(module, name) for name in found} for part, (module, found) in names.items()},
               **evaluate(index, questions)}
+    print(f"\n{out.name}")
     for name, c in report["counts"].items():
         print(f"{name:24s} {c['k']:3d} of {c['n']:3d}   95% interval {c['low']:.2f} to {c['high']:.2f}")
     print(f"quotes found word for word on the linked page: {report['word_for_word']['k']} of {report['word_for_word']['n']}")
     write(report, out)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--all", action="store_true", help="all development sets, with the search model and without it")
+    parser.add_argument("--split", choices=SPLITS)
+    parser.add_argument("--final", help="the file of the questions that were kept apart; scored once")
+    parser.add_argument("--questions", help="another question file; needs --out")
+    parser.add_argument("--out", help="where to write the result")
+    parser.add_argument("--keywords", action="store_true", help="without the embedding model")
+    args = parser.parse_args(argv)
+    if [args.all, bool(args.split), bool(args.final), bool(args.questions)].count(True) != 1 or bool(args.questions) != bool(args.out):
+        parser.error("give one of --all, --split, --final, or --questions together with --out")
+    if args.final and args.keywords:
+        parser.error("the final questions are scored once, with the search model")
+    out = score_final(args.final) if args.final else Path(args.out) if args.out else None
+    from fmka.index import Index
+    index = Index()
+    if not args.keywords and index.search_mode != "hybrid":
+        raise SystemExit("The search model cannot be loaded. Use --keywords to measure the search without it.")
+    for mode in ("hybrid", "bm25") if args.all else ("bm25",) if args.keywords else ("hybrid",):
+        index.search_mode = mode
+        if out:
+            score(index, *load_questions(None, args.final or args.questions), out)
+            continue
+        for split in SPLITS if args.all else (args.split,):
+            score(index, *load_questions(split), RESULTS / f"quotes_{split}{'_keywords' if mode == 'bm25' else ''}.json")
 
 
 if __name__ == "__main__":
