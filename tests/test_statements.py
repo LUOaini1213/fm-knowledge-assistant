@@ -314,7 +314,7 @@ BODY = [(y, "Some more words of ordinary text stand here, so that this is the us
 def test_printed_section_titles_are_the_heading_of_the_sentences_below_them(tmp_path):
     found = pages_of(tmp_path, [(60, "1 Drains", 14), (90, "1.1 Reduce the risk of choked condensate drain pipes in rooms", 13),
                                 (106, "with cooling units", 13), (130, "Pipes shall fall at least 1:100.", 10),
-                                (150, "5.2 litres are lost every day.", 10), (170, "Traps shall be deep.", 10)] + BODY,
+                                (150, "1.2 Litres are lost every day.", 10), (170, "Traps shall be deep.", 10)] + BODY,
                      [(60, "Covers shall be tight.", 10), (90, "1.2 Covers", 13), (110, "Lids shall be light.", 10)] + BODY)
     heading = {s.text: s.heading for s in found}
     first = "1 Drains > 1.1 Reduce the risk of choked condensate drain pipes in rooms with cooling units"

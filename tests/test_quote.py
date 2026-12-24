@@ -231,6 +231,7 @@ def test_the_other_part_of_a_double_question_is_named(code):
 
 @pytest.mark.parametrize("text, heading", [
     ("Clear width of an exit door", "1 GENERAL > 1.1 Clear width of an exit door"),   # the title of its clause
+    ("Clear width of an exit door for wheelchairs", "1.1 Clear width of an exit"),    # a title that goes on in the next line
     ("Clear width of an exit door for wheelchairs", "")])                             # a title above other statements
 def test_a_title_is_never_an_answer(text, heading):
     lead = [] if heading else [["", text]]

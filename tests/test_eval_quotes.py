@@ -70,12 +70,12 @@ def test_counts_and_exact_intervals():
     row = lambda status, right, marked, closest, clause: {"answerable": True, "status": status, "right": right, "highlighted": marked,
                                                           "closest_right": closest, "first_clause_right": clause}
     rows = [row("found", [True], True, [], True), row("candidates", [False, True], False, [], True), row("found", [False], False, [], False),
-            row("unsure", [], False, [False, True], True), row("unsure", [], False, [True], True)]
+            row("unsure", [], False, [False, True], True), row("unsure", [], False, [True], True), row("unsure", [], False, [False], False)]
     rows += [{"answerable": False, "status": "unsure", "not_found": True}, {"answerable": False, "status": "found", "not_found": False}]
     counts = ev.count(rows)
     assert {k: (c["k"], c["n"]) for k, c in counts.items()} == {
-        "first_right": (1, 5), "first_three_right": (2, 5), "first_clause_right": (2, 5), "wrong_first": (2, 5), "right_value_highlighted": (1, 5),
-        "nothing_shown": (2, 5), "only_among_closest": (2, 5), "top_sentence_right": (2, 5), "top_clause_right": (4, 5), "right_on_page": (4, 5),
+        "first_right": (1, 6), "first_three_right": (2, 6), "first_clause_right": (2, 6), "wrong_first": (2, 6), "right_value_highlighted": (1, 6),
+        "nothing_shown": (3, 6), "only_among_closest": (2, 6), "top_sentence_right": (2, 6), "top_clause_right": (4, 6), "right_on_page": (4, 6),
         "best_match_right": (1, 3), "correct_not_found": (1, 2)}
     assert (counts["correct_not_found"]["low"], counts["correct_not_found"]["high"]) == (0.013, 0.987)  # Clopper-Pearson, published tables
 

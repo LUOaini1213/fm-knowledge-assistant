@@ -1254,12 +1254,12 @@
     "src/fmka/numeric.py": "b7c9dd655ec632f34c4f7c56e0c4e7d957120f21aa579ba550c8596f85da2440",
     "src/fmka/parse.py": "44f7d6f7721eae7baf91acf82365e668639e7f4159af47a4e4a5a9df7fda9ef1",
     "src/fmka/quantity.py": "8c28f16d65a95336d7604d454e0dfb6dd3e2eec38b237d2f25c6122528650692",
-    "src/fmka/quote.py": "6f7e81472a24c518e7f9f4a150b735ce6adad29a12da88c55a14e704298f8f3b",
+    "src/fmka/quote.py": "718de50ff3f3cbc59fc80057952b91c59c267468e91e248159e255032f381f70",
     "src/fmka/retrieval.py": "373a2b7ebb420f20689ae2b5dea6e4a1795f2dd59d33b942608d8a3d58af474f",
     "src/fmka/search.py": "3516f37001f3b5de3b1f000fb70f6634ba431e00f67d47c50ef801c0c19d09eb",
-    "src/fmka/statements.py": "538191edabbcef03385376cfc0901e00e9db7713af52a2c3b9edd68b4a205c96",
-    "src/fmka/study.py": "643b892e619b6f9c42cb342617aa504eabe6cd6ef64a9f85eb2ec80b2489d11b",
-    "src/fmka/tables.py": "7a76d9a036c447110989376b845391e788b66f49c124fd5e5cb557918e67108c"
+    "src/fmka/statements.py": "37c8efc7c39bfe2677531612a7bdef4babb666a37a24d487a22136bc225c257a",
+    "src/fmka/study.py": "677fb534d6690caa6a29a120b1f34e7c9aabf9b28d54310c45dba1de64da2f83",
+    "src/fmka/tables.py": "8fb7d4eead94abe547107ed53c0d66de7512a141fbbfab980818c80472428a51"
   },
   "evaluator_sha256": "59eb308acb91f6435807bf131f46c544d229eaf910f974fa4d308dbf87532a61",
   "evidence_kind": "authored_synthetic_checker_regressions",

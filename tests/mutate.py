@@ -152,9 +152,8 @@ MUTANTS = [
     ("src/fmka/statements.py", ' and table["body"] and not row.goes_on:', ' and table["body"]:'),
     ("src/fmka/statements.py", "        before = None  # only the first table", "        pass  # only the first table"),
     ("src/fmka/statements.py", "        if row.header is not None:  # a number in a drawn table", "        if False:  # a number in a drawn table"),
-    ("src/fmka/statements.py", "strong = row.header is None and (row.bold or row.size > 1.05 * body)", "strong = row.bold or row.size > 1.05 * body"),
     # Titles in guides without clause numbers, questions as titles, annexes with sections of their own.
-    ("src/fmka/statements.py", "strong = row.header is None and (row.bold or row.size > 1.05 * body)", "strong = row.header is None"),
+    ("src/fmka/statements.py", "strong = row.bold or row.size > 1.05 * body", "strong = row.size > 0"),
     ("src/fmka/statements.py", "> 2  # \"Q1\" can also stand in a drawing", ">= 0  # \"Q1\" can also stand in a drawing"),
     ("src/fmka/statements.py", "        elif wraps == \"question\" and not ANSWER.match(row.text):", "        elif False:"),
     ("src/fmka/statements.py", "wraps = (row.size, number) if len(m[2]) > 40 else None", "wraps = None"),

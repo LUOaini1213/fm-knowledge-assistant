@@ -1,7 +1,9 @@
 """Which quantity a question asks for, and where quantities stand in a sentence."""
+import time
+
 import pytest
 
-from fmka.quantity import MEASURED, asked_kinds, asked_meaning, asked_parts, find_cells, find_quantities
+from fmka.quantity import MEASURED, asked_kinds, asked_meaning, asked_parts, find_cells, find_quantities, given_kinds
 
 
 @pytest.mark.parametrize("question, kinds", [
@@ -119,3 +121,30 @@ def test_a_question_for_the_meaning_of_a_term(question, term):
 def test_the_parts_of_a_question_that_asks_two_things():
     assert asked_parts("How often must it be checked and how high must it be?") == [{"frequency"}, {"length"}]
     assert asked_parts("How wide must it be?") == [{"length"}] and asked_parts("Who checks it?") == []
+
+
+def test_a_cell_with_a_size_of_two_numbers_is_a_length_under_its_header():
+    header = ["Clear width of door (mm) | Clear floor space (mm)"]
+    assert find_cells("800 | 1200 x 1200", {"length"}, ["800"], header) == [(6, 17)]
+    assert find_cells("800 | see x 1200 for", {"length"}, ["800"], header) is None
+
+
+def test_a_rate_is_a_quantity_and_a_long_row_of_numbers_takes_no_time():
+    assert [t[a:b] for t in ("200 per 100 sq m gross floor area",) for a, b in find_quantities(t, {"count"})] == ["200"]
+    started = time.perf_counter()
+    find_cells("Load | " + "12.5 " * 5000 + "kW", {"length"}, [], ["Item | Width (mm)"])
+    assert time.perf_counter() - started < 2
+
+
+@pytest.mark.parametrize("question, kinds", [
+    ("Does a 60 sq m room need a loop?", {"area"}), ("Must the door of a room for 60 people open outwards?", {"count"}),
+    ("May a 50 kW unit hang from the ceiling?", {"power"}), ("Can one lift serve two floors every day?", set())])
+def test_what_kind_of_quantity_the_question_gives(question, kinds):
+    assert given_kinds(question) == kinds
+
+
+@pytest.mark.parametrize("question, kind", [
+    ("How hard may a door be to push?", "force"), ("What fall should the pipe have?", "slope"), ("How soon must the check be repeated?", "frequency"),
+    ("What air change must the fan give?", "flow")])
+def test_everyday_ways_to_ask_for_a_quantity(question, kind):
+    assert kind in asked_kinds(question)

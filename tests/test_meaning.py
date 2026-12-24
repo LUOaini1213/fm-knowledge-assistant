@@ -57,6 +57,12 @@ def test_a_clause_in_other_words_is_found_and_the_page_says_so():
     assert not same["other_words"] and same["clause"] == "1.1"
 
 
+def test_meaning_counts_more_than_a_shared_word():
+    """"Loo" stands in no document and in no list of the program; "stand" does."""
+    code = library(("a", "1.1", "Lamps stand on the ground."), ("a", "2.1", "The toilet is next to the door."), FAR)
+    assert clauses(quote(code, "Where must the loo stand?")["quotes"]) == ["2.1"]
+
+
 def test_words_decide_between_statements_of_the_same_meaning():
     code = library(("a", "1.1", "The door width suits hospital beds."), ("a", "2.1", "The door width suits school classes."), FAR)
     assert clauses(quote(code, "What door width suits school classes?")["quotes"])[0] == "2.1"
@@ -64,24 +70,26 @@ def test_words_decide_between_statements_of_the_same_meaning():
 
 
 def test_the_asked_kind_of_quantity_is_preferred_but_not_required():
-    code = library(("a", "1.1", "The width of the door of a pool room shall suit wheelchairs."), ("a", "2.1", "The width of a door shall be at least 850 mm."), FAR)
+    code = library(("a", "1.1", "The width of a door shall suit wheelchairs."), ("a", "2.1", "The width of a door shall be at least 850 mm."), FAR)
     result = quote(code, "How wide must a door be?")
-    assert clauses(result["quotes"])[0] == "2.1" and result["quotes"][0]["sentences"][0]["highlights"]
+    assert clauses(result["quotes"]) == ["2.1"] and result["quotes"][0]["sentences"][0]["highlights"]
     only = library(("a", "1.1", "The width of the door shall suit wheelchairs."), FAR)
     assert clauses(quote(only, "How wide must a door be?")["quotes"]) == ["1.1"]
 
 
 def test_a_quantity_in_the_question_points_to_a_limit_of_the_same_kind():
     """"Does a 60 sq m room need ...?" is answered by "in any room larger than 75 m2"."""
-    code = library(("a", "1.1", "A lamp is needed in every room for 20 years."), ("a", "2.1", "A lamp is needed in every room above 75 m2."), FAR)
+    code = library(("a", "1.1", "A lamp is needed in every room for 20 years."), ("a", "2.1", "A lamp is needed in every room above 75 square metres."), FAR)
     assert clauses(quote(code, "Do I need a lamp in a 60 sq m room?")["quotes"])[0] == "2.1"
 
 
 def test_headers_questions_and_unprinted_text_are_never_quoted():
-    code = library(("a", "1.1", "Pool ramp width?", {"kind": "sentence"}), ("a", "1.2", "Pool | Ramp | Width", {"kind": "header"}),
-                   ("a", "1.5", "Pool ramp | Width", {"kind": "label"}),
+    code = library(("a", "1.1", "What is the width of a pool ramp?"), ("a", "1.2", "Pool | Ramp and its width", {"kind": "header"}),
+                   ("a", "1.5", "Ramp of the pool | Its width", {"kind": "label"}),
+                   ("a", "1.6", "I own a pool ramp of some width.", {"heading": "Q1 I own a pool ramp of some width. What now?"}),
                    ("a", "1.3", "Pool ramp width is 2 m.", {"printed": False}), ("a", "1.4", "A ramp to a pool shall be 3 m in width."), FAR)
-    assert clauses(quote(code, "pool ramp width")["quotes"]) == ["1.4"]
+    result = quote(code, "broad pool ramp")  # as close to all of them
+    assert clauses(result["quotes"] + result["closest"])[:2] in (["1.4"], ["1.4", "9.1"])
 
 
 # ---------- one, several, unsure ----------
@@ -120,7 +128,7 @@ def test_at_most_three_places():
 def test_items_of_one_list_that_fit_equally_are_one_quote():
     lead = [["", "A platform must have:"]]
     code = library(("a", "1.1", "a door width of 900 mm;", {"lead": lead, "mark": "(a)"}), ("a", "1.1", "a door width of 800 mm inside;", {"lead": lead, "mark": "(b)"}),
-                   ("a", "1.1", "a lamp.", {"lead": lead, "mark": "(c)"}), FAR)
+                   ("a", "1.1", "a lamp on the roof of it.", {"lead": lead, "mark": "(c)"}), FAR)
     result = quote(code, "How wide must the door be?")
     assert result["status"] == "found" and [s["mark"] for s in result["quotes"][0]["sentences"]] == ["(a)", "(b)"]
 

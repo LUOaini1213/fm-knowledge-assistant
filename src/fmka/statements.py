@@ -298,7 +298,7 @@ def label_sections(rows):
     last = {True: (0,), False: (0,)}  # the last title of a whole chapter, and of a part of a chapter
     asks = sum(bool(ANSWER.match(row.text)) for row in rows) > 2  # "Q1" can also stand in a drawing
     for row in rows:
-        strong = row.header is None and (row.bold or row.size > 1.05 * body)
+        strong = row.bold or row.size > 1.05 * body  # never in a drawn table, whose rows have no size
         question, m = asks and row.header is None and QUESTION.match(row.text), strong and SECTION.match(row.text)
         number = tuple(int(n) for n in m[1].split(".")) if m else ()
         whole = len(number) == 1

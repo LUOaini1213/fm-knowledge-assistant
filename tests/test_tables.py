@@ -5,7 +5,7 @@ import pymupdf
 import pytest
 
 from fmka.statements import document_statements
-from fmka.tables import read_table
+from fmka.tables import left_out, read_table
 
 
 def drawn(tmp_path, *pages, numbered=True):
@@ -53,6 +53,14 @@ def test_a_header_of_several_rows_is_read_from_the_top_down(tmp_path):
     assert rows(found) == [("Offices | 15 | 45", "Use | Travel distance (m) › One way | Travel distance (m) › Two ways")]
 
 
+def test_a_header_goes_on_as_long_as_its_first_cell(tmp_path):
+    lines = [(100, 100, 480, 100), (200, 120, 480, 120), (100, 140, 480, 140), (100, 160, 480, 160), (100, 180, 480, 180),
+             (100, 100, 100, 180), (200, 100, 200, 180), (480, 100, 480, 180)]
+    found = drawn(tmp_path, (TITLE + [(105, 124, "Seatway"), (205, 114, "One gangway"), (205, 134, "Seats"), (105, 154, "300"), (205, 154, "7"),
+                                      (105, 174, "325"), (205, 174, "8")], lines))
+    assert rows(found) == [("300 | 7", "Seatway | One gangway › Seats"), ("325 | 8", "Seatway | One gangway › Seats")]
+
+
 def test_several_rows_between_two_lines_are_told_apart_by_their_values(tmp_path):
     texts = [(105, 115, "Pool"), (305, 115, "Time"), (105, 135, "Pool for children"), (105, 149, "and beginners"), (305, 135, "2 h"),
              (105, 165, "Pool for others"), (305, 165, "6 h"), (105, 187, "Spa"), (305, 187, "30 min")]
@@ -82,6 +90,14 @@ def test_a_table_that_goes_on_keeps_its_header_and_its_name(tmp_path):
     assert rows(found)[1:] == [("Schools | 1.5", ""), ("Hotels | 1.1", "")] and [s.table for s in found if s.page == 2] == ["", ""]
 
 
+def test_only_the_first_table_of_a_page_can_go_on_from_the_page_before(tmp_path):
+    first = (TITLE + [(105, 114, "Use"), (305, 114, "Width (m)"), (105, 134, "Shops"), (305, 134, "1.2")], grid((100, 300, 480), (100, 120, 140)))
+    other = [(105, 64, "Schools"), (205, 64, "1.5"), (105, 84, "Hotels"), (205, 84, "1.1")]
+    same_columns = [(105, 204, "Pumps"), (305, 204, "8"), (105, 224, "Fans"), (305, 224, "9")]
+    found = drawn(tmp_path, first, (other + same_columns, grid((100, 200, 480), (50, 70, 90)) + grid((100, 300, 480), (190, 210, 230))))
+    assert rows(found)[1:] == [("Schools | 1.5", ""), ("Hotels | 1.1", ""), ("Pumps | 8", ""), ("Fans | 9", "")]
+
+
 def test_a_label_of_a_group_leads_its_rows(tmp_path):
     found = drawn(tmp_path, (TITLE + [
         (105, 114, "Use"), (305, 114, "Width (m)"), (105, 134, "ASSEMBLY"), (105, 154, "Theatre"), (305, 154, "1.8"),
@@ -100,6 +116,19 @@ def test_a_frame_around_text_is_no_table(tmp_path):
     texts = [(105, 114, "Doors shall be 900 mm wide."), (105, 134, "Paths shall be 1200 mm wide."), (105, 154, "Ramps shall be dry.")]
     found = drawn(tmp_path, (TITLE + texts, grid((100, 470, 480), (100, 120, 140, 160))))
     assert not rows(found) and any(s.text == "Doors shall be 900 mm wide." for s in found)
+
+
+def test_two_marks_beside_framed_text_make_no_table(tmp_path):
+    texts = [(105, 114 + 20 * n, f"Doors of type {word} shall be closed.") for n, word in enumerate(("one", "two", "three", "four", "five", "six"))]
+    found = drawn(tmp_path, (TITLE + texts + [(472, 114, "x"), (472, 154, "x")], grid((100, 470, 480), range(100, 221, 20))))
+    assert not rows(found) and sum("shall be closed." in s.text for s in found) == 6
+
+
+def test_text_between_the_cells_is_handed_back():
+    piece = lambda text, x, y, line: {"text": text, "x0": x, "x1": x + 10, "y0": y, "y1": y + 10, "line": line, "size": 10, "bold": False}
+    pieces = [piece("Use", 12, 2, 0), piece("Width", 62, 2, 1), piece("Shops", 12, 42, 2), piece("8", 62, 42, 3), piece("Note", 12, 22, 4)]
+    found, _, _ = read_table([[(0, 0, 50, 15), (50, 0, 100, 15)], [(0, 40, 50, 55), (50, 40, 100, 55)]], pieces, [])
+    assert len(found) == 2 and [p["text"] for p in left_out(pieces, found)] == ["Note"]
 
 
 def test_a_line_of_text_through_two_cells_is_cut_between_its_words():
