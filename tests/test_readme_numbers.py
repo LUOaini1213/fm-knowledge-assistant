@@ -37,10 +37,23 @@ def test_readme_and_docs_match_results():
     (cr.GENERATED, "0 of 40 answerable questions got a shown answer", "2 of 40 answerable questions got a shown answer"),
     (cr.GENERATED, "(0.689–0.893 against 0.683–0.741)", "(0.689–0.893 against 0.693–0.741)"),
     (cr.README, "0 of 40 answerable questions got a shown answer", "2 of 40 answerable questions got a shown answer"),
-    (cr.README, "F1 0.815 on a 20-passage", "F1 0.85 on a 20-passage"),
+    (cr.README, "found 72% of them in 20 test passages", "found 82% of them in 20 test passages"),
+    (cr.README, "and 94% of what it listed was right", "and 99% of what it listed was right"),
+    (cr.README, "for 19 of the 28. A question", "for 25 of the 28. A question"),
+    (cr.README, "第一条引文答对 6 道", "第一条引文答对 16 道"),
+    (cr.README, "was right for 11 of 20, before and after", "was right for 14 of 20, before and after"),
+    (cr.README, "All 375 passages", "All 385 passages"),
+    (cr.README, "chance alone could explain it in 1 of 16 cases", "chance alone could explain it in 1 of 160 cases"),
+    (cr.README, "36 questions were kept hidden", "46 questions were kept hidden"),
+    (cr.QUOTED, "after the fixes for h07.", "after the fixes for none."),
+    (cr.QUOTED, "closest sentences: h01, h03,", "closest sentences: h01, h02,"),
+    (cr.QUOTED, "11 of 11 in the Fire Code", "11 of 12 in the Fire Code"),
+    (cr.QUOTED, "96 of 96 (hidden)", "95 of 96 (hidden)"),
+    (cr.QUOTED, "28 have an answer; 8 do not", "30 have an answer; 6 do not"),
     (cr.README, "for 36 of 40 questions", "for 37 of 40 questions"),
     (cr.README, "Eight official documents", "Nine official documents"),
     (cr.README, "**Not run yet.**", "It saved 40 seconds per question."),                                   # no study has been run
+    (cr.README, "The study has not been run, and there are no results.", "The study went well."),
 ])
 def test_changed_number_is_reported(name, old, new):
     assert cr.check(changed(name, old, new)), f"not caught: {old!r} -> {new!r}"

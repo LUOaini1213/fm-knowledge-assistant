@@ -1,31 +1,36 @@
 # FM Knowledge Assistant
 
-Ask a question about a Singapore building or facilities-management code. The tool shows the clause that answers it, word for word, with the clause number and a link that opens the PDF at the right page. No language model writes the answer, and your question does not leave your computer.
+Ask a question about a Singapore building or facilities-management code. The tool shows the sentence of the clause that answers it, word for word, with the clause number and a link that opens the PDF at the right page. It covers eight official documents, among them the Fire Code 2023 (SCDF), the Accessibility Code 2025 (BCA) and the Environmental Health Code 2024 (NEA). No language model writes the answer, and your question does not leave your computer.
+
+中文：输入一个关于新加坡建筑规范的问题（用英文），工具给出规范原文、条文编号，并在对应页打开 PDF。在 28 道有答案的新问题里，第一条引文答对 6 道；另有 12 道，正确的原文只出现在“不确定”的几条里。使用数值前请先读条文。是否省时间还没有测过。
 
 ![The search page: a question, the quoted sentence with the value marked, the clause number with a copy button, and a link to the PDF page](docs/search-page.png)
 
 *The picture shows a small fictional code that comes with the project. It is not a real requirement.*
 
-**What it does.** You ask "How wide must an exit door be?". You get the sentence of the clause that holds the answer, with the value marked. When it is not clear-cut, up to three clauses are shown to compare. When nothing fits, the tool says "Not found in these documents". Words of your question that the quote does not contain are named, so that a wrong match is easy to spot.
+**What it does.** You ask "How wide must an exit door be?". You get the sentence of the clause that holds the answer, with the value marked. When it is not clear-cut, up to three clauses are shown to compare. When no clause is a clear match, the tool says so and shows the closest sentences, marked as unsure. Words of your question that are missing from the quoted sentence are named. This catches some wrong matches, not all.
 
-**What was measured.** 24 test questions were kept apart while the rules were fixed, and then scored once ([how, and with which limits](docs/quoted-answers.md)):
+**What was measured.** 36 questions were kept hidden while the rules were made. An AI assistant wrote them in everyday words and checked the answers against the PDFs. They were scored once, then the faults that they showed were fixed, and they were scored once more ([how, and with which limits](docs/quoted-answers.md)):
 
-| Test questions | Count | 95% interval |
+| Hidden questions | First scoring | After the fixes |
 |---|---|---|
-| The first quote has the right value and the right clause | 11 of 20 | 32% to 77% |
-| Right value and right clause among the first three quotes | 11 of 20 | 32% to 77% |
-| The first quote is wrong | 5 of 20 | 9% to 49% |
-| Nothing shown, although the documents have the answer | 4 of 20 | 6% to 44% |
-| The documents have no answer, and the tool says so | 3 of 4 | 19% to 99% |
+| The first quote has the right value and the right clause | 6 of 28 (8% to 41%) | 6 of 28 (8% to 41%) |
+| Right value and right clause among the first three quotes | 7 of 28 (11% to 45%) | 7 of 28 (11% to 45%) |
+| The first quote is wrong | 2 of 28 (1% to 24%) | 1 of 28 (0% to 18%) |
+| No clear match, although the documents have the answer | 20 of 28 (51% to 87%) | 21 of 28 (55% to 89%) |
+| Of these, the right sentence is shown as unsure | not shown | 12 of 28 (24% to 63%) |
+| The documents have no answer, and the tool gives none | 8 of 8 (63% to 100%) | 8 of 8 (63% to 100%) |
 
-So the first quote answered only about half of the test questions. It came from the right clause for 14 of the 20 questions. Use the tool to find the place, and read the clause before you use a value.
+The percentages show how uncertain a count from so few questions is (95% intervals). The faults were known when the second column was scored, so only the first column is an independent test.
 
-All 151 quotes that the tool gave for the development, tuning and test questions stand word for word on the PDF page that their link opens (or start there and run on to the next page).
+So **most freely worded questions get no clear answer**. The right sentence is on the page, as a quote or marked as unsure, for 19 of the 28. A question in the words of the code does better: on 24 older test questions the first quote was right for 11 of 20, before and after the fixes. Use the tool to find the place, and read the clause before you use a value.
+
+All 375 passages that the tool showed for the development, tuning, test and hidden questions stand word for word on the PDF page that their link opens (or start there and run on to the next page).
 
 **What is not known.**
 
-- **Does it save time?** A small timing study with five people is prepared: ten questions, five with the PDFs alone and five with the tool ([guide for the person who runs it](docs/study-guide.md), [中文](docs/study-guide.zh.md)). **Not run yet.**
-- **How well does it do on your questions?** All questions above were written for this project, not collected from engineers at work.
+- **Does it save time?** A small timing study with five people is planned: ten questions, five with the PDFs alone and five with the tool ([guide for the person who runs it](docs/study-guide.md), [中文](docs/study-guide.zh.md)). The pages, the [questions](study/README.md) and the analysis are ready. **Not run yet.**
+- **How well does it do on your questions?** All questions above were written for this project, not collected from engineers at work. No engineer has checked them.
 - **Does the clause apply to your building?** The tool does not decide that. Conditions and exceptions in the clause still apply, and they can stand in another clause.
 
 ## Try it on the fictional code
@@ -39,7 +44,7 @@ python -m fmka.cli quote --demo "How wide must the entrance door be?"
 uvicorn fmka.api:app --port 8000        # then open http://localhost:8000
 ```
 
-The page has one search box. `Enter` searches, `/` goes back to the box, and the button at the top right changes the interface to Chinese. Clauses stay in English, as published. The page loads nothing from the internet and answers only on your own computer.
+If another program uses port 8000, take another number, for example 8001. The page has one search box. `Enter` searches, `/` goes back to the box, and the button at the top right changes the interface to Chinese. Clauses stay in English, as published. The page loads nothing from the internet and answers only on your own computer.
 
 ## Use it with the official documents
 
@@ -72,13 +77,15 @@ Eight official documents, all publicly downloadable:
 
 ## The timing study
 
-`/study` runs the study on one computer: a participant code instead of a name, a four-minute limit per question, a "give up" button, and an order that is fixed in advance for every code. Every answer is written to a local file at once (`data/study`, which git ignores), and a session can be continued after a break. `python eval/analyse_study.py` then reports time, right and wrong answers, give-ups, the difference for each person and an exact permutation test. With five people the smallest possible p-value is 0.0625, so the study can give a first impression, not a proof. The ten questions go into [`study/questions.json`](study/README.md).
+The study has not been run, and there are no results. `/study` runs it on one computer: a participant code instead of a name, a four-minute limit per question, a "give up" button, and an order that is fixed in advance for every code. Every answer is written to a local file at once (`data/study`, which git ignores), and a session can be continued after a break. The ten questions are in [`study/questions.json`](study/README.md), with the answers, so nobody who takes part may read that file.
+
+`python eval/analyse_study.py` then reports time, right and wrong answers, give-ups and the difference for each person. Even if all five people were faster with the tool, chance alone could explain it in 1 of 16 cases. The study can give a first impression, not a proof.
 
 ## More
 
 - [Quoted answers](docs/quoted-answers.md): how the sentence is chosen, how the rules were fixed, all results, limits.
-- [Search, extraction and passage routing](docs/search-and-extraction.md): the hybrid search ranks a right clause or page first for 36 of 40 questions, and a separate extractor of requirements ("not less than 850 mm") scores F1 0.815 on a 20-passage test set.
-- [Answers written by a language model](docs/generated-answers.md): the older, optional path (`POST /ask`). Its guard withheld every draft: 0 of 40 answerable questions got a shown answer. That is why the quoted clause is now the default.
+- [Search, extraction and passage routing](docs/search-and-extraction.md): the search puts a right clause or page first for 36 of 40 questions. A separate tool that lists requirements ("not less than 850 mm") found 72% of them in 20 test passages, and 94% of what it listed was right.
+- [Answers written by a language model](docs/generated-answers.md): the older, optional path (`POST /ask`). Automatic checks rejected every answer that the model wrote: 0 of 40 answerable questions got a shown answer. That is why the quoted clause is now the default.
 
 | Address | What it gives |
 |---|---|
@@ -102,7 +109,9 @@ python tests/mutate.py                   # plants bugs one by one; every one mus
 ## Limits
 
 - Eight documents, in the editions that `sources.json` names. A newer edition needs a new `fetch`, and `eval/` must be run again.
-- The words of the question must meet the words of the code. A question in very different words can end in "not found" or in a wrong quote.
-- A question with two parts often gets a quote for one part only. Ask the parts one by one.
-- Drawings are not read. Tables are quoted row by row as printed.
+- The words of the question must meet the words of the code. A question in very different words often ends in "no clear match" or in a wrong quote.
+- The tool cannot tell a question that it misses from one that the documents do not answer. Both end in "no clear match".
+- A question with two parts often gets a quote for one part only. The page says so when the two parts ask for different kinds of values. Ask the parts one by one.
+- The clause numbers of four guides are not read (both Green Mark guides, the lift guide and the owner's guide). The page number is shown instead.
+- Drawings are not read. Tables are quoted row by row as printed. Large tables with several header lines are often not found, for example the one with the travel distances in the Fire Code.
 - The question sets are small and were written for this project.
