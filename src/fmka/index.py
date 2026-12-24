@@ -99,6 +99,10 @@ class Corpus:
         return cls(pd.DataFrame(parse_all(sources_path, raw_dir)), sources, all_statements(sources_path, raw_dir))
 
 
+NO_INDEX = ("The official documents are not indexed on this computer. Run: python -m fmka.cli fetch, then python -m fmka.cli "
+            "build. The fictional code works without them.")
+
+
 class Index(Corpus):
     """Read-side handle on the built database, used by search, answer, quote and the API."""
 
@@ -111,7 +115,8 @@ class Index(Corpus):
 
     def statements(self):
         with self.con.cursor() as cursor:
-            if not cursor.execute("select count(*) from duckdb_tables() where table_name = 'statements'").fetchone()[0]:
+            columns = cursor.execute("select column_name from duckdb_columns() where table_name = 'statements'").fetchall()
+            if {name for name, in columns} != set(COLUMNS):
                 raise RuntimeError("This index was built by an older version. Run: python -m fmka.cli build")
             return cursor.execute("select * from statements").df().to_dict("records")
 

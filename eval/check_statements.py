@@ -1,9 +1,10 @@
-"""Two checks of statements.py on the official documents; the result file holds counts and clause numbers only.
+"""Three checks of statements.py on the official documents; the result file holds counts and clause numbers only.
 
 1. Places inside a clause ("9.7.2a.(3)") against the cross-references that the codes print themselves. The Fire Code and
    the Accessibility Code often point to a part of a clause: "Cl.2.2.13b.(7)(c)", "clause 6.5.3(a)". If the lists of a
    clause are read rightly, every such part exists under the same name.
 2. How many statements do not stand word for word in the plain text of their page. These are never quoted.
+3. The chapter title above every clause against the table of contents of the same document.
 
 python eval/check_statements.py     needs the official PDFs; writes eval/results/statements.json
 """
@@ -14,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from fmka.statements import document_statements  # noqa: E402
+from fmka.statements import CHAPTER, document_statements  # noqa: E402
 
 PRINTED = {"firecode2023": re.compile(r"Cl\.\s?(\d+(?:\.\d+)+)([a-z]\.(?:\(\w{1,3}\)){0,4}|(?:\(\w{1,3}\)){1,4})"),
            "accessibility2025": re.compile(r"[Cc]lauses?\s(\d+(?:\.\d+)+)((?:\(\w{1,3}\)){1,3})")}
@@ -29,10 +30,30 @@ def compare(statements, pattern):
     return {"references": len(printed), "found": len(printed) - len(missing), "missing": missing}
 
 
+def contents_titles(path, last_page):
+    """{chapter number: title} as the table of contents in the first pages prints them."""
+    import pymupdf
+    lines = [line.strip() for page in pymupdf.open(path).pages(0, last_page) for line in page.get_text().splitlines()]
+    return {m[1] or m[2]: m[3].strip() for m in map(CHAPTER.match, lines) if m and m[3].strip()}
+
+
+def compare_chapters(statements, contents):
+    """{chapters, same_title, different}: is the title shown above the clauses of a chapter the one in the contents?"""
+    plain = lambda title: re.sub(r"[^a-z0-9]", "", title.lower())
+    shown = {}
+    for s in statements:
+        if m := re.match(r"(\d+) (.+)", s.heading.split(" > ")[0]):
+            shown.setdefault(m[1], set()).add(plain(m[2]))
+    different = sorted((n for n, title in contents.items() if shown.get(n) != {plain(title)}), key=int)
+    return {"chapters": len(contents), "same_title": len(contents) - len(different), "different": different}
+
+
 def main():
     sources = json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))
     statements = {s["id"]: document_statements(s, ROOT / "data" / "raw") for s in sources}
     result = {"places": {doc: compare(statements[doc], pattern) for doc, pattern in PRINTED.items()},
+              "chapter_titles": {s["id"]: compare_chapters(statements[s["id"]], contents) for s in sources
+                                 if (contents := contents_titles(ROOT / "data" / "raw" / s["file"], s.get("skip_pages", 0)))},
               "statements": {doc: {"read": len(rows), "never_quoted": sum(not s.printed for s in rows)}
                              for doc, rows in statements.items()}}
     out = ROOT / "eval" / "results" / "statements.json"

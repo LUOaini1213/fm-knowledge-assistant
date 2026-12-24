@@ -10,7 +10,8 @@ import pytest
 
 from fmka import demo
 from fmka.parse import parse
-from fmka.statements import document_statements, is_printed, label_clauses, read_rows, split_sentences
+from fmka.statements import (document_statements, is_printed, label_clauses, mark_is_printed, printed_lead, read_rows,
+                             split_sentences)
 
 SOURCE = json.loads(demo.SOURCES.read_text(encoding="utf-8"))[0]
 
@@ -59,13 +60,17 @@ def test_a_word_broken_at_its_hyphen_is_joined_again():
 # ---------- clause numbers ----------
 class FakeRow:
     def __init__(self, text):
-        self.cells, self.text, self.starts_clause, self.clause = [text], text, False, ""
+        self.cells, self.text, self.starts_clause, self.clause = text.split(" | "), text.replace(" | ", " "), False, ""
 
 
 def clauses(*texts):
     rows = [FakeRow(t) for t in texts]
     label_clauses(rows, numbered=True)
     return [r.clause for r in rows]
+
+
+def titles(*texts):
+    return label_clauses([FakeRow(t) for t in texts], numbered=True)
 
 
 def test_only_the_next_number_in_order_starts_a_clause():
@@ -80,6 +85,16 @@ def test_a_gap_is_accepted_only_in_front_of_a_title():
 def test_annex_and_chapter_start_their_own_part():
     assert clauses("2.1 General", "ANNEX 3A : TESTS", "Walls are tested.", "3.1 Walls", "CHAPTER 4 LIFTS", "Lifts are safe.",
                    "4.1 Cars") == ["2.1", "Annex 3A", "Annex 3A", "3.1", "", "", "4.1"]
+
+
+def test_a_line_of_a_checklist_is_not_a_chapter():
+    """The Fire Code prints a checklist with a line "10 Clear of obstruction" in front of its chapter 10."""
+    before = ["1.1 General", "Walls are tested.", "ANNEX 1A : CHECKS", "1 | Blank cap provided"]
+    after = ["2.1 Gas", "Gas is stored outside."]
+    assert "2" not in titles(*before, "2 | Clear of obstruction", "4 | Wet mains", *after)
+    assert "2" not in titles(*before, "2 | Clear of obstruction", "3 | Mains pipes", *after)
+    assert titles("1.1 General", "2 | Special installations", *after)["2"] == "Special installations"
+    assert "2" not in titles("1.1 General", "2 | Clear of obstruction", "1.2 Doors")
 
 
 # ---------- the fictional code ----------
@@ -188,6 +203,54 @@ def test_i_after_h_is_a_letter_and_not_a_new_list(tmp_path):
     assert [find(statements, w).path for w in ("rock", "turf", "soil", "dry", "clean")] == ["(g)", "(h)", "(i)", "(i)(i)", "(i)(ii)"]
 
 
+@pytest.mark.parametrize("item, path", [
+    ("Bins shall be washed.", ""),       # a sentence: the line below its marker is a paragraph of the clause
+    ("Washing of bins", "(b)")])         # a heading: the line below it is its text
+def test_a_paragraph_below_the_marker_ends_a_list_item_unless_the_item_is_a_heading(tmp_path, item, path):
+    """The environmental health code ends a list about bin centres with a paragraph about bin points."""
+    source = make(tmp_path, [(60, 60, "1.1 Bins"), (60, 80, "A bin centre must have:"), (60, 100, "(a)"), (90, 100, "a roof over all bins; and"),
+                             (60, 120, "(b)"), (90, 120, item), (60, 140, "Where a bin point is provided, taps are not required."),
+                             (60, 160, "(c)"), (90, 160, "Doors are shut.")])
+    s = find(document_statements(source, tmp_path), "bin point")
+    assert (s.clause, s.path) == ("1.1", path) and (s.lead == "[]") == (path == "")
+    assert find(document_statements(source, tmp_path), "Doors are shut").path == "(c)"  # the list goes on
+
+
+def test_a_sentence_that_goes_on_below_its_marker_stays_in_its_item(tmp_path):
+    source = make(tmp_path, [(60, 60, "1.1 Bins"), (60, 100, "(a)"), (90, 100, "The bins of every flat in the block shall be washed with"),
+                             (60, 114, "water that is hot.")])
+    assert find(document_statements(source, tmp_path), "hot").text == (
+        "The bins of every flat in the block shall be washed with water that is hot.")
+
+
+def test_a_marker_is_recorded_as_printed_only_in_front_of_its_own_words(tmp_path):
+    source = make(tmp_path, [(60, 60, "1.1 Bins"), (60, 100, "(a)"), (90, 100, "Bins are washed. They are dried.")])
+    first, second = [s for s in document_statements(source, tmp_path) if s.mark or "dried" in s.text]
+    assert (first.text, first.mark_printed) == ("Bins are washed.", True) and not second.mark_printed
+    page = "(a)Binsarewashed.(b)Theyaredried."
+    assert mark_is_printed("(a)", "Bins are washed.", page) and not mark_is_printed("(b)", "Bins are washed.", page)
+
+
+def test_a_lead_in_has_only_printed_words():
+    pages = ["1.1Bins(a)Generalrulesforbins:", "(1)washthem"]
+    lead = [["(a)", "General rules for bins:"], ["(a)", "rules for bins:"], ["", "General bins"], ["", "wash | them"]]
+    assert printed_lead(lead, 1, 1, pages, pages) == [["(a)", "General rules for bins:"], ["(a) …", "rules for bins:"], ["", "wash | them"]]
+    assert printed_lead([["", "wash them"]], 1, 1, pages[:1] + ["", "washthem"], pages[:1] + ["", "washthem"]) == []  # a later page
+
+
+def test_a_sentence_that_starts_with_it_or_this_keeps_the_sentence_before(tmp_path):
+    source = make(tmp_path, [(60, 60, "1.1 Water"), (60, 80, "One tap is needed for 40 persons. It shall be within 50 m of the hall.")])
+    s = find(document_statements(source, tmp_path), "within 50 m")
+    assert json.loads(s.lead)[-1] == ["", "One tap is needed for 40 persons."]
+
+
+def test_a_table_of_contents_is_never_quoted(tmp_path):
+    dots = " " + "." * 40 + " "
+    source = make(tmp_path, [(60, 60 + 20 * n, f"{name}{dots}{n + 2}") for n, name in enumerate(("Doors", "Walls", "Annex A Tests"))],
+                  [(60, 60, "Doors are safe.")], numbered=False)
+    assert [s.text for s in document_statements(source, tmp_path)] == ["Doors are safe."]
+
+
 def test_a_list_marker_left_of_an_open_list_closes_it(tmp_path):
     """The Fire Code prints a stray "(6)" before "a."; the items of a. must not become part of it."""
     source = make(tmp_path, [(60, 60, "1.1 Wards"), (90, 80, "(6) Provision of lifts"), (75, 100, "a. General"),
@@ -228,3 +291,6 @@ def test_printed_cross_references_are_compared_with_the_places_that_were_read():
         ("2.2.13", "b.(7)(c)", "Doors shall be shut."), ("3.1", "", "See Cl.2.2.13b.(7)(c) and Cl. 2.2.13b.(8)."),
         ("3.2", "", "Cl.2.2.13b.(7)(c) applies. Cl.4.1 has no part to compare."))]
     assert check.compare(read, check.PRINTED["firecode2023"]) == {"references": 2, "found": 1, "missing": ["2.2.13 b8"]}
+    shown = [SimpleNamespace(heading=h) for h in ("1 Doors & walls > 1.1 General", "1 Doors & walls", "2 Clear of obstruction > 2.1 Gas", "Annex 1A")]
+    assert check.compare_chapters(shown, {"1": "Doors &  Walls", "2": "Special installations", "3": "Lifts"}) == {
+        "chapters": 3, "same_title": 1, "different": ["2", "3"]}

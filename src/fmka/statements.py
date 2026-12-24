@@ -7,7 +7,8 @@ the page, so a list marker stays with its item and the cells of one table row st
 Amendment tables print clauses as they were before a change. They are never turned into statements.
 
 Every statement is compared with the plain text of its page. If its words do not stand there in the same order (cells of
-a table that ran into each other, for example), it is marked and never quoted.
+a table that ran into each other, for example), it is marked and never quoted. A list marker is shown only where the page
+prints it directly in front of the statement.
 """
 import json
 import re
@@ -24,6 +25,7 @@ ANNEX = re.compile(r"^(ANNEX|APPENDIX)\s+(\d{0,2}(?:\.\d{1,2})?[A-Z]?)\b[\s:–-
 CHAPTER = re.compile(r"^(?:CHAPTER\s+(\d{1,2})\b|Chapter\s+(\d{1,2})(?::| -))\s*(.*)$")
 TABLE = re.compile(r"^(?:TABLE|Table)\s+(\d[\w.()]*)")
 OLD_TEXT = re.compile(r"clause before amendment", re.I)
+CONTENTS_LINE = re.compile(r"[.…]{4,}[\s|]*(?:\d{1,3}|[ivxl]{1,6})$")  # "2.1 Doors ........ 14"
 _TOKEN = r"(?:[a-z]|[ivx]{1,5}|\d{1,2})"
 MARKER = re.compile(rf"(?:\({_TOKEN}\)|{_TOKEN}\.(?!\d)|{_TOKEN}\)|[•▪●◦➢\uf0b7])(?=\s|$|[A-Z“])")
 ROMAN = {r: n for n, r in enumerate("i ii iii iv v vi vii viii ix x xi xii".split(), start=1)}
@@ -47,8 +49,10 @@ class Statement:
     heading: str    # titles of the clause and of the clauses above it
     page: int       # PDF page the statement starts on
     kind: str       # sentence | row
-    lead: str       # JSON list of [marker, words] that introduce the statement, outermost first
-    mark: str
+    lead: str       # JSON list of [marker, words] that introduce the statement, outermost first; only printed words.
+    #                 "(d) …" is a marker that the page does not print directly in front of these words
+    mark: str       # list marker of the item that the statement belongs to
+    mark_printed: bool  # does the page print the marker directly in front of the text?
     text: str       # as printed; the cells of a table row are separated by " | "
     printed: bool   # do these words stand in this order in the plain text of the page?
     line_from: int  # lines of the whole clause (see parse.Chunk)
@@ -64,6 +68,7 @@ class Row:
     lines: list          # running numbers of the text lines in this row
     starts_clause: bool = False
     clause: str = ""
+    x_after_marker: float | None = None  # where the words start that follow a list marker, if they are set apart
 
     @property
     def text(self):
@@ -75,6 +80,7 @@ class Item:
     mark: str
     parent: "Item | None"
     position: int                                # number of paragraphs in the clause before this item
+    indented: bool = False                       # do its words stand to the right of its marker?
     paragraphs: list = field(default_factory=list)
 
 
@@ -111,7 +117,8 @@ def _page_rows(page_no, pieces):
                 cells[-1] += " " + right["text"]
         lines = [p["line"] for p in group if p["line"] is not None]
         if lines or len(group) > 2:  # otherwise a running header or a page number
-            rows.append(Row(page_no, cells, group[0]["x0"], group[-1]["x1"], lines))
+            rows.append(Row(page_no, cells, group[0]["x0"], group[-1]["x1"], lines,
+                            x_after_marker=group[1]["x0"] if len(group) > 1 and MARKER.fullmatch(group[0]["text"]) else None))
     return rows
 
 
@@ -140,7 +147,9 @@ def read_rows(pdf_path, skip_pages=0):
     bare = lambda row: re.sub(r"[\d ]", "", row.text)
     edge = Counter(t for rows in out for t in {bare(r) for r in rows[:2] + rows[-2:]})
     running = {t for t, n in edge.items() if n >= max(3, 0.3 * len(out))}
-    return [r for rows in out if not any(OLD_TEXT.search(r.text) for r in rows)
+    # A page with several lines that end in dots and a page number is a table of contents, not text to quote.
+    contents = lambda rows: sum(bool(CONTENTS_LINE.search(r.text)) for r in rows) >= 3
+    return [r for rows in out if not any(OLD_TEXT.search(r.text) for r in rows) and not contents(rows)
             for i, r in enumerate(rows) if not (bare(r) in running and (i < 2 or i >= len(rows) - 2))]
 
 
@@ -155,12 +164,22 @@ def _follows(new, last):
     return new in options
 
 
-def _chapter(row, last):
-    """(number, title) if the row is a chapter heading: "Chapter 4: ..." or the next number alone in front of a title."""
+def _chapter(rows, i, last):
+    """(number, title) if row i is a chapter heading: "Chapter 4: ..." or the next number alone in front of a title.
+
+    A number alone also starts a line of a checklist ("10 | Clear of obstruction"). It is a chapter only if the next
+    clause number belongs to it and no line with a higher number comes first.
+    """
+    row = rows[i]
     if (m := CHAPTER.match(row.text)) and len(row.text) < 120:
         return int(m[1] or m[2]), m[3]
-    if len(row.cells) == 2 and row.cells[0] == str((last or (0,))[0] + 1) and row.cells[1][:1].isupper():
-        return int(row.cells[0]), row.cells[1]
+    number = (last or (0,))[0] + 1
+    if len(row.cells) == 2 and row.cells[0] == str(number) and row.cells[1][:1].isupper():
+        for later in rows[i + 1:]:
+            if len(later.cells) > 1 and later.cells[0].isdigit() and int(later.cells[0]) > number:
+                return None
+            if m := CLAUSE_NO.match(later.text):
+                return (number, row.cells[1]) if m[1].split(".")[0] == str(number) else None
     return None
 
 
@@ -171,7 +190,7 @@ def label_clauses(rows, numbered):
     clause only if it is the next one in order, or a later one in the same chapter followed by a title.
     """
     titles, last, clause, open_title = {}, None, "", None
-    for row in rows:
+    for i, row in enumerate(rows):
         annex, m = ANNEX.match(row.text), CLAUSE_NO.match(row.text) if numbered else None
         if open_title and not m and (not titles[open_title] or UNFINISHED.search(titles[open_title].lower())):
             titles[open_title] = f"{titles[open_title]} {row.text}".strip()  # a chapter title on the next row
@@ -179,7 +198,7 @@ def label_clauses(rows, numbered):
         if annex and len(row.text) < 120:
             clause, row.starts_clause = f"{annex[1].title()} {annex[2]}", True
             titles.setdefault(clause, annex[3])
-        elif numbered and (chapter := _chapter(row, last)):
+        elif numbered and (chapter := _chapter(rows, i, last)):
             clause, row.starts_clause, open_title = "", True, str(chapter[0])
             titles[open_title] = chapter[1]
         elif m and not re.fullmatch(r"[\d.\s]+(mm|m|%)?", m[2] or "x"):
@@ -240,6 +259,20 @@ def _place(levels, marker, x):
     return len(levels), *readings[0]
 
 
+def ends_item(item, cells):
+    """Does a new line that starts right below the marker of `item` end the item?
+
+    It does when the words of the item are set to the right of its marker. It does not when the item is a heading
+    ("b. Fire separation"): such headings stand above their text, which often starts at the same place as the marker.
+    A line that goes on with an unfinished sentence does not end it either.
+    """
+    if not item.indented or not item.paragraphs:
+        return False
+    first, last = (" ".join(words for words, _ in item.paragraphs[n].parts) for n in (0, -1))
+    goes_on = len(cells) == 1 and not END.search(last) and not re.match(r"[A-Z“\"*]", cells[0])
+    return not is_title(first) and not goes_on
+
+
 def paragraphs(rows, right):
     """Split the rows of one clause into paragraphs and table rows, each attached to its list item."""
     item = root = Item("", None, 0)
@@ -261,7 +294,8 @@ def paragraphs(rows, right):
         elif not row.starts_clause and (marker := MARKER.match(cells[0])):
             depth, style, value = _place(levels, marker[0], row.x0)
             del levels[depth:]
-            item = Item(marker[0], levels[-1][3] if levels else root, len(out))
+            item = Item(marker[0], levels[-1][3] if levels else root, len(out),
+                        indented=row.x_after_marker is not None and row.x_after_marker > row.x0 + 3)
             levels.append((style, value, row.x0, item))
             cells = [c for c in [cells[0][marker.end():].strip()] + cells[1:] if c]
             lines, table = [], None
@@ -271,6 +305,12 @@ def paragraphs(rows, right):
             item, lines = levels[-1][3] if levels else root, []
         if not cells:
             continue
+        if marker is None and not row.starts_clause and levels and item is levels[-1][3]:
+            if row.x0 > levels[-1][2] + 3:
+                if len(cells) == 1 and not table and lines and not END.search(lines[-1]["text"]):
+                    item.indented = True  # a sentence goes on to the right of the marker
+            elif ends_item(item, cells):  # the list stays open: its next item may follow
+                item, lines, table = item.parent, [], None
         if NOTE.fullmatch(cells[0]):  # "Note 1" set in front of running text is not a table
             cells = [" ".join(cells)]
         text = " ".join(cells)
@@ -369,6 +409,19 @@ def is_printed(text, page, plain_pages):
                for part in map(_squeeze, text.split(" | ")))
 
 
+def mark_is_printed(mark, text, page):
+    """Does the page (all of its text, without spaces) print the list marker directly in front of the text?"""
+    return bool(mark) and _squeeze(mark + text.split(" | ")[0])[:30] in page
+
+
+def printed_lead(lead, first_page, page, plain_pages, full_pages):
+    """The lead-in as it may be shown: without words that the clause does not print in this order up to this page."""
+    plain, full = ("".join(pages[first_page - 1:page + 1]) for pages in (plain_pages, full_pages))
+    shown = [[mark, words] for mark, words in lead
+             if all(cell in plain or cell in full or re.fullmatch(r"\d{1,3}|\W+", cell) for cell in map(_squeeze, words.split(" | ")))]
+    return [[mark if not mark or not words or mark_is_printed(mark, words, full) else f"{mark} …", words] for mark, words in shown]
+
+
 def document_statements(source, raw_dir):
     """Statements of one document. Without clause numbers every page is treated as one clause."""
     path, skip = Path(raw_dir) / source["file"], source.get("skip_pages", 0)
@@ -381,6 +434,7 @@ def document_statements(source, raw_dir):
             titles.setdefault(m[1] or m[2], m[3].strip())
     right = sorted(r.x1 for r in rows)[int(0.95 * len(rows))]
     plain_pages = [_squeeze("".join(lines)) for _, lines in page_lines(path)]
+    full_pages = [_squeeze(page.get_text()) for page in pymupdf.open(path)]
     sections = []
     for row in rows:
         if not sections or row.starts_clause or (not source.get("numbered") and row.page != sections[-1][0].page):
@@ -398,7 +452,9 @@ def document_statements(source, raw_dir):
                 clause = number[0]
             out.append(Statement(source["id"], clause, "" if name else "".join(m for m in marks if m.isascii()),
                                  f"Table {name}" if name else "", heading(clause, titles), page,
-                                 "row" if kind == "row" else "sentence", json.dumps(lead, ensure_ascii=False), mark, text,
+                                 "row" if kind == "row" else "sentence",
+                                 json.dumps(printed_lead(lead, section[0].page, page, plain_pages, full_pages), ensure_ascii=False),
+                                 mark, mark_is_printed(mark, text, full_pages[page - 1]), text,
                                  is_printed(text, page, plain_pages), min(lines), max(lines) + 1))
     return out
 
