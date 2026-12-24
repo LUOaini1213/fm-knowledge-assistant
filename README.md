@@ -20,7 +20,7 @@ Ask a question about a Singapore building or facilities-management code. The too
 
 So the first quote answered only about half of the test questions. It came from the right clause for 14 of the 20 questions. Use the tool to find the place, and read the clause before you use a value.
 
-All 151 quotes that the tool gave for the development, tuning and test questions stand word for word on the PDF page that their link opens.
+All 151 quotes that the tool gave for the development, tuning and test questions stand word for word on the PDF page that their link opens (or start there and run on to the next page).
 
 **What is not known.**
 

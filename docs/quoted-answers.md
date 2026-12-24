@@ -67,7 +67,7 @@ A quote counts as right when both are true: its clause is one of the expected on
 | The right value is marked in the first quote | 19 of 20 (75% to 100%) | 57 of 67 (74% to 93%) | 11 of 20 (32% to 77%) |
 | The first quote is from a right clause or page, whatever its sentence says (counted later, from the saved results) | 19 of 20 (75% to 100%) | 57 of 67 (74% to 93%) | 14 of 20 (46% to 88%) |
 
-Every quote was also compared with the PDF page that its link opens. Found there word for word: 31 of 31 (development), 90 of 90 (tuning), 30 of 30 (test).
+Every quote was also compared with the PDF page that its link opens. A sentence may start there and run on to the next page. Found word for word: 31 of 31 (development), 90 of 90 (tuning), 30 of 30 (test).
 
 What the numbers say:
 
