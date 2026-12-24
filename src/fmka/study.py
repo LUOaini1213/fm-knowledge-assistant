@@ -103,7 +103,7 @@ def read_questions(path, documents, per_set=PER_SET, pages=None):
 
 @lru_cache(maxsize=1)
 def cited_by_page():
-    """Ids of the documents whose clause numbers the tool does not read. It shows their PDF page instead."""
+    """Ids of the documents without clause numbers. The tool cites them by section and PDF page."""
     sources = [s for path in (ROOT / "sources.json", demo.SOURCES) for s in json.loads(path.read_text(encoding="utf-8"))]
     return {s["id"] for s in sources if not s.get("numbered")}
 
@@ -180,7 +180,7 @@ _PAGE = re.compile(r"(?:\bpdf\s*)?(?:\b(?:page|pg|p)\b\.?|第)\s*(\d+)\s*页?")
 def clause_is_right(typed, question):
     """The clause number must match. "2.2.7a." is right for "2.2.7"; "2.2" is not.
 
-    In a document whose clause numbers the tool does not read, the PDF page ("p. 141") is right as well, in both halves.
+    In a document without clause numbers, the PDF page ("p. 141") is right as well, in both halves.
     Otherwise a person who types what the tool shows would be marked wrong, and only the tool would lose by it.
     """
     def place(text):
@@ -386,8 +386,8 @@ def main(argv):
         sys.exit("This question file cannot be used:\n" + "\n".join("  " + p for p in exc.problems))
     print(f"OK: {len(rows)} questions in {len(rows) // 2} pairs. Page numbers checked for {len(pages)} documents.")
     if by_page := [r["id"] for r in rows if r["document"] in cited_by_page() and not _PAGE.match(r["clause"].lower())]:
-        print(f"Note on {', '.join(by_page)}: the tool shows this document by PDF page, not by clause number. The clause number "
-              "and the PDF page both count as right.")
+        print(f"Note on {', '.join(by_page)}: a document without clause numbers; the tool cites it by section and PDF page. The "
+              "section and the PDF page both count as right.")
 
 
 if __name__ == "__main__":

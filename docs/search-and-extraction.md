@@ -1,6 +1,6 @@
 # Search, extraction and passage routing
 
-Search finds the clauses that the quoted answers are taken from. Retrieval and requirement extraction were rerun on 2026-10-14 at the code of that date and reproduce the tables below exactly.
+This search ranks whole clauses. `POST /search` and `POST /ask` use it. The quoted answers compare every single sentence with the question instead ([quoted-answers.md](quoted-answers.md)); they use this search, with keywords only, when the search model cannot be loaded. Retrieval and requirement extraction were rerun on 2026-10-14 at the code of that date and reproduce the tables below exactly.
 
 ## Parsing and search
 
@@ -10,7 +10,7 @@ Parsing cuts numbered documents at clause numbers (for example "2.3.9", "CLAUSE 
 - A new chapter must start at N.1, so a table value such as "12.5" inside chapter 3 is not read as a clause.
 - Running headers and footers are removed.
 
-Chunks hold tables and drawings as flattened text, so search is weaker for an answer that stands only in a table cell. The quoted answers read tables separately, row by row ([quoted-answers.md](quoted-answers.md)).
+Chunks hold tables and drawings as flattened text, so this search is weaker for an answer that stands only in a table cell. The quoted answers read tables separately, cell by cell or row by row.
 
 Search is hybrid. BM25 keyword search is combined with dense vectors (bge-small) through reciprocal-rank fusion. The vectors are held in DuckDB with an HNSW index (the `vss` extension). Document restrictions apply before each candidate limit, so an allowed passage is not lost behind more highly ranked documents outside the filter. Omitted or empty `docs` means all documents; a nonempty filter with no matching documents returns no hits.
 

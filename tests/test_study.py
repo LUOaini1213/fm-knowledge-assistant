@@ -150,7 +150,7 @@ def test_the_check_command_names_questions_that_the_tool_cites_by_page(write, ca
     rows[2].update(document="gm_maintainability_eb", clause="3.4.1", pdf_page=141)
     study.main(["check", str(write([{**r, "document": "firecode2023"} if r["document"] == CODE else r for r in rows]))])
     out = capsys.readouterr().out
-    assert "Note on A3: the tool shows this document by PDF page" in out
+    assert "Note on A3: a document without clause numbers; the tool cites it by section and PDF page" in out
 
 
 def test_the_committed_study_questions_can_be_used():

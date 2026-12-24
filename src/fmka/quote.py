@@ -7,7 +7,7 @@ Without the search model, or on documents without vectors, words decide alone:
 1. Every statement (statements.py) gets a cover score: the share of the question's words that it contains. Rare words
    count more. Words that stand only in its lead-in, clause title or document title count less.
 2. If the question asks for a kind of quantity ("how wide"), only statements with such a quantity can answer it.
-3. Statements of the clauses that the hybrid search ranks first get a small bonus.
+3. Statements of the clauses that the keyword search ranks first get a small bonus.
 4. The best statement of each clause is a candidate. The first is shown, and up to two more if they score nearly as
    well.
 5. "No clear match" when even the first covers too little of the question, or when the search did not find its clause.

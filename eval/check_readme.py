@@ -110,7 +110,7 @@ def expected_readme(results):
     ext, retrieval = load("extraction.json", results), load("qa_runs_2026-10-14.json", results)["runs"]["pre_fix"]["retrieval"]
     first = load("first_round/quotes_hidden.json", results)["counts"]["first_right"]
     words = [load(f"quotes_{name}.json", results)["word_for_word"] for name in SETS]
-    final = final_result(results)
+    final, build = final_result(results), load("build.json", results)
     specs = [("Final questions", None, [share(final["counts"][m]) for m in FINAL_TABLE])] if final else []
     shown, n_ans, _, _, _ = generated_facts(results)
     documents = sum(1 for s in json.loads((ROOT / "sources.json").read_text(encoding="utf-8")) if s.get("file"))
@@ -121,6 +121,8 @@ def expected_readme(results):
         f"{WORDS.get(documents, str(documents)).capitalize()} official documents, all publicly downloadable",
         f"with four people chance alone could explain it in 1 of {2 ** 4 // 2} cases, with six in 1 of {2 ** 6 // 2}",  # eval/analyse_study.py
         f"All {sum(w['n'] for w in words)} passages" if all(w["k"] == w["n"] for w in words) else "not every passage is word for word",
+        f"`build` took {build['minutes']:.0f} minutes on the processor of a laptop, {build['minutes_for_vectors']:.0f} of them for the vectors of "
+        f"{build['statements']:,} sentences, list items and table rows; the index is {build['megabytes']} MB",
         f"{shown} of {n_ans} answerable questions got a shown answer",
         f"for {round(retrieval['hybrid']['hit@1'] * n_ans)} of {n_ans} questions",
         f"found {100 * ext['test']['recall']:.0f}% of them in {ext['test']['passages']} test passages, and "
