@@ -40,5 +40,47 @@
    "low": 0.509,
    "high": 0.913
   }
+ },
+ "test_after_fixes": {
+  "first": {
+   "k": 14,
+   "n": 20,
+   "low": 0.457,
+   "high": 0.881
+  },
+  "first_three": {
+   "k": 15,
+   "n": 20,
+   "low": 0.509,
+   "high": 0.913
+  }
+ },
+ "hidden": {
+  "first": {
+   "k": 6,
+   "n": 28,
+   "low": 0.083,
+   "high": 0.41
+  },
+  "first_three": {
+   "k": 7,
+   "n": 28,
+   "low": 0.107,
+   "high": 0.449
+  }
+ },
+ "hidden_after_fixes": {
+  "first": {
+   "k": 6,
+   "n": 28,
+   "low": 0.083,
+   "high": 0.41
+  },
+  "first_three": {
+   "k": 7,
+   "n": 28,
+   "low": 0.107,
+   "high": 0.449
+  }
  }
 }

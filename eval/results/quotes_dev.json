@@ -1,6 +1,6 @@
 {
- "date": "2026-12-24",
- "commit": "2322827941a23b8936f29ff761a61f0f9a7c4f35",
+ "date": "2026-12-25",
+ "commit": "991fc6f7702396a45523177a35c0bdfbac7af40e",
  "questions_sha256": "1c0e206e7f4b4ee7fa74d5269b74744e5547e6e823f60d39aac6d6bfe937b723",
  "search": "hybrid",
  "rules": {
@@ -50,6 +50,12 @@
    "low": 0.751,
    "high": 0.999
   },
+  "only_among_closest": {
+   "k": 0,
+   "n": 20,
+   "low": 0.0,
+   "high": 0.168
+  },
   "correct_not_found": {
    "k": 4,
    "n": 4,
@@ -58,8 +64,8 @@
   }
  },
  "word_for_word": {
-  "k": 31,
-  "n": 31
+  "k": 43,
+  "n": 43
  },
  "rows": [
   {
@@ -73,10 +79,12 @@
      "page": 175
     }
    ],
+   "closest": [],
    "answerable": true,
    "right": [
     true
    ],
+   "closest_right": [],
    "highlighted": true
   },
   {
@@ -90,10 +98,12 @@
      "page": 203
     }
    ],
+   "closest": [],
    "answerable": true,
    "right": [
     true
    ],
+   "closest_right": [],
    "highlighted": true
   },
   {
@@ -112,11 +122,13 @@
      "page": 195
     }
    ],
+   "closest": [],
    "answerable": true,
    "right": [
     true,
     true
    ],
+   "closest_right": [],
    "highlighted": true
   },
   {
@@ -130,10 +142,12 @@
      "page": 201
     }
    ],
+   "closest": [],
    "answerable": true,
    "right": [
     true
    ],
+   "closest_right": [],
    "highlighted": true
   },
   {
@@ -147,10 +161,12 @@
      "page": 201
     }
    ],
+   "closest": [],
    "answerable": true,
    "right": [
     true
    ],
+   "closest_right": [],
    "highlighted": true
   },
   {
@@ -169,11 +185,13 @@
      "page": 39
     }
    ],
+   "closest": [],
    "answerable": true,
    "right": [
     true,
     false
    ],
+   "closest_right": [],
    "highlighted": true
   },
   {
@@ -192,11 +210,13 @@
      "page": 188
     }
    ],
+   "closest": [],
    "answerable": true,
    "right": [
     true,
     false
    ],
+   "closest_right": [],
    "highlighted": true
   },
   {
@@ -210,10 +230,12 @@
      "page": 201
     }
    ],
+   "closest": [],
    "answerable": true,
    "right": [
     true
    ],
+   "closest_right": [],
    "highlighted": true
   },
   {
@@ -237,12 +259,14 @@
      "page": 123
     }
    ],
+   "closest": [],
    "answerable": true,
    "right": [
     true,
     false,
     true
    ],
+   "closest_right": [],
    "highlighted": true
   },
   {
@@ -256,10 +280,12 @@
      "page": 146
     }
    ],
+   "closest": [],
    "answerable": true,
    "right": [
     true
    ],
+   "closest_right": [],
    "highlighted": true
   },
   {
@@ -283,18 +309,20 @@
      "page": 186
     }
    ],
+   "closest": [],
    "answerable": true,
    "right": [
     true,
     false,
     false
    ],
+   "closest_right": [],
    "highlighted": true
   },
   {
    "id": "q12",
    "status": "candidates",
-   "cover": 0.773,
+   "cover": 0.771,
    "shown": [
     {
      "document": "firecode2023",
@@ -307,11 +335,13 @@
      "page": 175
     }
    ],
+   "closest": [],
    "answerable": true,
    "right": [
     true,
     false
    ],
+   "closest_right": [],
    "highlighted": true
   },
   {
@@ -325,10 +355,12 @@
      "page": 209
     }
    ],
+   "closest": [],
    "answerable": true,
    "right": [
     true
    ],
+   "closest_right": [],
    "highlighted": true
   },
   {
@@ -342,10 +374,12 @@
      "page": 40
     }
    ],
+   "closest": [],
    "answerable": true,
    "right": [
     true
    ],
+   "closest_right": [],
    "highlighted": true
   },
   {
@@ -359,10 +393,12 @@
      "page": 47
     }
    ],
+   "closest": [],
    "answerable": true,
    "right": [
     true
    ],
+   "closest_right": [],
    "highlighted": true
   },
   {
@@ -376,10 +412,12 @@
      "page": 47
     }
    ],
+   "closest": [],
    "answerable": true,
    "right": [
     true
    ],
+   "closest_right": [],
    "highlighted": true
   },
   {
@@ -393,16 +431,18 @@
      "page": 89
     }
    ],
+   "closest": [],
    "answerable": true,
    "right": [
     true
    ],
+   "closest_right": [],
    "highlighted": true
   },
   {
    "id": "q18",
    "status": "candidates",
-   "cover": 0.926,
+   "cover": 0.928,
    "shown": [
     {
      "document": "accessibility2025",
@@ -420,12 +460,14 @@
      "page": 66
     }
    ],
+   "closest": [],
    "answerable": true,
    "right": [
     true,
     false,
     false
    ],
+   "closest_right": [],
    "highlighted": true
   },
   {
@@ -439,16 +481,18 @@
      "page": 83
     }
    ],
+   "closest": [],
    "answerable": true,
    "right": [
     true
    ],
+   "closest_right": [],
    "highlighted": true
   },
   {
    "id": "q20",
    "status": "candidates",
-   "cover": 0.714,
+   "cover": 0.713,
    "shown": [
     {
      "document": "accessibility2025",
@@ -461,42 +505,112 @@
      "page": 72
     }
    ],
+   "closest": [],
    "answerable": true,
    "right": [
     false,
     true
    ],
+   "closest_right": [],
    "highlighted": false
   },
   {
    "id": "u01",
-   "status": "not_found",
+   "status": "unsure",
    "cover": 0.356,
    "shown": [],
+   "closest": [
+    {
+     "document": "copeh2024",
+     "clause": "2.3(d)",
+     "page": 17
+    },
+    {
+     "document": "firecode2023",
+     "clause": "9.2.2a.(12)",
+     "page": 184
+    },
+    {
+     "document": "accessibility2025",
+     "clause": "9.1.2",
+     "page": 108
+    }
+   ],
    "answerable": false,
    "not_found": true
   },
   {
    "id": "u02",
-   "status": "not_found",
+   "status": "unsure",
    "cover": 0.166,
    "shown": [],
+   "closest": [
+    {
+     "document": "copeh2024",
+     "clause": "3.4(a)",
+     "page": 21
+    },
+    {
+     "document": "firecode2023",
+     "clause": "7.1.13d.(1)",
+     "page": 162
+    },
+    {
+     "document": "firecode2023",
+     "clause": "Appendix 01, item q.a",
+     "page": 284
+    }
+   ],
    "answerable": false,
    "not_found": true
   },
   {
    "id": "u03",
-   "status": "not_found",
-   "cover": 0.519,
+   "status": "unsure",
+   "cover": 0.521,
    "shown": [],
+   "closest": [
+    {
+     "document": "firecode2023",
+     "clause": "6.3.1b.(1)",
+     "page": 136
+    },
+    {
+     "document": "firecode2023",
+     "clause": "Table 1.4B",
+     "page": 27
+    },
+    {
+     "document": "firecode2023",
+     "clause": "Table 3.13B",
+     "page": 82
+    }
+   ],
    "answerable": false,
    "not_found": true
   },
   {
    "id": "u04",
-   "status": "not_found",
+   "status": "unsure",
    "cover": 0.83,
    "shown": [],
+   "closest": [
+    {
+     "document": "firecode2023",
+     "clause": "9.3.2b.(11)(v)",
+     "page": 187
+    },
+    {
+     "document": "firecode2023",
+     "clause": "7.4.4f.(1)",
+     "page": 166
+    },
+    {
+     "document": "copeh2024",
+     "clause": null,
+     "page": 2
+    }
+   ],
    "answerable": false,
    "not_found": true
   }
