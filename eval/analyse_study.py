@@ -155,7 +155,7 @@ def in_words(result):
            f"{'the tool' if first['pdf'] > first['tool'] else 'the PDFs'} a little."),
         f"Question sets: set A was answered with the tool by {sets['A']} of {n} and set B by {sets['B']}. "
         + ("Both sets were used equally often with the tool." if sets["A"] == sets["B"] else
-           "The two sets are not equally hard, so the comparison leans to one side. "
+           "One set can be easier than the other, so the comparison can lean to one side. "
            + (f"The number of people is odd ({n}). " if n % 2 else "") + "Let the next codes take part until both sets are "
            "used equally often: 4 or 6 people in all, in the order P1, P2, P3, ..."),
         f"How little this can prove: with {n} {people} the smallest possible p is {smallest:.4f}. "

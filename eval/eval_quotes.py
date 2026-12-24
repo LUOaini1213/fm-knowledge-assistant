@@ -210,9 +210,11 @@ def gold_places(question, numbered):
 
 
 def common_format(question):
-    """A question of questions_hidden.jsonl or questions_dev2.jsonl in the format of questions.jsonl. Others are returned as they are."""
+    """A question of questions_hidden.jsonl, questions_dev2.jsonl or study/questions.json in the format of questions.jsonl."""
     if "q" in question:
         return question
+    if "question_en" in question:  # the timing study
+        question = {**question, "question": question["question_en"], "answerable": True, "values": [question["expected_value"]]}
     if not question["answerable"]:
         return {"id": question["id"], "q": question["question"], "gold": [], "expect": [], "unanswerable": True}
     numbered = {s["id"]: s["numbered"] for s in json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))}
@@ -221,10 +223,12 @@ def common_format(question):
 
 def load_questions(split, path=None):
     path = Path(path) if path else {"tuning": TUNING, "hidden": HIDDEN, "dev2": DEV2}.get(split, QUESTIONS)
-    rows = [common_format(json.loads(line)) for line in path.read_text(encoding="utf-8-sig").splitlines() if line.strip()]
+    text = path.read_text(encoding="utf-8-sig")
+    rows = json.loads(text) if path.suffix == ".json" else [json.loads(line) for line in text.splitlines() if line.strip()]
+    rows = [common_format(row) for row in rows]
     if split in ("dev", "test"):
         rows = [r for r in rows if (r["id"] in DEV) == (split == "dev")]
-    return rows, hashlib.sha256(path.read_text(encoding="utf-8").encode()).hexdigest()
+    return rows, hashlib.sha256(text.encode()).hexdigest()
 
 
 def evaluate(index, questions, raw=ROOT / "data" / "raw"):

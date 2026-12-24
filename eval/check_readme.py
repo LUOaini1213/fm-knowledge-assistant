@@ -13,9 +13,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "eval" / "results"
 STUDY = ROOT / "study" / "results.json"  # written by eval/analyse_study.py once people have taken part
-README, QUOTED, MATCHING, BY_WORDS, SEARCH, GENERATED = FILES = (
+README, QUOTED, MATCHING, BY_WORDS, SEARCH, GENERATED, STUDY_TEXT = FILES = (
     "README.md", "docs/quoted-answers.md", "docs/match-by-meaning.md", "docs/quotes-by-words.md", "docs/search-and-extraction.md",
-    "docs/generated-answers.md")
+    "docs/generated-answers.md", "study/README.md")
 EMPTY = "[FINAL RESULT MISSING]"  # stands in the README until the questions that were kept apart have been scored
 NUMBER = re.compile(r"(?<![\w@.])\d[\d,]*(?:\.\d+)?")  # skips the digit in labels such as F1 or Hit@1
 WORDS = {2: "two", 3: "three", 4: "four", 8: "eight"}
@@ -65,7 +65,8 @@ def no_local_citation(run):
 def expected(results):
     """{file: (table specs, required phrases)} computed from the result files."""
     return {README: expected_readme(results), QUOTED: expected_quoted(results), MATCHING: expected_matching(results),
-            BY_WORDS: expected_by_words(results / "first_round"), SEARCH: expected_search(results), GENERATED: expected_generated(results)}
+            BY_WORDS: expected_by_words(results / "first_round"), SEARCH: expected_search(results), GENERATED: expected_generated(results),
+            STUDY_TEXT: expected_study(results)}
 
 
 # ---------- quoted answers ----------
@@ -129,6 +130,11 @@ def expected_readme(results):
     else:
         phrases += ["**Not run yet.**", "The study has not been run, and there are no results."]
     return specs, phrases
+
+
+def expected_study(results):
+    top = load("quotes_study.json", results)["counts"]["top_sentence_right"]
+    return [], [f"holds the answer for {top['k']} of the {top['n']} questions"]
 
 
 def expected_quoted(results):

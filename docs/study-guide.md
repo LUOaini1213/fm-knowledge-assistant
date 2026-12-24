@@ -50,6 +50,6 @@ code, for example `data/study/P3.jsonl`.
    0.125, so four people cannot reach the usual limit of 0.05, even if everybody is faster with the tool. With six people
    it is 0.031.
 3. Why an even number: with four or six people, each set of questions is used equally often with the tool, and as many
-   people start with the PDFs as with the tool. The two sets are not equally hard for the tool, so with an odd number the
-   result leans to one side. If somebody drops out, let the next code take part. The analysis says when the sets are uneven.
+   people start with the PDFs as with the tool. One set can be easier than the other, so with an odd number the result
+   can lean to one side. If somebody drops out, let the next code take part. The analysis says when the sets are uneven.
 4. Report all measures, also when the tool was not faster. Delete `data/study` when you no longer need it.

@@ -1,0 +1,340 @@
+{
+ "date": "2026-12-25",
+ "commit": "3d8c41a8b3cde8ebf5104ada1c3e5a73ae9b7812-dirty",
+ "questions_sha256": "838f636787097add49f22c20a2898dc069b17d391fda6ceb8798528851118269",
+ "search": "meaning",
+ "rules": {
+  "words": {
+   "WEIGHTS": {
+    "text": 1.0,
+    "lead": 0.8,
+    "heading": 0.6,
+    "title": 0.5
+   },
+   "SEARCH_BONUS": 0.15,
+   "QUANTITY_BONUS": 0.1,
+   "CLAUSES_SEARCHED": 8,
+   "MIN_COVER": 0.6,
+   "SURE_COVER": 0.85,
+   "CLOSE": 0.25,
+   "MAX_QUOTES": 3,
+   "SECOND_PART": 0.12
+  },
+  "meaning": {
+   "WORDS": 0.4,
+   "KIND": 0.1,
+   "CLOSE": 0.03,
+   "LEAD": 2.0,
+   "SURE": 0.97,
+   "MAX_ITEMS": 3
+  }
+ },
+ "counts": {
+  "first_right": {
+   "k": 8,
+   "n": 10,
+   "low": 0.444,
+   "high": 0.975
+  },
+  "first_three_right": {
+   "k": 8,
+   "n": 10,
+   "low": 0.444,
+   "high": 0.975
+  },
+  "first_clause_right": {
+   "k": 8,
+   "n": 10,
+   "low": 0.444,
+   "high": 0.975
+  },
+  "wrong_first": {
+   "k": 0,
+   "n": 10,
+   "low": 0.0,
+   "high": 0.308
+  },
+  "right_value_highlighted": {
+   "k": 8,
+   "n": 10,
+   "low": 0.444,
+   "high": 0.975
+  },
+  "nothing_shown": {
+   "k": 2,
+   "n": 10,
+   "low": 0.025,
+   "high": 0.556
+  },
+  "only_among_closest": {
+   "k": 2,
+   "n": 10,
+   "low": 0.025,
+   "high": 0.556
+  },
+  "top_sentence_right": {
+   "k": 10,
+   "n": 10,
+   "low": 0.692,
+   "high": 1.0
+  },
+  "top_clause_right": {
+   "k": 10,
+   "n": 10,
+   "low": 0.692,
+   "high": 1.0
+  },
+  "right_on_page": {
+   "k": 10,
+   "n": 10,
+   "low": 0.692,
+   "high": 1.0
+  },
+  "best_match_right": {
+   "k": 8,
+   "n": 8,
+   "low": 0.631,
+   "high": 1.0
+  }
+ },
+ "word_for_word": {
+  "k": 14,
+  "n": 14
+ },
+ "rows": [
+  {
+   "id": "A1",
+   "status": "found",
+   "confidence": 1.499,
+   "cover": 0.825,
+   "shown": [
+    {
+     "document": "firecode2023",
+     "clause": "5.2.4b.(2)",
+     "page": 130
+    }
+   ],
+   "closest": [],
+   "answerable": true,
+   "right": [
+    true
+   ],
+   "closest_right": [],
+   "first_clause_right": true,
+   "highlighted": true
+  },
+  {
+   "id": "A2",
+   "status": "found",
+   "confidence": 1.456,
+   "cover": 0.857,
+   "shown": [
+    {
+     "document": "accessibility2025",
+     "clause": "4.1.3(b)",
+     "page": 29
+    }
+   ],
+   "closest": [],
+   "answerable": true,
+   "right": [
+    true
+   ],
+   "closest_right": [],
+   "first_clause_right": true,
+   "highlighted": true
+  },
+  {
+   "id": "A3",
+   "status": "found",
+   "confidence": 1.491,
+   "cover": 0.882,
+   "shown": [
+    {
+     "document": "gm_maintainability_eb",
+     "clause": null,
+     "page": 141
+    }
+   ],
+   "closest": [],
+   "answerable": true,
+   "right": [
+    true
+   ],
+   "closest_right": [],
+   "first_clause_right": true,
+   "highlighted": true
+  },
+  {
+   "id": "A4",
+   "status": "found",
+   "confidence": 1.35,
+   "cover": 0.859,
+   "shown": [
+    {
+     "document": "copeh2024",
+     "clause": "2.4.3(c)",
+     "page": 18
+    }
+   ],
+   "closest": [],
+   "answerable": true,
+   "right": [
+    true
+   ],
+   "closest_right": [],
+   "first_clause_right": true,
+   "highlighted": true
+  },
+  {
+   "id": "A5",
+   "status": "unsure",
+   "confidence": 0.913,
+   "cover": 0.81,
+   "shown": [],
+   "closest": [
+    {
+     "document": "psi_engineer2024",
+     "clause": "1.3a)",
+     "page": 5
+    },
+    {
+     "document": "psi_engineer2024",
+     "clause": "4.3.1(d)",
+     "page": 8
+    },
+    {
+     "document": "psi_engineer2024",
+     "clause": "Annex D",
+     "page": 25
+    }
+   ],
+   "answerable": true,
+   "right": [],
+   "closest_right": [
+    true,
+    false,
+    false
+   ],
+   "first_clause_right": true,
+   "highlighted": false
+  },
+  {
+   "id": "B1",
+   "status": "found",
+   "confidence": 1.11,
+   "cover": 0.527,
+   "shown": [
+    {
+     "document": "firecode2023",
+     "clause": "10.3.2(c)",
+     "page": 242
+    }
+   ],
+   "closest": [],
+   "answerable": true,
+   "right": [
+    true
+   ],
+   "closest_right": [],
+   "first_clause_right": true,
+   "highlighted": true
+  },
+  {
+   "id": "B2",
+   "status": "found",
+   "confidence": 1.217,
+   "cover": 0.635,
+   "shown": [
+    {
+     "document": "accessibility2025",
+     "clause": "4.2.3.6(a)",
+     "page": 35
+    }
+   ],
+   "closest": [],
+   "answerable": true,
+   "right": [
+    true
+   ],
+   "closest_right": [],
+   "first_clause_right": true,
+   "highlighted": true
+  },
+  {
+   "id": "B3",
+   "status": "found",
+   "confidence": 0.974,
+   "cover": 0.572,
+   "shown": [
+    {
+     "document": "gm_maintainability_eb",
+     "clause": null,
+     "page": 152
+    }
+   ],
+   "closest": [],
+   "answerable": true,
+   "right": [
+    true
+   ],
+   "closest_right": [],
+   "first_clause_right": true,
+   "highlighted": true
+  },
+  {
+   "id": "B4",
+   "status": "found",
+   "confidence": 1.587,
+   "cover": 0.911,
+   "shown": [
+    {
+     "document": "copeh2024",
+     "clause": "2.3(d)",
+     "page": 17
+    }
+   ],
+   "closest": [],
+   "answerable": true,
+   "right": [
+    true
+   ],
+   "closest_right": [],
+   "first_clause_right": true,
+   "highlighted": true
+  },
+  {
+   "id": "B5",
+   "status": "unsure",
+   "confidence": 0.935,
+   "cover": 0.514,
+   "shown": [],
+   "closest": [
+    {
+     "document": "psi_engineer2024",
+     "clause": "4.3.1(d)",
+     "page": 8
+    },
+    {
+     "document": "psi_engineer2024",
+     "clause": "Annex D",
+     "page": 24
+    },
+    {
+     "document": "psi_engineer2024",
+     "clause": "Annex D",
+     "page": 24
+    }
+   ],
+   "answerable": true,
+   "right": [],
+   "closest_right": [
+    true,
+    false,
+    false
+   ],
+   "first_clause_right": true,
+   "highlighted": false
+  }
+ ]
+}

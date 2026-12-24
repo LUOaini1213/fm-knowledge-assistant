@@ -1,6 +1,6 @@
 {
  "date": "2026-12-25",
- "commit": "08c770de2509b836ef851cc599e05b65c6c018ff-dirty",
+ "commit": "3d8c41a8b3cde8ebf5104ada1c3e5a73ae9b7812",
  "questions_sha256": "08f20d8f0aea9c77eee40d5854d8f3157261ed9e84335cf6981161f5b1ea9d27",
  "search": "meaning",
  "rules": {
@@ -132,8 +132,8 @@
   {
    "id": "d202",
    "status": "unsure",
-   "confidence": 0.765,
-   "cover": 0.194,
+   "confidence": 0.761,
+   "cover": 0.19,
    "shown": [],
    "closest": [
     {
@@ -220,7 +220,7 @@
    "id": "d205",
    "status": "unsure",
    "confidence": 0.681,
-   "cover": 0.292,
+   "cover": 0.293,
    "shown": [],
    "closest": [
     {
@@ -345,7 +345,7 @@
   {
    "id": "d209",
    "status": "found",
-   "confidence": 1.073,
+   "confidence": 1.072,
    "cover": 0.444,
    "shown": [
     {
@@ -400,7 +400,7 @@
    "id": "d211",
    "status": "found",
    "confidence": 1.123,
-   "cover": 0.28,
+   "cover": 0.282,
    "shown": [
     {
      "document": "firecode2023",
@@ -420,7 +420,7 @@
   {
    "id": "d212",
    "status": "unsure",
-   "confidence": 0.9,
+   "confidence": 0.84,
    "cover": 0.043,
    "shown": [],
    "closest": [
@@ -453,8 +453,8 @@
   {
    "id": "d213",
    "status": "found",
-   "confidence": 1.121,
-   "cover": 0.368,
+   "confidence": 1.12,
+   "cover": 0.363,
    "shown": [
     {
      "document": "accessibility2025",
@@ -474,8 +474,8 @@
   {
    "id": "d214",
    "status": "found",
-   "confidence": 1.054,
-   "cover": 0.813,
+   "confidence": 1.063,
+   "cover": 0.819,
    "shown": [
     {
      "document": "accessibility2025",
@@ -528,8 +528,8 @@
   {
    "id": "d216",
    "status": "found",
-   "confidence": 1.257,
-   "cover": 0.465,
+   "confidence": 1.258,
+   "cover": 0.468,
    "shown": [
     {
      "document": "accessibility2025",
@@ -696,8 +696,8 @@
   {
    "id": "d222",
    "status": "found",
-   "confidence": 1.154,
-   "cover": 0.547,
+   "confidence": 1.155,
+   "cover": 0.549,
    "shown": [
     {
      "document": "copeh2024",
@@ -717,19 +717,19 @@
   {
    "id": "d223",
    "status": "unsure",
-   "confidence": 0.668,
-   "cover": 0.177,
+   "confidence": 0.611,
+   "cover": 0.144,
    "shown": [],
    "closest": [
-    {
-     "document": "firecode2023",
-     "clause": "1.4.114",
-     "page": 25
-    },
     {
      "document": "copeh2024",
      "clause": "2.3(d)",
      "page": 17
+    },
+    {
+     "document": "firecode2023",
+     "clause": "Table 1.4B",
+     "page": 25
     },
     {
      "document": "gm_maintainability_eb",
@@ -751,7 +751,7 @@
    "id": "d224",
    "status": "unsure",
    "confidence": 0.782,
-   "cover": 0.251,
+   "cover": 0.252,
    "shown": [],
    "closest": [
     {
@@ -817,7 +817,7 @@
    "id": "d226",
    "status": "unsure",
    "confidence": 0.839,
-   "cover": 0.463,
+   "cover": 0.462,
    "shown": [],
    "closest": [
     {
@@ -957,8 +957,8 @@
   {
    "id": "d231",
    "status": "unsure",
-   "confidence": 0.785,
-   "cover": 0.29,
+   "confidence": 0.792,
+   "cover": 0.293,
    "shown": [],
    "closest": [
     {
@@ -1011,7 +1011,7 @@
   {
    "id": "d233",
    "status": "unsure",
-   "confidence": 0.655,
+   "confidence": 0.656,
    "cover": 0.222,
    "shown": [],
    "closest": [
@@ -1044,8 +1044,8 @@
   {
    "id": "d234",
    "status": "unsure",
-   "confidence": 0.719,
-   "cover": 0.279,
+   "confidence": 0.722,
+   "cover": 0.281,
    "shown": [],
    "closest": [
     {
@@ -1077,7 +1077,7 @@
   {
    "id": "d235",
    "status": "found",
-   "confidence": 1.461,
+   "confidence": 1.455,
    "cover": 1.0,
    "shown": [
     {
@@ -1251,8 +1251,8 @@
   {
    "id": "d241",
    "status": "unsure",
-   "confidence": 0.811,
-   "cover": 0.286,
+   "confidence": 0.814,
+   "cover": 0.284,
    "shown": [],
    "closest": [
     {
@@ -1398,8 +1398,8 @@
   {
    "id": "n201",
    "status": "found",
-   "confidence": 2.559,
-   "cover": 0.298,
+   "confidence": 1.103,
+   "cover": 0.296,
    "shown": [
     {
      "document": "firecode2023",
@@ -1586,23 +1586,23 @@
   {
    "id": "n209",
    "status": "unsure",
-   "confidence": 0.684,
-   "cover": 0.367,
+   "confidence": 0.764,
+   "cover": 0.293,
    "shown": [],
    "closest": [
     {
+     "document": "firecode2023",
+     "clause": "Table 1.4B",
+     "page": 29
+    },
+    {
+     "document": "firecode2023",
+     "clause": "Table 1.4B",
+     "page": 29
+    },
+    {
      "document": "copeh2024",
      "clause": "5.2.1.1(a)",
-     "page": 27
-    },
-    {
-     "document": "copeh2024",
-     "clause": "Appendix 2, item (e)(10)",
-     "page": 38
-    },
-    {
-     "document": "copeh2024",
-     "clause": "5.2.1.1(c)ii.",
      "page": 27
     }
    ],

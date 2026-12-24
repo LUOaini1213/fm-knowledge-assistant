@@ -1,6 +1,6 @@
 {
  "date": "2026-12-25",
- "commit": "08c770de2509b836ef851cc599e05b65c6c018ff-dirty",
+ "commit": "3d8c41a8b3cde8ebf5104ada1c3e5a73ae9b7812",
  "questions_sha256": "1c0e206e7f4b4ee7fa74d5269b74744e5547e6e823f60d39aac6d6bfe937b723",
  "search": "meaning",
  "rules": {
@@ -132,7 +132,7 @@
   {
    "id": "q22",
    "status": "found",
-   "confidence": 1.142,
+   "confidence": 1.165,
    "cover": 0.715,
    "shown": [
     {
@@ -174,8 +174,8 @@
   {
    "id": "q24",
    "status": "found",
-   "confidence": 1.431,
-   "cover": 0.869,
+   "confidence": 1.437,
+   "cover": 0.874,
    "shown": [
     {
      "document": "accessibility2025",
@@ -291,8 +291,8 @@
   {
    "id": "q29",
    "status": "found",
-   "confidence": 1.353,
-   "cover": 0.662,
+   "confidence": 1.352,
+   "cover": 0.661,
    "shown": [
     {
      "document": "copeh2024",
@@ -408,7 +408,7 @@
   {
    "id": "q34",
    "status": "found",
-   "confidence": 1.678,
+   "confidence": 1.523,
    "cover": 0.759,
    "shown": [
     {
@@ -429,7 +429,7 @@
   {
    "id": "q35",
    "status": "found",
-   "confidence": 1.63,
+   "confidence": 1.458,
    "cover": 0.785,
    "shown": [
     {
@@ -492,8 +492,8 @@
   {
    "id": "q38",
    "status": "found",
-   "confidence": 1.083,
-   "cover": 0.641,
+   "confidence": 1.085,
+   "cover": 0.638,
    "shown": [
     {
      "document": "gm_energy",
@@ -540,7 +540,7 @@
   {
    "id": "q40",
    "status": "found",
-   "confidence": 1.338,
+   "confidence": 1.361,
    "cover": 0.802,
    "shown": [
     {
@@ -603,8 +603,8 @@
   {
    "id": "u07",
    "status": "candidates",
-   "confidence": 1.087,
-   "cover": 0.667,
+   "confidence": 1.092,
+   "cover": 0.662,
    "shown": [
     {
      "document": "firecode2023",

@@ -33,7 +33,14 @@ Three kinds of text are never quoted:
 
 | Document | Statements read | Never quoted, not word for word |
 |---|---|---|
-STATEMENTS
+| Code of Practice for Fire Precautions in Buildings 2023 | 8269 | 4 |
+| Code on Accessibility in the Built Environment 2025 (v1.1) | 1882 | 13 |
+| Code of Practice on Environmental Health (2024 Edition) | 648 | 13 |
+| Guide on Specifications for Outcome-Based Lift Maintenance Contracts v1.0 (2024) | 258 | 3 |
+| Periodic Structural Inspection of Existing Buildings: Building Owner's Guide (Sep 2024) | 161 | 9 |
+| Periodic Structural Inspection of Existing Buildings: Guidelines for Structural Engineers (Sep 2024) | 345 | 10 |
+| Green Mark 2021 Maintainability Section: Existing Buildings Technical Guide v2.1 | 3449 | 21 |
+| Green Mark 2021 Energy Efficiency Technical Guide R2.1 | 1510 | 63 |
 
 The place inside a clause can be checked against the codes themselves, because they refer to parts of clauses ("Cl.2.2.13b.(7)(c)"). All such references lead to a part with the same name: 183 of 183 in the Fire Code and 16 of 16 in the Accessibility Code. The chapter titles shown above the clauses are those of the contents pages: 11 of 11 in the Fire Code and 9 of 9 in the Accessibility Code (`python eval/check_statements.py`).
 
@@ -45,20 +52,34 @@ A quote counts as right when both are true: its clause is one of the expected on
 
 | Everyday questions | Old hidden, before | Old hidden, now | Second development, before | Second development, now |
 |---|---|---|---|---|
-EVERYDAY
+| The tool is sure, and its first quote has the right value and the right clause | 6 of 28 | 16 of 28 | 2 of 45 | 15 of 45 |
+| The tool is sure, and its first quote is from the right clause | 6 of 28 | 16 of 28 | 3 of 45 | 17 of 45 |
+| The tool is sure, but its first quote is wrong | 1 of 28 | 0 of 28 | 4 of 45 | 4 of 45 |
+| Right among the answers shown as "best match" | 5 of 5 | 12 of 12 | 1 of 2 | 12 of 18 |
+| The first sentence on the page is right, sure or not | 13 of 28 | 22 of 28 | 16 of 45 | 28 of 45 |
+| The first sentence on the page is in the right clause | 18 of 28 | 23 of 28 | 24 of 45 | 35 of 45 |
+| The right sentence is on the page, among up to three | 19 of 28 | 23 of 28 | 18 of 45 | 31 of 45 |
+| The documents have no answer, and the tool gives none | 8 of 8 | 7 of 8 | 15 of 15 | 12 of 15 |
 
 | Older questions | Development, before | now | Tuning, before | now | Test, before | now |
 |---|---|---|---|---|---|---|
-OLDER
+| The tool is sure, and its first quote has the right value and the right clause | 19 of 20 | 17 of 20 | 57 of 67 | 57 of 67 | 11 of 20 | 15 of 20 |
+| The tool is sure, and its first quote is from the right clause | 19 of 20 | 17 of 20 | 57 of 67 | 59 of 67 | 14 of 20 | 19 of 20 |
+| The tool is sure, but its first quote is wrong | 1 of 20 | 2 of 20 | 2 of 67 | 6 of 67 | 5 of 20 | 5 of 20 |
+| Right among the answers shown as "best match" | 12 of 12 | 16 of 18 | 38 of 40 | 48 of 49 | 6 of 8 | 12 of 16 |
+| The first sentence on the page is right, sure or not | 19 of 20 | 18 of 20 | 64 of 67 | 61 of 67 | 12 of 20 | 15 of 20 |
+| The first sentence on the page is in the right clause | 19 of 20 | 18 of 20 | 64 of 67 | 63 of 67 | 16 of 20 | 19 of 20 |
+| The right sentence is on the page, among up to three | 20 of 20 | 19 of 20 | 66 of 67 | 65 of 67 | 12 of 20 | 16 of 20 |
+| The documents have no answer, and the tool gives none | 4 of 4 | 3 of 4 | 23 of 26 | 22 of 26 | 3 of 4 | 2 of 4 |
 
 What the numbers say:
 
-- **Questions in everyday words gain most.** They are what the change was made for. The older questions share words with the codes, and there the first version was as good.
+- **Questions in everyday words gain most.** They are what the change was made for. The older questions share words with the codes. There the first version was about as good, and it was less often sure and wrong.
 - **The first sentence on the page is right far more often than the tool is sure.** Look at the unsure list. It is not a list of failures.
 - **Finding the clause is easier than finding the sentence.** One click on "Read the whole clause", or the key `c`, shows the sentence among its neighbours, as printed.
-- **Sure and wrong.** Among the everyday questions: wrong first quotes: WRONG. The tool also gave an answer although the documents have no answer: NOANSWER. Most of these quotes are about the right subject and give another value, for example the distance of a charger from the floor instead of its distance from a staircase.
+- **Sure and wrong.** Among the everyday questions: wrong first quotes: none (old hidden) and d203, d210, d214, d235 (second development). The tool also gave an answer although the documents have no answer: h32 (old hidden) and n201, n202, n210 (second development). Most of these quotes are about the right subject and give another value, for example the distance of a charger from the floor instead of its distance from a staircase.
 
-Every passage that the tool showed was compared with the PDF page that its link opens, with its list marker and its lead-in. Found word for word: WORDFORWORD passages.
+Every passage that the tool showed was compared with the PDF page that its link opens, with its list marker and its lead-in. Found word for word: 459 of 459 passages.
 
 ### Without the search model
 
@@ -66,7 +87,11 @@ The page also works when the search model cannot be loaded. Then the word rules 
 
 | Without the search model | The first quote is right | The first quote is wrong | The right sentence is on the page | No answer in the documents, none given |
 |---|---|---|---|---|
-KEYWORDS
+| Development | 19 of 20 | 1 of 20 | 20 of 20 | 4 of 4 |
+| Tuning | 54 of 67 | 5 of 67 | 64 of 67 | 20 of 26 |
+| Test | 12 of 20 | 5 of 20 | 12 of 20 | 4 of 4 |
+| Old hidden | 7 of 28 | 1 of 28 | 15 of 28 | 8 of 8 |
+| Second development | 2 of 45 | 2 of 45 | 23 of 45 | 15 of 15 |
 
 The small fictional code that comes with the project is always searched in this way, so that it can be tried without the model.
 

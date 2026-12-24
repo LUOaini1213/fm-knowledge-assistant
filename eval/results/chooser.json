@@ -1,7 +1,7 @@
 {
  "date": "2026-12-25",
  "model": "qwen3.5:4b",
- "note": "The model was asked with the ranking as it stood before one correction to word endings (pipe, pipes). Its picks are compared with the first place of the present ranking: 1 is this place, 2 another one, 0 none.",
+ "note": "The model was asked before the last corrections (word endings, labels of drawings, tables that go on over the page). Its picks are compared with the first place of the present ranking: 1 is this place, 2 another one, 0 none.",
  "rows": [
   {
    "id": "q01",
@@ -2381,11 +2381,11 @@
  },
  "comparison": {
   "ranking alone": {
-   "first_right_everyday": 31,
+   "first_right_everyday": 32,
    "everyday": 73,
    "first_right_older": 88,
    "older": 107,
-   "first_right_share": 0.6235,
+   "first_right_share": 0.6304,
    "wrong_first": 17,
    "no_answer_shown": 10,
    "no_answer": 57
@@ -2401,11 +2401,11 @@
    "no_answer": 57
   },
   "the model picks the first place, or the ranking is sure and the model does not say none": {
-   "first_right_everyday": 46,
+   "first_right_everyday": 47,
    "everyday": 73,
    "first_right_older": 91,
    "older": 107,
-   "first_right_share": 0.7403,
+   "first_right_share": 0.7472,
    "wrong_first": 21,
    "no_answer_shown": 8,
    "no_answer": 57

@@ -1,6 +1,6 @@
 {
  "date": "2026-12-25",
- "commit": "08c770de2509b836ef851cc599e05b65c6c018ff-dirty",
+ "commit": "3d8c41a8b3cde8ebf5104ada1c3e5a73ae9b7812",
  "questions_sha256": "1c0e206e7f4b4ee7fa74d5269b74744e5547e6e823f60d39aac6d6bfe937b723",
  "search": "keywords",
  "rules": {
@@ -250,7 +250,7 @@
    "id": "q07",
    "status": "candidates",
    "confidence": null,
-   "cover": 0.791,
+   "cover": 0.787,
    "shown": [
     {
      "document": "firecode2023",
@@ -412,7 +412,7 @@
    "id": "q13",
    "status": "found",
    "confidence": null,
-   "cover": 0.951,
+   "cover": 0.95,
    "shown": [
     {
      "document": "firecode2023",
@@ -523,7 +523,7 @@
    "id": "q18",
    "status": "candidates",
    "confidence": null,
-   "cover": 0.928,
+   "cover": 0.927,
    "shown": [
     {
      "document": "accessibility2025",

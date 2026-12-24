@@ -1,6 +1,6 @@
 {
  "date": "2026-12-25",
- "commit": "08c770de2509b836ef851cc599e05b65c6c018ff-dirty",
+ "commit": "3d8c41a8b3cde8ebf5104ada1c3e5a73ae9b7812",
  "questions_sha256": "1b0c22eb667991e3d7490835099bff8908de3ff0fbdfdf81e5aacac5fc577223",
  "search": "meaning",
  "rules": {
@@ -153,8 +153,8 @@
   {
    "id": "h03",
    "status": "found",
-   "confidence": 1.191,
-   "cover": 0.362,
+   "confidence": 1.19,
+   "cover": 0.361,
    "shown": [
     {
      "document": "firecode2023",
@@ -208,7 +208,7 @@
    "id": "h05",
    "status": "found",
    "confidence": 1.093,
-   "cover": 0.451,
+   "cover": 0.45,
    "shown": [
     {
      "document": "firecode2023",
@@ -229,7 +229,7 @@
    "id": "h06",
    "status": "unsure",
    "confidence": 0.786,
-   "cover": 0.23,
+   "cover": 0.226,
    "shown": [],
    "closest": [
     {
@@ -327,8 +327,8 @@
   {
    "id": "h09",
    "status": "unsure",
-   "confidence": 0.733,
-   "cover": 0.352,
+   "confidence": 0.729,
+   "cover": 0.385,
    "shown": [],
    "closest": [
     {
@@ -360,8 +360,8 @@
   {
    "id": "h10",
    "status": "found",
-   "confidence": 1.776,
-   "cover": 0.852,
+   "confidence": 1.784,
+   "cover": 0.849,
    "shown": [
     {
      "document": "copeh2024",
@@ -382,7 +382,7 @@
    "id": "h11",
    "status": "candidates",
    "confidence": 1.116,
-   "cover": 0.571,
+   "cover": 0.572,
    "shown": [
     {
      "document": "copeh2024",
@@ -408,8 +408,8 @@
   {
    "id": "h12",
    "status": "found",
-   "confidence": 1.382,
-   "cover": 0.669,
+   "confidence": 1.384,
+   "cover": 0.675,
    "shown": [
     {
      "document": "copeh2024",
@@ -483,8 +483,8 @@
   {
    "id": "h15",
    "status": "unsure",
-   "confidence": 0.852,
-   "cover": 0.336,
+   "confidence": 0.856,
+   "cover": 0.338,
    "shown": [],
    "closest": [
     {
@@ -493,14 +493,14 @@
      "page": 9
     },
     {
-     "document": "gm_maintainability_eb",
-     "clause": null,
-     "page": 80
-    },
-    {
      "document": "psi_engineer2024",
      "clause": "4.3.2(d)",
      "page": 9
+    },
+    {
+     "document": "gm_maintainability_eb",
+     "clause": null,
+     "page": 80
     }
    ],
    "answerable": true,
@@ -516,7 +516,7 @@
   {
    "id": "h16",
    "status": "found",
-   "confidence": 1.376,
+   "confidence": 1.371,
    "cover": 0.717,
    "shown": [
     {
@@ -538,7 +538,7 @@
    "id": "h17",
    "status": "found",
    "confidence": 1.007,
-   "cover": 0.603,
+   "cover": 0.602,
    "shown": [
     {
      "document": "psi_engineer2024",
@@ -559,7 +559,7 @@
    "id": "h18",
    "status": "unsure",
    "confidence": 0.897,
-   "cover": 0.247,
+   "cover": 0.251,
    "shown": [],
    "closest": [
     {
@@ -592,7 +592,7 @@
    "id": "h19",
    "status": "unsure",
    "confidence": 0.696,
-   "cover": 0.249,
+   "cover": 0.248,
    "shown": [],
    "closest": [
     {
@@ -645,8 +645,8 @@
   {
    "id": "h21",
    "status": "unsure",
-   "confidence": 0.931,
-   "cover": 0.315,
+   "confidence": 0.938,
+   "cover": 0.317,
    "shown": [],
    "closest": [
     {
@@ -720,8 +720,8 @@
   {
    "id": "h24",
    "status": "candidates",
-   "confidence": 1.27,
-   "cover": 0.317,
+   "confidence": 1.256,
+   "cover": 0.321,
    "shown": [
     {
      "document": "gm_energy",
@@ -846,8 +846,8 @@
   {
    "id": "h28",
    "status": "unsure",
-   "confidence": 0.786,
-   "cover": 0.443,
+   "confidence": 0.787,
+   "cover": 0.446,
    "shown": [],
    "closest": [
     {
@@ -879,8 +879,8 @@
   {
    "id": "h29",
    "status": "unsure",
-   "confidence": 1.043,
-   "cover": 0.79,
+   "confidence": 1.044,
+   "cover": 0.791,
    "shown": [],
    "closest": [
     {
@@ -957,8 +957,8 @@
   {
    "id": "h32",
    "status": "candidates",
-   "confidence": 0.984,
-   "cover": 0.501,
+   "confidence": 0.983,
+   "cover": 0.5,
    "shown": [
     {
      "document": "psi_owner2024",

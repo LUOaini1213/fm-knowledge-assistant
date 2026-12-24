@@ -130,7 +130,7 @@ def test_the_report_says_whom_the_order_helps(tmp_path):
     (tmp_path / "P4.jsonl").unlink()
     (tmp_path / "P1.jsonl").unlink()  # an even number, but both had set A with the tool
     text = " ".join(study_analysis.in_words(analyse(tmp_path)))
-    assert "set A was answered with the tool by 2 of 2 and set B by 0" in text and "leans to one side" in text and "odd" not in text
+    assert "set A was answered with the tool by 2 of 2 and set B by 0" in text and "can lean to one side" in text and "odd" not in text
 
 
 def test_answers_to_another_version_of_the_questions_stop_the_analysis(tmp_path):

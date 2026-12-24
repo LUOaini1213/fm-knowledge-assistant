@@ -1,6 +1,6 @@
 {
  "date": "2026-12-25",
- "commit": "08c770de2509b836ef851cc599e05b65c6c018ff-dirty",
+ "commit": "3d8c41a8b3cde8ebf5104ada1c3e5a73ae9b7812",
  "questions_sha256": "1c0e206e7f4b4ee7fa74d5269b74744e5547e6e823f60d39aac6d6bfe937b723",
  "search": "keywords",
  "rules": {
@@ -193,7 +193,7 @@
    "id": "q24",
    "status": "candidates",
    "confidence": null,
-   "cover": 0.869,
+   "cover": 0.874,
    "shown": [
     {
      "document": "accessibility2025",
@@ -316,7 +316,7 @@
    "id": "q29",
    "status": "candidates",
    "confidence": null,
-   "cover": 0.662,
+   "cover": 0.661,
    "shown": [
     {
      "document": "copeh2024",
@@ -565,7 +565,7 @@
    "id": "q38",
    "status": "candidates",
    "confidence": null,
-   "cover": 0.641,
+   "cover": 0.638,
    "shown": [
     {
      "document": "gm_energy",
@@ -704,7 +704,7 @@
    "id": "u07",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.667,
+   "cover": 0.662,
    "shown": [],
    "closest": [
     {

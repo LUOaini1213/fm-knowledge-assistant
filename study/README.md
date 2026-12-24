@@ -6,6 +6,10 @@
 beforehand. An AI assistant wrote the questions and checked the answers against the official PDFs; no engineer has reviewed
 them. The questions are in the project's own words and point to clause numbers and pages; they quote no document text.
 
+**What the ten questions cannot show.** The first sentence that the tool shows holds the answer for 10 of the 10 questions
+(`eval/results/quotes_study.json`; the questions were chosen before, not by this result). So the study measures the time when
+the tool works. It says nothing about the time that is lost on a question that the tool misses.
+
 The file is a list of ten objects. Every object has exactly these fields:
 
 | Field | Meaning | Example |

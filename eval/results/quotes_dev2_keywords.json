@@ -1,6 +1,6 @@
 {
  "date": "2026-12-25",
- "commit": "08c770de2509b836ef851cc599e05b65c6c018ff-dirty",
+ "commit": "3d8c41a8b3cde8ebf5104ada1c3e5a73ae9b7812",
  "questions_sha256": "08f20d8f0aea9c77eee40d5854d8f3157261ed9e84335cf6981161f5b1ea9d27",
  "search": "keywords",
  "rules": {
@@ -145,7 +145,7 @@
    "id": "d202",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.358,
+   "cover": 0.36,
    "shown": [],
    "closest": [
     {
@@ -160,8 +160,8 @@
     },
     {
      "document": "accessibility2025",
-     "clause": "1.3.6.1(a)(i)",
-     "page": 16
+     "clause": "5.4.3(a)(ii)",
+     "page": 68
     }
    ],
    "answerable": true,
@@ -178,7 +178,7 @@
    "id": "d203",
    "status": "found",
    "confidence": null,
-   "cover": 0.624,
+   "cover": 0.623,
    "shown": [
     {
      "document": "firecode2023",
@@ -214,7 +214,7 @@
     },
     {
      "document": "firecode2023",
-     "clause": "2.4.7",
+     "clause": "Table 2.2A",
      "page": 48
     }
    ],
@@ -232,7 +232,7 @@
    "id": "d205",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.374,
+   "cover": 0.375,
    "shown": [],
    "closest": [
     {
@@ -346,7 +346,7 @@
     },
     {
      "document": "firecode2023",
-     "clause": "1.4.114",
+     "clause": "Table 1.4B",
      "page": 28
     }
    ],
@@ -430,7 +430,7 @@
    "id": "d211",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.28,
+   "cover": 0.282,
    "shown": [],
    "closest": [
     {
@@ -463,7 +463,7 @@
    "id": "d212",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.139,
+   "cover": 0.138,
    "shown": [],
    "closest": [
     {
@@ -496,7 +496,7 @@
    "id": "d213",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.368,
+   "cover": 0.363,
    "shown": [],
    "closest": [
     {
@@ -529,7 +529,7 @@
    "id": "d214",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.334,
+   "cover": 0.329,
    "shown": [],
    "closest": [
     {
@@ -595,7 +595,7 @@
    "id": "d216",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.465,
+   "cover": 0.468,
    "shown": [],
    "closest": [
     {
@@ -793,7 +793,7 @@
    "id": "d222",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.547,
+   "cover": 0.549,
    "shown": [],
    "closest": [
     {
@@ -831,7 +831,7 @@
    "closest": [
     {
      "document": "firecode2023",
-     "clause": "1.4.114",
+     "clause": "Table 1.4B",
      "page": 25
     },
     {
@@ -859,7 +859,7 @@
    "id": "d224",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.251,
+   "cover": 0.252,
    "shown": [],
    "closest": [
     {
@@ -892,7 +892,7 @@
    "id": "d225",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.199,
+   "cover": 0.195,
    "shown": [],
    "closest": [
     {
@@ -925,7 +925,7 @@
    "id": "d226",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.463,
+   "cover": 0.462,
    "shown": [],
    "closest": [
     {
@@ -1090,7 +1090,7 @@
    "id": "d231",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.29,
+   "cover": 0.293,
    "shown": [],
    "closest": [
     {
@@ -1189,7 +1189,7 @@
    "id": "d234",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.193,
+   "cover": 0.194,
    "shown": [],
    "closest": [
     {
@@ -1420,7 +1420,7 @@
    "id": "d241",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.286,
+   "cover": 0.284,
    "shown": [],
    "closest": [
     {
@@ -1585,7 +1585,7 @@
    "id": "n201",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.298,
+   "cover": 0.296,
    "shown": [],
    "closest": [
     {
