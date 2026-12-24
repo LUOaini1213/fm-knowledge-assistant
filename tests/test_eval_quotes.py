@@ -1,4 +1,5 @@
 """The scorer of the quoted answers: strict about values and clauses, exact intervals, test questions only once."""
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -15,7 +16,7 @@ spec.loader.exec_module(ev)
 
 def quotation(text, clause="2.2.7", page=35, kind="sentence", lead=(), highlights=()):
     return {"document": "code", "clause": clause, "clause_ref": clause, "page": page, "lead": [list(x) for x in lead],
-            "sentences": [{"text": text, "kind": kind, "page": page, "highlights": list(highlights)}]}
+            "sentences": [{"text": text, "kind": kind, "page": page, "mark": "", "highlights": list(highlights)}]}
 
 
 # ---------- values ----------
@@ -63,13 +64,13 @@ def test_right_needs_both_the_clause_and_every_value():
 
 # ---------- counting ----------
 def test_counts_and_exact_intervals():
-    rows = [{"answerable": True, "right": r, "highlighted": h} for r, h in
-            (([True, False], True), ([False, True], False), ([False], False), ([], False))]
+    rows = [{"answerable": True, "right": r, "highlighted": h, "closest_right": c} for r, h, c in
+            (([True, False], True, []), ([False, True], False, []), ([False], False, []), ([], False, [False, True]))]
     rows += [{"answerable": False, "not_found": True}, {"answerable": False, "not_found": False}]
     counts = ev.count(rows)
     assert {k: (c["k"], c["n"]) for k, c in counts.items()} == {
         "first_right": (1, 4), "first_three_right": (2, 4), "wrong_first": (2, 4), "nothing_shown": (1, 4),
-        "right_value_highlighted": (1, 4), "correct_not_found": (1, 2)}
+        "right_value_highlighted": (1, 4), "only_among_closest": (1, 4), "correct_not_found": (1, 2)}
     assert (counts["first_right"]["low"], counts["first_right"]["high"]) == (0.006, 0.806)  # Clopper-Pearson, published tables
 
 
@@ -83,9 +84,12 @@ def test_scoring_on_the_fictional_code_and_no_document_text_in_the_result():
     questions = [
         {"id": "a", "q": "How wide must the entrance door of a site office be?", "gold": [["fictional_site_code", "2.2.1"]], "expect": ["950 mm"]},
         {"id": "b", "q": "How wide must the entrance door of a site office be?", "gold": [["fictional_site_code", "2.2.1"]], "expect": ["900 mm"]},
-        {"id": "c", "q": "How many parking spaces does a site office need?", "gold": [], "expect": [], "unanswerable": True}]
-    report = ev.evaluate(demo.corpus(), questions)
-    assert [r.get("right") for r in report["rows"]] == [[True], [False], None] and report["rows"][2]["not_found"] is True
+        {"id": "c", "q": "How many parking spaces does a site office need?", "gold": [], "expect": [], "unanswerable": True},
+        {"id": "d", "q": "How high must a hoarding on a private road be?", "gold": [["fictional_site_code", "4.1.1"]], "expect": ["2.2 m"]}]
+    report = ev.evaluate(demo.corpus(), questions, raw=demo.FOLDER)
+    assert [r.get("right") for r in report["rows"]] == [[True], [False], None, []] and report["rows"][2]["not_found"] is True
+    assert True in report["rows"][3]["closest_right"] and report["counts"]["only_among_closest"]["k"] == 1
+    assert report["word_for_word"]["k"] == report["word_for_word"]["n"] == 2 + sum(len(r["closest"]) for r in report["rows"])
     saved = json.dumps(report)
     assert "entrance door" not in saved and "not less than" not in saved
 
@@ -97,6 +101,19 @@ def test_word_for_word_check_finds_a_changed_quote():
     assert ev.is_printed(q, source, demo.FOLDER)
     q["sentences"][0]["text"] = q["sentences"][0]["text"].replace("950", "850")
     assert not ev.is_printed(q, source, demo.FOLDER)
+
+
+def test_word_for_word_check_covers_the_marker_and_the_lead_in():
+    from fmka.quote import quote
+    source = demo.corpus().sources["fictional_site_code"]
+    q = quote(demo.corpus(), "How deep must the tread of a step be?")["quotes"][0]
+    assert q["sentences"][0]["mark"] == "b." and q["lead"] and ev.is_printed(q, source, demo.FOLDER)
+    for change in (lambda x: x["sentences"][0].update(mark="c."), lambda x: x["lead"].append(["", "Steps to a hoarding shall be:"])):
+        wrong = json.loads(json.dumps(q))
+        change(wrong)
+        assert not ev.is_printed(wrong, source, demo.FOLDER)
+    q["sentences"][0]["mark"] = "c. …"  # says itself that words are left out
+    assert ev.is_printed(q, source, demo.FOLDER)
 
 
 def test_right_clauses_are_counted_from_the_saved_places(tmp_path, monkeypatch):
@@ -114,15 +131,43 @@ def test_right_clauses_are_counted_from_the_saved_places(tmp_path, monkeypatch):
     assert {name: (c["k"], c["n"]) for name, c in counts.items()} == {"first": (2, 4), "first_three": (3, 4)}
 
 
-def test_the_test_questions_are_scored_once(tmp_path, monkeypatch):
+@pytest.mark.parametrize("split", ["test", "hidden"])
+def test_the_questions_kept_apart_are_scored_once_and_once_more_after_the_fixes(tmp_path, monkeypatch, split):
     monkeypatch.setattr(ev, "RESULTS", tmp_path)
-    monkeypatch.setattr(ev, "load_questions", lambda *_: pytest.fail("the test questions were loaded again"))
-    (tmp_path / "quotes_test.json").write_text("{}")
+    monkeypatch.setattr(ev, "load_questions", lambda *_: pytest.fail("the questions were loaded again"))
+    with pytest.raises(SystemExit, match="have not been scored yet"):
+        ev.main(["--split", split, "--after-fixes"])
+    (tmp_path / f"quotes_{split}.json").write_text("{}")
     for more in ([], ["--keywords"], ["--out", str(tmp_path / "again.json")]):
         with pytest.raises(SystemExit, match="scored once"):
-            ev.main(["--split", "test", *more])
+            ev.main(["--split", split, *more])
+    assert ev.scored_once(split, None, True) == tmp_path / f"quotes_{split}_after_fixes.json"
+    with pytest.raises(SystemExit, match="into their own file"):
+        ev.main(["--split", split, "--after-fixes", "--out", str(tmp_path / "again.json")])
+    (tmp_path / f"quotes_{split}_after_fixes.json").write_text("{}")
+    with pytest.raises(SystemExit, match="scored once"):
+        ev.main(["--split", split, "--after-fixes"])
+
+
+@pytest.mark.parametrize("file", [ev.QUESTIONS, ev.HIDDEN])
+def test_the_questions_kept_apart_cannot_be_scored_as_another_file(tmp_path, file):
+    with pytest.raises(SystemExit, match="holds test or hidden questions"):
+        ev.main(["--questions", str(file), "--out", str(tmp_path / "x.json")])
 
 
 def test_splits_do_not_overlap_and_tuning_never_loads_test_questions():
-    dev, tuning, test = ({q["id"] for q in ev.load_questions(s)[0]} for s in ("dev", "tuning", "test"))
+    dev, tuning, test, hidden = ({q["id"] for q in ev.load_questions(s)[0]} for s in ("dev", "tuning", "test", "hidden"))
     assert dev == ev.DEV and len(dev) == 24 and len(test) == 24 and not dev & test and not tuning & (dev | test)
+    assert len(hidden) == 36 and not hidden & (dev | test | tuning)
+
+
+def test_the_hidden_questions_in_the_common_format():
+    """Place: the clause number, or the PDF page in a document that is read without clause numbers."""
+    rows = {q["id"]: q for q in ev.load_questions("hidden")[0]}
+    assert rows["h01"]["gold"] == [["firecode2023", "9.9.4"]] and rows["h18"]["gold"] == [["gm_maintainability_eb", "p102"]]
+    assert sum(bool(q.get("unanswerable")) for q in rows.values()) == 8 and all(q["expect"] or q.get("unanswerable") for q in rows.values())
+    assert ev.common_format(rows["h01"]) is rows["h01"]
+    # The first result was scored from a converted copy of the file; its fingerprint shows that the questions are the same.
+    copy = "".join(json.dumps(q, ensure_ascii=False) + "\n" for q in rows.values())
+    first = json.loads((ROOT / "eval" / "results" / "quotes_hidden.json").read_text(encoding="utf-8"))
+    assert first["questions_sha256"] == hashlib.sha256(copy.encode()).hexdigest()
