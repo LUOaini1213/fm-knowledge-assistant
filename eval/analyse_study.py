@@ -1,0 +1,155 @@
+"""Analyse the timing study: time per question, right and wrong answers, give-ups, and what so few people can show.
+
+python eval/analyse_study.py      reads data/study/P*.jsonl and study/questions.json, writes study/results.json
+
+Decided on 2026-12-24, before anyone took part:
+* Main measure: seconds per question. Giving up or running out of time counts as the full 240 seconds, because the person
+  did not have the answer by then.
+* Second measure: the same, but a wrong answer counts as 240 seconds too. A quick wrong answer saves no time.
+* An answer is right when both the value and the clause number are right.
+* Only people who finished both halves are compared. Practice questions never count.
+* Test: exact sign-flip permutation test on the difference of each person (PDFs minus tool), two-sided.
+
+The result file holds codes, times and right/wrong. It holds no names and no typed answers.
+"""
+import argparse
+import json
+import sys
+from itertools import product
+from pathlib import Path
+from statistics import mean
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from fmka import study  # noqa: E402
+
+RESULTS = ROOT / "study" / "results.json"
+CONDITIONS = ("pdf", "tool")
+
+
+def read_answers(folder, questions):
+    """{code: [answers to the questions that count, scored]} from the files of all participants."""
+    by_id, people = {q["id"]: q for q in questions}, {}
+    for path in sorted(Path(folder).glob("P*.jsonl"), key=lambda p: (len(p.stem), p.stem)):
+        if not study.CODE.fullmatch(path.stem):
+            continue
+        answers = []
+        for event in map(json.loads, filter(str.strip, path.read_text(encoding="utf-8").splitlines())):
+            if event["event"] != "answer" or event["practice"]:
+                continue
+            q, answered = by_id[event["question"]], event["outcome"] == "answered"
+            value, clause = (answered and check(event[key], q) for key, check in (
+                ("value", study.value_is_right), ("clause", study.clause_is_right)))
+            answers.append({"question": q["id"], "set": q["set"], "pair": q["pair"], "condition": event["condition"],
+                            "outcome": event["outcome"], "value_right": value, "clause_right": clause, "right": value and clause,
+                            "seconds": event["seconds"] if answered else study.CAP_SECONDS, "reopened": event["reopened"]})
+        people[path.stem] = answers
+    return people
+
+
+def permutation_test(differences):
+    """(p, how many of the 2^n sign patterns give a mean at least as far from zero, 2^n). Exact and two-sided."""
+    seen = abs(sum(differences))
+    as_far = sum(abs(sum(s * d for s, d in zip(signs, differences))) >= seen - 1e-9
+                 for signs in product((1, -1), repeat=len(differences)))
+    return as_far / 2 ** len(differences), as_far, 2 ** len(differences)
+
+
+def compare(people, seconds):
+    """Mean time of each person in each condition, the paired differences and the test. seconds(answer) is the measure."""
+    rows = {code: {c: mean(seconds(a) for a in answers if a["condition"] == c) for c in CONDITIONS}
+            for code, answers in people.items()}
+    differences = [r["pdf"] - r["tool"] for r in rows.values()]
+    p, as_far, patterns = permutation_test(differences)
+    return {"per_person": {code: {**{c: round(v, 1) for c, v in r.items()}, "difference": round(r["pdf"] - r["tool"], 1)}
+                           for code, r in rows.items()},
+            "mean": {c: round(mean(r[c] for r in rows.values()), 1) for c in CONDITIONS},
+            "mean_difference": round(mean(differences), 1), "faster_with_tool": sum(d > 0 for d in differences),
+            "p": round(p, 4), "patterns_as_far": as_far, "patterns": patterns, "smallest_possible_p": 2 / patterns}
+
+
+def analyse(folder, questions):
+    everyone = read_answers(folder, questions)
+    finished = {code: a for code, a in everyone.items() if len(a) == len(questions)}
+    result = {"finished": sorted(finished, key=lambda c: int(c[1:])),
+              "not_finished": {code: len(a) for code, a in everyone.items() if code not in finished}}
+    if not finished:
+        return result
+    answers = [a for person in finished.values() for a in person]
+    tally = lambda rows: {"questions": len(rows), "right": sum(a["right"] for a in rows),
+                          "wrong": sum(a["outcome"] == "answered" and not a["right"] for a in rows),
+                          "gave_up": sum(a["outcome"] == "gave_up" for a in rows),
+                          "timed_out": sum(a["outcome"] == "timed_out" for a in rows)}
+    result |= {
+        "time": compare(finished, lambda a: a["seconds"]),
+        "time_wrong_counts_as_cap": compare(finished, lambda a: a["seconds"] if a["right"] else study.CAP_SECONDS),
+        "answers": {c: tally([a for a in answers if a["condition"] == c]) for c in CONDITIONS},
+        "per_question": [{"id": q["id"], "set": q["set"], "pair": q["pair"], **{c: {
+            "seconds": [a["seconds"] for a in answers if a["question"] == q["id"] and a["condition"] == c],
+            "right": sum(a["right"] for a in answers if a["question"] == q["id"] and a["condition"] == c)}
+            for c in CONDITIONS}} for q in questions],
+        "reopened": sum(a["reopened"] > 0 for a in answers)}
+    return result
+
+
+def in_words(result):
+    """What was found and how little it proves, in plain words."""
+    n = len(result["finished"])
+    left = [f"{code} stopped after {k} questions and is not counted." for code, k in result["not_finished"].items()]
+    if not n:
+        return ["Nobody has finished the study yet. There is nothing to report."] + left
+    time, answers, second = result["time"], result["answers"], result["time_wrong_counts_as_cap"]
+    gap = time["mean_difference"]
+    lines = [
+        f"{n} {'person' if n == 1 else 'people'} finished the study.",
+        f"One question took {time['mean']['pdf']:.0f} seconds on average with the PDFs and {time['mean']['tool']:.0f} seconds "
+        f"with the tool: {abs(gap):.0f} seconds {'less' if gap > 0 else 'more'} with the tool.",
+        f"{time['faster_with_tool']} of {n} were faster with the tool.",
+        *(f"Right answers {name}: {answers[c]['right']} of {answers[c]['questions']} "
+          f"(wrong {answers[c]['wrong']}, given up {answers[c]['gave_up']}, out of time {answers[c]['timed_out']})."
+          for c, name in (("pdf", "with the PDFs"), ("tool", "with the tool"))),
+        f"If every wrong answer also counts as {study.CAP_SECONDS} seconds, the difference is {second['mean_difference']:.0f} "
+        f"seconds (p = {second['p']:.3f}).",
+        f"If the tool made no difference, a gap at least this large would still come up in {time['patterns_as_far']} of the "
+        f"{time['patterns']} ways to swap the two halves of each person (p = {time['p']:.3f})."]
+    smallest = time["smallest_possible_p"]
+    lines.append(f"How little this can prove: with {n} {'person' if n == 1 else 'people'} the smallest possible p is {smallest:.4f}. "
+                 + ("Even if everybody had been faster with the tool, the result would not reach the usual limit of 0.05. "
+                    if smallest > 0.05 else "")
+                 + "The people were asked to take part, not drawn at random, and each question was asked in one wording only. "
+                   "Read the numbers as a first impression, not as proof.")
+    if result["reopened"]:
+        lines.append(f"The page was opened again during {result['reopened']} questions. The clock kept running.")
+    return lines + left
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--answers", default=study.ANSWERS)
+    parser.add_argument("--questions", default=study.QUESTIONS)
+    parser.add_argument("--out", default=RESULTS)
+    args = parser.parse_args(argv)
+    questions = json.loads(Path(args.questions).read_text(encoding="utf-8"))
+    result = analyse(args.answers, questions)
+    print("\n".join(in_words(result)))
+    if not result["finished"]:
+        return result
+    print("\nSeconds per question (mean of five)      PDFs    tool    difference")
+    for code, row in result["time"]["per_person"].items():
+        print(f"{code:36s} {row['pdf']:8.1f}{row['tool']:8.1f}{row['difference']:14.1f}")
+    print("\nTyped answers that did not match, to check by hand. If one is right but spelled differently, add the spelling to "
+          "accepted_values and run this again:")
+    for code in result["finished"]:
+        for event in map(json.loads, (Path(args.answers) / f"{code}.jsonl").read_text(encoding="utf-8").splitlines()):
+            q = next((q for q in questions if q["id"] == event.get("question")), None)
+            if event["event"] == "answer" and event["outcome"] == "answered" and not event["practice"] and not (
+                    study.value_is_right(event["value"], q) and study.clause_is_right(event["clause"], q)):
+                print(f"  {code} {q['id']}: typed {event['value']!r}, clause {event['clause']!r}; expected {q['expected_value']!r}, "
+                      f"clause {q['clause']!r}")
+    Path(args.out).write_text(json.dumps({**result, "in_words": in_words(result)}, indent=1) + "\n", encoding="utf-8", newline="\n")
+    print("written:", args.out)
+    return result
+
+
+if __name__ == "__main__":
+    main()

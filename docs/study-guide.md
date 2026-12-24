@@ -1,0 +1,44 @@
+# Running the timing study: one page for the person in charge
+
+中文版：[study-guide.zh.md](study-guide.zh.md)
+
+**The question:** does the tool save time compared with the PDF files alone? **Who:** five people who can read English
+building codes. **How long:** 20 to 25 minutes each, one at a time, on this computer.
+
+**Before the first person**
+
+1. Put the ten questions in `study/questions.json` and run `python -m fmka.study check` ([format](../study/README.md)).
+2. Start the page: `uvicorn fmka.api:app --port 8000`. Open <http://localhost:8000/study>.
+3. Do the trial run yourself ("Try the two practice questions"). Open one PDF and the search tool from it.
+
+**For each person**
+
+1. Give the next code: P1, P2, P3, P4, P5. Never type a name. The order is fixed by the code:
+
+   | Code | First half | Second half |
+   |---|---|---|
+   | P1, P5 | PDFs, questions A | tool, questions B |
+   | P2 | tool, questions A | PDFs, questions B |
+   | P3 | PDFs, questions B | tool, questions A |
+   | P4 | tool, questions B | PDFs, questions A |
+
+2. Let the person read the text on the page and tick the box:
+
+   > You will answer ten short questions about building codes: five with the PDF files only, and five with a search tool.
+   > This takes about 20 to 25 minutes. This page saves your answers and the time for each question under a code such as
+   > P1, not under your name. The data stays on this computer. Taking part is your choice. You can stop at any time without
+   > a reason, and your answers are deleted if you ask. The tool is being tested, not you.
+
+3. Say only this: "The clock starts when a question appears. You have four minutes. Type the value and the clause number.
+   You may give up. In the PDF half you may use Ctrl+F in the PDF." Each half starts with a practice question.
+4. Do not help, do not comment, and do not look at the screen all the time.
+
+**If something goes wrong.** Every answer is saved at once. Open `/study` again and the session goes on where it stopped.
+The clock of an open question keeps running. If somebody wants to leave, delete `data/study/P3.jsonl` (their code).
+
+**Afterwards**
+
+1. Run `python eval/analyse_study.py`. It lists answers that did not match, so that you can check the spelling by hand.
+2. Read the last lines first: they say how little five people can prove. With five people the smallest possible p-value is
+   0.0625, so this study cannot reach the usual limit of 0.05, even if everybody is faster with the tool.
+3. Report all measures, also when the tool was not faster. Delete `data/study` when you no longer need it.
