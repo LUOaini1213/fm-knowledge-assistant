@@ -79,6 +79,7 @@ def test_a_quantity_in_the_question_points_to_a_limit_of_the_same_kind():
 
 def test_headers_questions_and_unprinted_text_are_never_quoted():
     code = library(("a", "1.1", "Pool ramp width?", {"kind": "sentence"}), ("a", "1.2", "Pool | Ramp | Width", {"kind": "header"}),
+                   ("a", "1.5", "Pool ramp | Width", {"kind": "label"}),
                    ("a", "1.3", "Pool ramp width is 2 m.", {"printed": False}), ("a", "1.4", "A ramp to a pool shall be 3 m in width."), FAR)
     assert clauses(quote(code, "pool ramp width")["quotes"]) == ["1.4"]
 

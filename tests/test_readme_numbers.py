@@ -2,6 +2,7 @@
 import importlib.util
 import json
 import re
+import shutil
 from pathlib import Path
 
 import pytest
@@ -39,17 +40,16 @@ def test_readme_and_docs_match_results():
     (cr.README, "0 of 40 answerable questions got a shown answer", "2 of 40 answerable questions got a shown answer"),
     (cr.README, "found 72% of them in 20 test passages", "found 82% of them in 20 test passages"),
     (cr.README, "and 94% of what it listed was right", "and 99% of what it listed was right"),
-    (cr.README, "as unsure, for 19 of the 28.", "as unsure, for 25 of the 28."),
-    (cr.README, "第一条引文答对 6 道", "第一条引文答对 16 道"),
-    (cr.README, "was right for 11 of 20, before and after", "was right for 14 of 20, before and after"),
-    (cr.README, "All 375 passages", "All 385 passages"),
-    (cr.README, "chance alone could explain it in 1 of 16 cases", "chance alone could explain it in 1 of 160 cases"),
-    (cr.README, "36 questions were kept hidden", "46 questions were kept hidden"),
-    (cr.QUOTED, "after the fixes for h07.", "after the fixes for none."),
-    (cr.QUOTED, "closest sentences: h01, h03,", "closest sentences: h01, h02,"),
+    (cr.README, "The first version was right for 6 of 28", "The first version was right for 4 of 28"),
+    (cr.README, "All 459 passages", "All 469 passages"),
+    (cr.README, "explain it in 1 of 8 cases, with six in 1 of 32", "explain it in 1 of 80 cases, with six in 1 of 32"),
     (cr.QUOTED, "11 of 11 in the Fire Code", "11 of 12 in the Fire Code"),
-    (cr.QUOTED, "96 of 96 (hidden)", "95 of 96 (hidden)"),
-    (cr.QUOTED, "28 have an answer; 8 do not", "30 have an answer; 6 do not"),
+    (cr.QUOTED, "459 of 459 passages", "458 of 459 passages"),
+    (cr.MATCHING, "everyday answers and", "everyday replies and"),
+    (cr.BY_WORDS, "after the fixes for h07.", "after the fixes for none."),
+    (cr.BY_WORDS, "closest sentences: h01, h03,", "closest sentences: h01, h02,"),
+    (cr.BY_WORDS, "96 of 96 (hidden)", "95 of 96 (hidden)"),
+    (cr.BY_WORDS, "28 have an answer; 8 do not", "30 have an answer; 6 do not"),
     (cr.README, "for 36 of 40 questions", "for 37 of 40 questions"),
     (cr.README, "Eight official documents", "Nine official documents"),
     (cr.README, "**Not run yet.**", "It saved 40 seconds per question."),                                   # no study has been run
@@ -88,3 +88,55 @@ def test_once_the_study_has_been_run_the_readme_must_give_its_result(tmp_path, m
     (tmp_path / "results.json").write_text(json.dumps({"in_words": ["5 people finished.", "One question took ..."]}))
     monkeypatch.setattr(cr, "STUDY", tmp_path / "results.json")
     assert [error for error in cr.check(TEXTS) if "One question took" in error] and len(cr.check(TEXTS)) == 1
+
+
+# ---------- the result of the final questions ----------
+def with_final(tmp_path):
+    """The result files of this project and a made-up result of the final questions."""
+    results = tmp_path / "results"
+    shutil.copytree(cr.RESULTS, results)
+    count = lambda k, n: {"k": k, "n": n, "low": 0.1, "high": 0.9}
+    counts = {m: count(3 + i, 9) for i, m in enumerate(cr.FINAL_TABLE)}
+    (results / "quotes_final.json").write_text(json.dumps({"date": "2026-12-31", "commit": "abcdef1234", "counts": counts, "rows": [{}] * 11}))
+    return results
+
+
+def filled(final):
+    """The README with every empty place filled in from a result."""
+    text = TEXTS[cr.README]
+    if cr.EMPTY not in text:
+        pytest.skip("the README holds the final result; the check itself compares it")
+    lines = text.splitlines()
+    table = [i for i, line in enumerate(lines) if line.startswith("|") and cr.EMPTY in line]
+    for i, measure in zip(table, cr.FINAL_TABLE):
+        k, n, low, high = cr.share(final["counts"][measure])
+        lines[i] = lines[i].replace(cr.EMPTY, f"{k} of {n} ({low}% to {high}%)")
+    rows, n = len(final["rows"]), final["counts"]["first_right"]["n"]
+    right, page = final["counts"]["first_right"]["k"], final["counts"]["right_on_page"]["k"]
+    text = "\n".join(lines)
+    for value in (n, right, page, rows, n, rows - n, final["date"], final["commit"][:7], right, n, page, n):  # in the order of the text
+        text = text.replace(cr.EMPTY, str(value), 1)
+    assert cr.EMPTY not in text
+    return {**TEXTS, cr.README: text}
+
+
+def test_nobody_can_publish_without_the_final_result(tmp_path, monkeypatch, capsys):
+    """The marker and the missing file are both refused; either of them alone is enough."""
+    if cr.final_result(cr.RESULTS) is None:
+        assert cr.main() == 1 and "quotes_final.json is missing" in capsys.readouterr().out
+    results = with_final(tmp_path)
+    marked = {**TEXTS, cr.README: TEXTS[cr.README] + f"\nRight for {cr.EMPTY}."}
+    assert any(cr.EMPTY in error for error in cr.unfinished(marked, results)) and cr.check(marked, results)
+    (results / "quotes_final.json").unlink()
+    assert cr.unfinished({name: "" for name in TEXTS}, results) == [
+        "eval/results/quotes_final.json is missing: the final questions have not been scored"]
+
+
+def test_the_filled_readme_passes_and_a_changed_final_number_does_not(tmp_path):
+    results = with_final(tmp_path)
+    texts = filled(json.loads((results / "quotes_final.json").read_text()))
+    assert cr.check(texts, results) == [] and cr.unfinished(texts, results) == []
+    for old, new in (("| 3 of 9 (10% to 90%) |", "| 4 of 9 (10% to 90%) |"), ("**11 new questions**", "**12 new questions**"), ("`abcdef1`", "`abcdef2`"),
+                     ("正确的原文出现在页面上", "正确的原文都出现在页面上")):
+        assert texts[cr.README].count(old) == 1
+        assert cr.check({**texts, cr.README: texts[cr.README].replace(old, new)}, results), old

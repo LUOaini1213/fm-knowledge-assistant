@@ -1,7 +1,8 @@
 """Check every number in the result tables and status lines of the README and docs/ against the committed result files.
 
-No model, corpus or network is needed. Exit 1 lists each cell or phrase that differs from the JSON.
-Run as `python eval/check_readme.py` (CI runs it on every push).
+No model, corpus or network is needed. Exit 1 lists each cell or phrase that differs from the JSON, and every place that
+still waits for the result of the final questions. Run as `python eval/check_readme.py` (CI runs it on every push).
+`python eval/check_readme.py --final` prints what belongs into those places once eval/results/quotes_final.json exists.
 """
 import json
 import re
@@ -12,8 +13,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "eval" / "results"
 STUDY = ROOT / "study" / "results.json"  # written by eval/analyse_study.py once people have taken part
-README, QUOTED, SEARCH, GENERATED = FILES = (
-    "README.md", "docs/quoted-answers.md", "docs/search-and-extraction.md", "docs/generated-answers.md")
+README, QUOTED, MATCHING, BY_WORDS, SEARCH, GENERATED = FILES = (
+    "README.md", "docs/quoted-answers.md", "docs/match-by-meaning.md", "docs/quotes-by-words.md", "docs/search-and-extraction.md",
+    "docs/generated-answers.md")
+EMPTY = "[FINAL RESULT MISSING]"  # stands in the README until the questions that were kept apart have been scored
 NUMBER = re.compile(r"(?<![\w@.])\d[\d,]*(?:\.\d+)?")  # skips the digit in labels such as F1 or Hit@1
 WORDS = {2: "two", 3: "three", 4: "four", 8: "eight"}
 
@@ -61,16 +64,16 @@ def no_local_citation(run):
 
 def expected(results):
     """{file: (table specs, required phrases)} computed from the result files."""
-    return {README: expected_readme(results), QUOTED: expected_quoted(results), SEARCH: expected_search(results),
-            GENERATED: expected_generated(results)}
+    return {README: expected_readme(results), QUOTED: expected_quoted(results), MATCHING: expected_matching(results),
+            BY_WORDS: expected_by_words(results / "first_round"), SEARCH: expected_search(results), GENERATED: expected_generated(results)}
 
 
 # ---------- quoted answers ----------
-MEASURES = ("first_right", "first_three_right", "wrong_first", "nothing_shown", "correct_not_found")
-TABLE_ROWS = MEASURES[:4] + ("only_among_closest", "correct_not_found")
-SETS = ("dev", "tuning", "test", "test_after_fixes", "hidden", "hidden_after_fixes")
-RULE_VALUES = {"text": 2, "lead": 2, "heading": 2, "title": 2, "SEARCH_BONUS": 2, "QUANTITY_BONUS": 2, "CLAUSES_SEARCHED": 0,
-               "MIN_COVER": 2, "SURE_COVER": 2, "CLOSE": 2, "MAX_QUOTES": 0, "SECOND_PART": 2}
+SETS = ("dev", "tuning", "test", "hidden", "dev2")
+SETS_TABLE = ("first_right", "first_clause_right", "wrong_first", "best_match_right", "top_sentence_right", "top_clause_right", "right_on_page",
+              "correct_not_found")
+FINAL_TABLE = ("first_right", "wrong_first", "best_match_right", "top_sentence_right", "top_clause_right", "right_on_page", "correct_not_found")
+RULES_TABLE = {"WORDS": 2, "KIND": 2, "CLOSE": 2, "LEAD": 1, "SURE": 2, "MAX_ITEMS": 0}
 
 
 def share(c):
@@ -78,24 +81,44 @@ def share(c):
     return [str(c["k"]), str(c["n"]), f"{100 * c['low']:.0f}", f"{100 * c['high']:.0f}"] if c else []
 
 
+def of(c):
+    return [str(c["k"]), str(c["n"])]
+
+
+def percent(x):
+    return f"{100 * x:.0f}"
+
+
+def final_result(results):
+    """The result of the questions that were kept apart, or None while they have not been scored."""
+    path = results / "quotes_final.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+def final_phrases(final):
+    """The sentences of the README about the final questions, in the order in which their places stand there."""
+    counts, rows = final["counts"], final["rows"]
+    n, right, page = counts["first_right"]["n"], counts["first_right"]["k"], counts["right_on_page"]["k"]
+    return [f"**{len(rows)} new questions** were kept apart", f"{n} have an answer in the documents and {len(rows) - n} do not",
+            f"was scored once, on {final['date']}, with the code of commit `{final['commit'][:7]}`",
+            f"For {right} of the {n} questions the tool was sure and right; for {page} of the {n} the right sentence stands on the page",
+            f"在 {n} 道有答案的新问题里，工具有把握并且答对 {right} 道；有 {page} 道，正确的原文出现在页面上"]
+
+
 def expected_readme(results):
-    test, test_after, hidden, after = (load(f"quotes_{name}.json", results) for name in SETS[2:])
-    retrieval, ext = load("qa_runs_2026-10-14.json", results)["runs"]["pre_fix"]["retrieval"], load("extraction.json", results)
-    specs = [("Hidden questions", None, [[x for r in (hidden, after) for x in share(r["counts"].get(m))] for m in TABLE_ROWS])]
-    words = [load(f"quotes_{name}.json", results)["word_for_word"] for name in ("dev", "tuning", "test_after_fixes", "hidden_after_fixes")]
+    ext, retrieval = load("extraction.json", results), load("qa_runs_2026-10-14.json", results)["runs"]["pre_fix"]["retrieval"]
+    first = load("first_round/quotes_hidden.json", results)["counts"]["first_right"]
+    words = [load(f"quotes_{name}.json", results)["word_for_word"] for name in SETS]
+    final = final_result(results)
+    specs = [("Final questions", None, [share(final["counts"][m]) for m in FINAL_TABLE])] if final else []
     shown, n_ans, _, _, _ = generated_facts(results)
     documents = sum(1 for s in json.loads((ROOT / "sources.json").read_text(encoding="utf-8")) if s.get("file"))
-    counts, old = after["counts"], [r["counts"]["first_right"] for r in (test, test_after)]
-    on_page = counts["first_three_right"]["k"] + counts["only_among_closest"]["k"]
-    assert old[0] == old[1], "the README says that the count of the old test questions did not change"
-    phrases = [
-        f"{len(hidden['rows'])} questions were kept hidden",
-        f"for {on_page} of the {counts['first_right']['n']}.",
-        f"在 {counts['first_right']['n']} 道有答案的新问题里，第一条引文答对 {counts['first_right']['k']} 道；另有 {counts['only_among_closest']['k']} 道",
-        f"on {len(test['rows'])} older test questions the first quote was right for {old[0]['k']} of {old[0]['n']}, before and after",
+    phrases = final_phrases(final) if final else []
+    phrases += [
+        f"The first version was right for {first['k']} of {first['n']}",
         f"It covers {WORDS.get(documents, documents)} official documents",
         f"{WORDS.get(documents, str(documents)).capitalize()} official documents, all publicly downloadable",
-        f"chance alone could explain it in 1 of {2 ** 5 // 2} cases",  # eval/analyse_study.py with five people
+        f"with four people chance alone could explain it in 1 of {2 ** 4 // 2} cases, with six in 1 of {2 ** 6 // 2}",  # eval/analyse_study.py
         f"All {sum(w['n'] for w in words)} passages" if all(w["k"] == w["n"] for w in words) else "not every passage is word for word",
         f"{shown} of {n_ans} answerable questions got a shown answer",
         f"for {round(retrieval['hybrid']['hit@1'] * n_ans)} of {n_ans} questions",
@@ -109,8 +132,69 @@ def expected_readme(results):
 
 
 def expected_quoted(results):
+    now, keywords = ({s: load(f"quotes_{s}{more}.json", results) for s in SETS} for more in ("", "_keywords"))
+    before, read = load("first_round/rescored.json", results)["counts"], load("statements.json", results)
+    rules = now["dev"]["rules"]["meaning"]
+    assert all(r["rules"]["meaning"] == rules and r["search"] == "meaning" for r in now.values()), "the sets were scored with different rules"
+    pairs = lambda names: [[x for s in names for c in (before[s][m], now[s]["counts"][m]) for x in of(c)] for m in SETS_TABLE]
+    specs = [("Everyday questions", None, pairs(("hidden", "dev2"))), ("Older questions", None, pairs(("dev", "tuning", "test"))),
+             ("Rule", None, [[f"{rules[name]:.{digits}f}"] for name, digits in RULES_TABLE.items()]),
+             ("Without the search model", None, [[x for m in ("first_right", "wrong_first", "right_on_page", "correct_not_found")
+                                                  for x in of(keywords[s]["counts"][m])] for s in SETS]),
+             ("Document", None, [[str(c["read"]), str(c["never_quoted"])] for c in read["statements"].values()])]
+    ids = lambda name, test: ", ".join(r["id"] for r in now[name]["rows"] if test(r)) or "none"
+    wrong = lambda r: r["answerable"] and r["right"][:1] == [False]
+    found = [r["word_for_word"] for r in now.values()]
+    places, titles = read["places"], read["chapter_titles"]
+    phrases = [f"wrong first quotes: {ids('hidden', wrong)} (old hidden) and {ids('dev2', wrong)} (second development)",
+               f"although the documents have no answer: {ids('hidden', lambda r: not r['answerable'] and not r['not_found'])} (old hidden) and "
+               f"{ids('dev2', lambda r: not r['answerable'] and not r['not_found'])} (second development)",
+               f"{sum(f['k'] for f in found)} of {sum(f['n'] for f in found)} passages",
+               f"{places['firecode2023']['found']} of {places['firecode2023']['references']} in the Fire Code and "
+               f"{places['accessibility2025']['found']} of {places['accessibility2025']['references']} in the Accessibility Code",
+               *(f"{titles[doc]['same_title']} of {titles[doc]['chapters']} in the {name}" for doc, name in (
+                   ("firecode2023", "Fire Code"), ("accessibility2025", "Accessibility Code")))]
+    return specs, phrases
+
+
+def expected_matching(results):
+    data, chooser = load("matching.json", results), load("chooser.json", results)
+    left = lambda r: r["left_out"]
+    ranking = [[str(r["numbers_tried"]), *(percent(left(r)[k]) for k in ("first_right", "first_right_everyday", "first_right_older",
+                                                                         "first_three_right", "first_clause"))] for r in data["ranking"]]
+    sure = [r for r in data["sureness"] if r["aim"] == 0.2]
+    group = lambda c: [str(c[k]) for k in ("best_match_right", "best_match", "several_with_right", "several", "no_answer_shown", "no_answer")]
+    chosen = next(r for r in sure if r["confidence"] == f"meaning + {data['rules']['LEAD']:g} x lead over other documents")
+    alone, *others = chooser["comparison"].values()
+    specs = [("Set", None, [[str(c["answerable"]), str(c["no_answer"])] for c in data["questions"].values()]),
+             ("Ranking", None, ranking),
+             ("Close", None, [[percent(r["first_right"]), percent(r["first_three_right"]), f"{r['sentences_in_first_quote']:.2f}"] for r in data["close"]], 1),
+             ("Confidence", None, [group(left(r)["everyday"]) + group(left(r)["all"]) + [percent(left(r)["right_shown"])] for r in sure]),
+             ("Left out", None, [group(left(chosen)[s]) for s in SETS]),
+             ("With the model", None, [[str(c[k]) for k in ("first_right_everyday", "everyday", "first_right_older", "older")]
+                                       + [percent(c["first_right_share"]), str(c["wrong_first"]), str(c["no_answer_shown"]), str(c["no_answer"])]
+                                       for c in (alone, *others)])]
+    everyday, everything = left(chosen)["everyday"], left(chosen)["all"]
+    phrases = [f"{everyday['best_match_right']} of {everyday['best_match']} everyday answers and {everything['best_match_right']} of "
+               f"{everything['best_match']} of all answers shown as \"best match\" were right",
+               f"{everyday['no_answer_shown']} of {everyday['no_answer']} everyday questions without an answer and "
+               f"{everything['no_answer_shown']} of {everything['no_answer']} of all of them got one",
+               f"took {chooser['seconds']['mean']:.1f} seconds per question on average",
+               f"The limit chosen on all five sets is {chosen['limit']:.3f}"]
+    return specs, phrases
+
+
+# ---------- the first version ----------
+MEASURES = ("first_right", "first_three_right", "wrong_first", "nothing_shown", "correct_not_found")
+TABLE_ROWS = MEASURES[:4] + ("only_among_closest", "correct_not_found")
+FIRST_ROUND = ("dev", "tuning", "test", "test_after_fixes", "hidden", "hidden_after_fixes")
+RULE_VALUES = {"text": 2, "lead": 2, "heading": 2, "title": 2, "SEARCH_BONUS": 2, "QUANTITY_BONUS": 2, "CLAUSES_SEARCHED": 0,
+               "MIN_COVER": 2, "SURE_COVER": 2, "CLOSE": 2, "MAX_QUOTES": 0, "SECOND_PART": 2}
+
+
+def expected_by_words(results):
     splits = [load(f"quotes_{split}.json", results) for split in ("dev", "tuning", "test")]
-    sets = {name: load(f"quotes_{name}.json", results) for name in SETS}
+    sets = {name: load(f"quotes_{name}.json", results) for name in FIRST_ROUND}
     hidden, after = sets["hidden"], sets["hidden_after_fixes"]
     keywords = [load(f"quotes_{split}_keywords.json", results) for split in ("dev", "tuning")]
     sensitivity, read = load("quotes_sensitivity.json", results), load("statements.json", results)
@@ -118,7 +202,7 @@ def expected_quoted(results):
     rules = {**splits[2]["rules"], **splits[2]["rules"]["WEIGHTS"]}
     specs = [
         ("Measure", None, [[x for s in sets.values() for x in share(s["counts"].get(m))] for m in TABLE_ROWS + ("right_value_highlighted",)]
-         + [[x for name in SETS for x in share(clauses[name]["first"])]]),
+         + [[x for name in FIRST_ROUND for x in share(clauses[name]["first"])]]),
         ("Rule", None, [[f"{rules[name]:.{digits}f}"] for name, digits in RULE_VALUES.items()]),
         ("Rule changed", None, [([] if row["rule"] in (None, "document named") else [f"{row['chosen']:g}", f"{row['value']:g}"])
                                 + [str(row[split][m]) for split in ("dev", "tuning") for m in MEASURES]
@@ -132,7 +216,7 @@ def expected_quoted(results):
     below = max(c for c in others if c < rules["MIN_COVER"])
     tuning = [json.loads(line) for line in (ROOT / "eval" / "questions_tuning.jsonl").read_text(encoding="utf-8").splitlines()]
     near_misses, first = sum(bool(q.get("unanswerable")) for q in tuning), sum(q["id"][0] in "tn" for q in tuning)
-    retrieval = load("qa_runs_2026-10-14.json", results)["runs"]["pre_fix"]["retrieval"]
+    retrieval = load("qa_runs_2026-10-14.json", results.parent)["runs"]["pre_fix"]["retrieval"]
     old, from_right, nothing = (a + b for a, b in (
         (clauses["dev"]["first"]["n"], clauses["test"]["first"]["n"]), (clauses["dev"]["first"]["k"], clauses["test"]["first"]["k"]),
         (splits[0]["counts"]["nothing_shown"]["k"], splits[2]["counts"]["nothing_shown"]["k"])))
@@ -305,8 +389,32 @@ def check_text(text, specs, phrases):
     return errors + [f"phrase not found: {p!r}" for p in phrases if p not in flat]
 
 
-def main():
-    errors = check(read_texts())
+def unfinished(texts, results=RESULTS):
+    """Every place that waits for the result of the final questions. Nobody may publish the README while there is one."""
+    waiting = [f"{name}: {text.count(EMPTY)} places still say {EMPTY}" for name, text in texts.items() if EMPTY in text]
+    if final_result(results) is None:
+        waiting.append("eval/results/quotes_final.json is missing: the final questions have not been scored")
+    return waiting
+
+
+def print_final(results=RESULTS):
+    final = final_result(results)
+    if final is None:
+        raise SystemExit("eval/results/quotes_final.json does not exist yet. See python eval/eval_quotes.py --final")
+    names = [cells[0] for cells in find_table(tables((ROOT / README).read_text(encoding="utf-8")), "Final questions")[0][1]]
+    for name, measure in zip(names, FINAL_TABLE):
+        k, n, low, high = share(final["counts"][measure])
+        print(f"| {name} | {k} of {n} ({low}% to {high}%) |")
+    print("\n".join(["", *final_phrases(final)]))
+
+
+def main(argv=()):
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    if "--final" in argv:
+        return print_final()
+    texts = read_texts()
+    errors = check(texts) + unfinished(texts)
     if errors:
         print("Numbers in the README or docs differ from the result files:")
         for e in errors:
@@ -317,4 +425,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

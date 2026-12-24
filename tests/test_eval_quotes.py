@@ -1,4 +1,4 @@
-"""The scorer of the quoted answers: strict about values and clauses, exact intervals, test questions only once."""
+"""The scorer of the quoted answers: strict about values and clauses, exact intervals, final questions only once."""
 import hashlib
 import importlib.util
 import json
@@ -29,6 +29,8 @@ def quotation(text, clause="2.2.7", page=35, kind="sentence", lead=(), highlight
     ("460 mm", "between 460 and 480 mm", True), ("10 years", "at 10-yearly intervals", True), ("1.45", "baseline is 1.45", True),
     ("SS 578", "in accordance with SS 578.", True), ("SS 57", "in accordance with SS 578.", False),
     ("1:12", "a gradient of 1:12 or less", True), ("1:1", "a gradient of 1:12 or less", False),
+    ("1800 3425222", "by calling 1800 3425222 for", True), ("1800 3425222", "by calling 1800 or 3425222", False),
+    ("1200 x 1200", "Min 1200 x 1200 clear", True), ("200", "200 per 100 sq m gross floor area", True),
     ("KPI", "based on the KPI set", True), ("KPI", "based on KPIs", False), ("5,000 m2", "over 5000 m2", True),
 ])
 def test_a_value_counts_only_as_a_whole_quantity_with_its_unit(expected, text, shown):
@@ -49,7 +51,8 @@ def test_highlight_check_looks_only_at_the_marked_part():
 # ---------- clauses ----------
 @pytest.mark.parametrize("shown, page, gold, right", [
     ("2.2.7", 35, "2.2.7", True), ("2.2.7", 35, "2.2", True), ("2.2", 35, "2.2.7", False), ("2.2.70", 35, "2.2.7", False),
-    (None, 8, "p8", True), (None, 9, "p8", True), (None, 7, "p8", False), (None, 10, "p8", False)])
+    (None, 8, "p8", True), (None, 9, "p8", True), (None, 7, "p8", False), (None, 10, "p8", False),
+    ("Appendix 02, 4.1", 283, "Appendix 02", True), ("Appendix 02, 4.1", 283, "Appendix 02, 4.1", True), ("Appendix 02", 283, "Appendix 02, 4.1", False)])
 def test_a_clause_may_be_more_exact_but_not_less(shown, page, gold, right):
     assert ev.clause_is_right(quotation("x", clause=shown, page=page), [["code", gold]]) is right
     assert not ev.clause_is_right(quotation("x", clause=shown, page=page), [["other", gold]])
@@ -64,14 +67,17 @@ def test_right_needs_both_the_clause_and_every_value():
 
 # ---------- counting ----------
 def test_counts_and_exact_intervals():
-    rows = [{"answerable": True, "right": r, "highlighted": h, "closest_right": c} for r, h, c in
-            (([True, False], True, []), ([False, True], False, []), ([False], False, [False]), ([], False, [False, True]))]
-    rows += [{"answerable": False, "not_found": True}, {"answerable": False, "not_found": False}]
+    row = lambda status, right, marked, closest, clause: {"answerable": True, "status": status, "right": right, "highlighted": marked,
+                                                          "closest_right": closest, "first_clause_right": clause}
+    rows = [row("found", [True], True, [], True), row("candidates", [False, True], False, [], True), row("found", [False], False, [], False),
+            row("unsure", [], False, [False, True], True), row("unsure", [], False, [True], True)]
+    rows += [{"answerable": False, "status": "unsure", "not_found": True}, {"answerable": False, "status": "found", "not_found": False}]
     counts = ev.count(rows)
     assert {k: (c["k"], c["n"]) for k, c in counts.items()} == {
-        "first_right": (1, 4), "first_three_right": (2, 4), "wrong_first": (2, 4), "nothing_shown": (1, 4),
-        "right_value_highlighted": (1, 4), "only_among_closest": (1, 4), "correct_not_found": (1, 2)}
-    assert (counts["first_right"]["low"], counts["first_right"]["high"]) == (0.006, 0.806)  # Clopper-Pearson, published tables
+        "first_right": (1, 5), "first_three_right": (2, 5), "first_clause_right": (2, 5), "wrong_first": (2, 5), "right_value_highlighted": (1, 5),
+        "nothing_shown": (2, 5), "only_among_closest": (2, 5), "top_sentence_right": (2, 5), "top_clause_right": (4, 5), "right_on_page": (4, 5),
+        "best_match_right": (1, 3), "correct_not_found": (1, 2)}
+    assert (counts["correct_not_found"]["low"], counts["correct_not_found"]["high"]) == (0.013, 0.987)  # Clopper-Pearson, published tables
 
 
 @pytest.mark.parametrize("k, n, low, high", [(0, 10, 0.0, 0.3085), (10, 10, 0.6915, 1.0), (5, 10, 0.1871, 0.8129)])
@@ -88,6 +94,7 @@ def test_scoring_on_the_fictional_code_and_no_document_text_in_the_result():
         {"id": "d", "q": "How high must a hoarding on a private road be?", "gold": [["fictional_site_code", "4.1.1"]], "expect": ["2.2 m"]}]
     report = ev.evaluate(demo.corpus(), questions, raw=demo.FOLDER)
     assert [r.get("right") for r in report["rows"]] == [[True], [False], None, []] and report["rows"][2]["not_found"] is True
+    assert [r.get("first_clause_right") for r in report["rows"]] == [True, True, None, True]
     assert True in report["rows"][3]["closest_right"] and report["counts"]["only_among_closest"]["k"] == 1
     assert report["word_for_word"]["k"] == report["word_for_word"]["n"] == 2 + sum(len(r["closest"]) for r in report["rows"])
     saved = json.dumps(report)
@@ -116,49 +123,48 @@ def test_word_for_word_check_covers_the_marker_and_the_lead_in():
     assert ev.is_printed(q, source, demo.FOLDER)
 
 
-def test_right_clauses_are_counted_from_the_saved_places(tmp_path, monkeypatch):
-    shown = [{"document": "code", "clause": c, "page": p} for c, p in (("1.4(a)", 8), ("Table 1.4B", 9), ("1.5", 10), (None, 12))]
-    monkeypatch.setattr(ev, "RESULTS", tmp_path)
-    monkeypatch.setattr(ev, "load_questions", lambda split: ([
-        {"id": "a", "gold": [["code", "1.4"]]}, {"id": "b", "gold": [["code", "1.4"]]}, {"id": "c", "gold": [["code", "p11"]]},
-        {"id": "d", "gold": [["code", "1.4"]]}, {"id": "u", "gold": []}], "-"))
-    (tmp_path / "quotes_dev.json").write_text(json.dumps({"rows": [
-        {"id": "a", "answerable": True, "right": [False], "shown": shown[:1]},
-        {"id": "b", "answerable": True, "right": [False, False], "shown": [shown[2], shown[1]]},
-        {"id": "c", "answerable": True, "right": [True], "shown": shown[3:]}, {"id": "d", "answerable": True, "right": [], "shown": []},
-        {"id": "u", "answerable": False, "shown": shown[:1]}]}))
-    counts = ev.right_clauses("dev")
-    assert {name: (c["k"], c["n"]) for name, c in counts.items()} == {"first": (2, 4), "first_three": (3, 4)}
+# ---------- the questions that are kept apart until the end ----------
+def final_file(tmp_path, question="A new question about doors?"):
+    path = tmp_path / "final.jsonl"
+    path.write_text(json.dumps({"id": "f1", "question": question, "answerable": True, "document": "firecode2023", "clause": "2.3.9", "pdf_page": 41,
+                                "values": ["850 mm"], "also_right": []}) + "\n", encoding="utf-8")
+    return path
 
 
-@pytest.mark.parametrize("split", ["test", "hidden"])
-def test_the_questions_kept_apart_are_scored_once_and_once_more_after_the_fixes(tmp_path, monkeypatch, split):
-    monkeypatch.setattr(ev, "RESULTS", tmp_path)
-    monkeypatch.setattr(ev, "load_questions", lambda *_: pytest.fail("the questions were loaded again"))
-    with pytest.raises(SystemExit, match="have not been scored yet"):
-        ev.main(["--split", split, "--after-fixes"])
-    (tmp_path / f"quotes_{split}.json").write_text("{}")
-    for more in ([], ["--keywords"], ["--out", str(tmp_path / "again.json")]):
-        with pytest.raises(SystemExit, match="scored once"):
-            ev.main(["--split", split, *more])
-    assert ev.scored_once(split, None, True) == tmp_path / f"quotes_{split}_after_fixes.json"
-    with pytest.raises(SystemExit, match="into their own file"):
-        ev.main(["--split", split, "--after-fixes", "--out", str(tmp_path / "again.json")])
-    (tmp_path / f"quotes_{split}_after_fixes.json").write_text("{}")
-    with pytest.raises(SystemExit, match="scored once"):
-        ev.main(["--split", split, "--after-fixes"])
+def test_the_final_questions_are_scored_once_with_committed_code(tmp_path, monkeypatch):
+    path = final_file(tmp_path)
+    monkeypatch.setattr(ev, "FINAL", tmp_path / "quotes_final.json")
+    monkeypatch.setattr(ev, "commit", lambda: "1234567-dirty")
+    with pytest.raises(SystemExit, match="Commit src/"):
+        ev.score_final(path)
+    monkeypatch.setattr(ev, "commit", lambda: "1234567")
+    assert ev.score_final(path) == tmp_path / "quotes_final.json"
+    (tmp_path / "quotes_final.json").write_text("{}")
+    with pytest.raises(SystemExit, match="already scored"):
+        ev.main(["--final", str(path)])
 
 
-@pytest.mark.parametrize("file", [ev.QUESTIONS, ev.HIDDEN])
-def test_the_questions_kept_apart_cannot_be_scored_as_another_file(tmp_path, file):
-    with pytest.raises(SystemExit, match="holds test or hidden questions"):
-        ev.main(["--questions", str(file), "--out", str(tmp_path / "x.json")])
+@pytest.mark.parametrize("split", ev.SPLITS)
+def test_development_questions_are_never_the_final_ones(tmp_path, monkeypatch, split):
+    monkeypatch.setattr(ev, "FINAL", tmp_path / "quotes_final.json")
+    monkeypatch.setattr(ev, "commit", lambda: "1234567")
+    with pytest.raises(SystemExit, match="holds development questions"):
+        ev.score_final(final_file(tmp_path, ev.load_questions(split)[0][0]["q"]))
 
 
-def test_splits_do_not_overlap_and_tuning_never_loads_test_questions():
-    dev, tuning, test, hidden = ({q["id"] for q in ev.load_questions(s)[0]} for s in ("dev", "tuning", "test", "hidden"))
-    assert dev == ev.DEV and len(dev) == 24 and len(test) == 24 and not dev & test and not tuning & (dev | test)
-    assert len(hidden) == 36 and not hidden & (dev | test | tuning)
+@pytest.mark.parametrize("arguments", [[], ["--all", "--split", "dev"], ["--questions", "x"], ["--final", "x", "--keywords"], ["--split", "dev", "--out", "x"]])
+def test_unclear_commands_are_refused(arguments):
+    with pytest.raises(SystemExit) as stop:
+        ev.main(arguments)
+    assert stop.value.code == 2
+
+
+def test_the_sets_do_not_overlap():
+    sets = {s: ev.load_questions(s)[0] for s in ev.SPLITS}
+    assert {s: (len(q), sum(bool(r.get("unanswerable")) for r in q)) for s, q in sets.items()} == {
+        "dev": (24, 4), "tuning": (93, 26), "test": (24, 4), "hidden": (36, 8), "dev2": (60, 15)}
+    for part in ("id", "q"):
+        assert len({r[part] for q in sets.values() for r in q}) == 237
 
 
 def test_the_hidden_questions_in_the_common_format():
@@ -169,5 +175,15 @@ def test_the_hidden_questions_in_the_common_format():
     assert ev.common_format(rows["h01"]) is rows["h01"]
     # The first result was scored from a converted copy of the file; its fingerprint shows that the questions are the same.
     copy = "".join(json.dumps(q, ensure_ascii=False) + "\n" for q in rows.values())
-    first = json.loads((ROOT / "eval" / "results" / "quotes_hidden.json").read_text(encoding="utf-8"))
+    first = json.loads((ROOT / "eval" / "results" / "first_round" / "quotes_hidden.json").read_text(encoding="utf-8"))
     assert first["questions_sha256"] == hashlib.sha256(copy.encode()).hexdigest()
+
+
+@pytest.mark.parametrize("place, gold", [
+    (["firecode2023", "9.5.2b.(4)(c), p191"], "9.5.2"), (["psi_engineer2024", "Annex A item 15, p20"], "Annex A"), (["firecode2023", "p148"], "p148"),
+    (["copeh2024", "Appendix 2 (c), p35"], "Appendix 2"), (["gm_maintainability_eb", "3.3.2, p135"], "p135"), (["firecode2023", "Table 3, p60"], "p60")])
+def test_a_further_place_is_read_as_a_clause_or_as_a_page(place, gold):
+    """A guide that is cited by page has the page as its place, also when the file names a section."""
+    question = {"id": "x", "question": "?", "answerable": True, "document": "firecode2023", "clause": "Appendix 02, 4.1", "pdf_page": 283,
+                "values": ["1"], "also_right": [place]}
+    assert ev.common_format(question)["gold"] == [["firecode2023", "Appendix 02, 4.1"], [place[0], gold]]

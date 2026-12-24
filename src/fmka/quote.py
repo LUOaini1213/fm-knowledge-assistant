@@ -23,7 +23,7 @@ from functools import lru_cache
 
 import numpy as np
 
-from . import chooser, meaning
+from . import meaning
 from .quantity import MEASURED, asked_kinds, asked_meaning, asked_parts, find_cells, find_quantities, given_kinds
 from .search import search
 from .statements import INTRODUCES, is_title
@@ -174,7 +174,7 @@ class StatementIndex:
     @staticmethod
     def _usable(s):
         """Can this statement stand as an answer? Titles, captions, labels in drawings, questions and pure lead-ins cannot."""
-        if not s["printed"] or s["kind"] == "header" or s["text"].endswith("?"):
+        if not s["printed"] or s["kind"] in ("header", "label") or s["text"].endswith("?"):
             return False
         n_words, number = len(re.findall(r"[A-Za-z]{2,}", s["text"])), bool(re.search(r"\d", s["text"]))
         if INTRODUCES.search(s["text"]) and not number or re.match(r"(?:Figure|Diagram|Photo) \d", s["text"]):
@@ -321,7 +321,7 @@ def quote(index, question, docs=None):
     """
     table, mode = index.statement_index, index.search_mode
     result = {"question": question, "status": "not_found", "message": NOT_FOUND, "note": NOTE, "quotes": [], "closest": [],
-              "cover": 0.0, "only_in": [], "search": "keywords", "chooser": None}
+              "cover": 0.0, "only_in": [], "search": "keywords"}
     if not is_english_text(question):
         return {**result, "status": "not_english", "message": NOT_ENGLISH}
     if not docs:
@@ -372,7 +372,7 @@ def quote(index, question, docs=None):
 
 
 def _by_meaning(index, question, docs, result):
-    """The same result, with the statements ranked by meaning.py and, if it is switched on, checked by chooser.py."""
+    """The same result, with the statements ranked by meaning.py."""
     table, term = index.statement_index, asked_meaning(question)
     scores = table.score(term or question, [])
     if not scores.matched.any():
@@ -381,24 +381,16 @@ def _by_meaning(index, question, docs, result):
     wanted = kinds or (set() if term else given_kinds(question))
     ranking = meaning.rank(table, index.statement_vectors @ index.embed_query(question), scores.score,
                            lambda i: answer_spans(table.rows[i], wanted, given) is not None, docs)
-    model = chooser.model()
-    found = meaning.places(table, ranking, chooser.PLACES if model else MAX_QUOTES)
+    found = meaning.places(table, ranking, MAX_QUOTES)
     if not found:
         return result
     action, best = asked_action(question), dict(zip(ranking.ids.tolist(), ranking.score))
     sure = ranking.confidence >= meaning.SURE and (
         action is None or any(scores.weight_in[action][i] > 0 for i in found[0]))
-    picked = chooser.pick(model, question, [table.rows[parts[0]] for parts in found]) if model else None
-    result["chooser"] = model if picked is not None else None
-    if picked is not None:
-        sure = picked == 1
-        found = (found[picked - 1:picked] if picked else []) + [parts for n, parts in enumerate(found, start=1) if n != picked]
-    found = found[:MAX_QUOTES]
     result |= {"cover": round(float(scores.cover_of(found[0])), 3), "confidence": round(ranking.confidence, 3)}
     if not sure:
         return {**result, "status": "unsure", "message": UNSURE, "closest": [quotation(index, scores, parts) for parts in found]}
-    close = found[:1] if picked else [
-        parts for parts in found if max(best.values()) - max(best[i] for i in parts) <= meaning.CLOSE]
+    close = [parts for parts in found if max(best.values()) - max(best[i] for i in parts) <= meaning.CLOSE]
     result["quotes"] = [answering(index, scores, parts, question, wanted, given, by_meaning=True) for parts in close]
     return {**result, "status": "candidates" if len(close) > 1 else "found",
             "message": f"{len(close)} places fit. Compare them." if len(close) > 1 else FOUND}
@@ -483,8 +475,6 @@ KINDS = {"length": "a length", "frequency": "a frequency", "area": "an area", "v
 def as_text(result):
     """The result as plain lines for the command line."""
     out, sure = [result["message"]], bool(result["quotes"])
-    if result["chooser"]:
-        out.append(f"Checked by a small language model on this computer ({result['chooser']}). It wrote no text.")
     if result["only_in"]:
         out.append("Searched only in: " + "; ".join(result["only_in"]))
     for n, q in enumerate(result["quotes"] or result["closest"], start=1):

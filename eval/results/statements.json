@@ -1,0 +1,60 @@
+{
+ "places": {
+  "firecode2023": {
+   "references": 183,
+   "found": 183,
+   "missing": []
+  },
+  "accessibility2025": {
+   "references": 16,
+   "found": 16,
+   "missing": []
+  }
+ },
+ "chapter_titles": {
+  "firecode2023": {
+   "chapters": 11,
+   "same_title": 11,
+   "different": []
+  },
+  "accessibility2025": {
+   "chapters": 9,
+   "same_title": 9,
+   "different": []
+  }
+ },
+ "statements": {
+  "firecode2023": {
+   "read": 8269,
+   "never_quoted": 4
+  },
+  "accessibility2025": {
+   "read": 1882,
+   "never_quoted": 13
+  },
+  "copeh2024": {
+   "read": 648,
+   "never_quoted": 13
+  },
+  "lift_obc2024": {
+   "read": 258,
+   "never_quoted": 3
+  },
+  "psi_owner2024": {
+   "read": 161,
+   "never_quoted": 9
+  },
+  "psi_engineer2024": {
+   "read": 345,
+   "never_quoted": 10
+  },
+  "gm_maintainability_eb": {
+   "read": 3449,
+   "never_quoted": 21
+  },
+  "gm_energy": {
+   "read": 1510,
+   "never_quoted": 63
+  }
+ }
+}

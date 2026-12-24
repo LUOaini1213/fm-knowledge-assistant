@@ -2,34 +2,33 @@
 
 Ask a question about a Singapore building or facilities-management code. The tool shows the sentence of the clause that answers it, word for word, with the clause number and a link that opens the PDF at the right page. It covers eight official documents, among them the Fire Code 2023 (SCDF), the Accessibility Code 2025 (BCA) and the Environmental Health Code 2024 (NEA). No language model writes the answer, and your question does not leave your computer.
 
-中文：输入一个关于新加坡建筑规范的问题（用英文），工具给出规范原文、条文编号，并在对应页打开 PDF。在 28 道有答案的新问题里，第一条引文答对 6 道；另有 12 道，正确的原文只出现在“不确定”的几条里。使用数值前请先读条文。是否省时间还没有测过。
+中文：输入一个关于新加坡建筑规范的问题（用英文），工具给出规范原文、条文编号，并在对应页打开 PDF。在 [FINAL RESULT MISSING] 道有答案的新问题里，工具有把握并且答对 [FINAL RESULT MISSING] 道；有 [FINAL RESULT MISSING] 道，正确的原文出现在页面上。使用数值前请先读条文。是否省时间还没有测过。
 
 ![The search page: a question, the quoted sentence with the value marked, the clause number with a copy button, and a link to the PDF page](docs/search-page.png)
 
 *The picture shows a small fictional code that comes with the project. It is not a real requirement.*
 
-**What it does.** You ask "How wide must an exit door be?". You get the sentence of the clause that holds the answer, with the value marked. When it is not clear-cut, up to three clauses are shown to compare. When no clause is a clear match, the tool says so and shows the closest sentences, marked as unsure. Words of your question that are missing from the quoted sentence are named. This catches some wrong matches, not all.
+**What it does.** You ask in your own words, for example "How hard may a door be to push open for a wheelchair user?". The tool compares the meaning of your question with every sentence, list item and table row of the documents, and the best match is quoted with the value marked. When several places fit equally well, up to three are shown to compare. When the tool is not sure, it says so and shows the three closest sentences, marked as unsure. One click, or the key `c`, opens the whole clause around a sentence.
 
-**What was measured.** 36 questions were kept hidden while the rules were made. An AI assistant wrote [them](eval/questions_hidden.jsonl) in everyday words and checked the answers against the PDFs. They were scored once, then the faults that they showed were fixed, and they were scored once more ([how, and with which limits](docs/quoted-answers.md)):
+**What was measured.** **[FINAL RESULT MISSING] new questions** were kept apart until the program was finished; [FINAL RESULT MISSING] have an answer in the documents and [FINAL RESULT MISSING] do not. An AI assistant wrote them in everyday words and checked the answers against the PDFs. No engineer has checked them. The set was scored once, on [FINAL RESULT MISSING], with the code of commit `[FINAL RESULT MISSING]` ([how, and with which limits](docs/quoted-answers.md)):
 
-| Hidden questions | First scoring | After the fixes |
-|---|---|---|
-| The first quote has the right value and the right clause | 6 of 28 (8% to 41%) | 6 of 28 (8% to 41%) |
-| Right value and right clause among the first three quotes | 7 of 28 (11% to 45%) | 7 of 28 (11% to 45%) |
-| The first quote is wrong | 2 of 28 (1% to 24%) | 1 of 28 (0% to 18%) |
-| No clear match, although the documents have the answer | 20 of 28 (51% to 87%) | 21 of 28 (55% to 89%) |
-| Of these, the right sentence is shown as unsure | not shown | 12 of 28 (24% to 63%) |
-| The documents have no answer, and the tool gives none | 8 of 8 (63% to 100%) | 8 of 8 (63% to 100%) |
+| Final questions | Result (95% interval) |
+|---|---|
+| The tool is sure, and its first quote has the right value and the right clause | [FINAL RESULT MISSING] |
+| The tool is sure, but its first quote is wrong | [FINAL RESULT MISSING] |
+| Of the answers shown as "best match", this many are right | [FINAL RESULT MISSING] |
+| The first sentence on the page is right, whether the tool is sure or not | [FINAL RESULT MISSING] |
+| The first sentence on the page is in the right clause | [FINAL RESULT MISSING] |
+| The right sentence is on the page, among up to three | [FINAL RESULT MISSING] |
+| The documents have no answer, and the tool gives none | [FINAL RESULT MISSING] |
 
-The percentages show how uncertain a count from so few questions is (95% intervals). The faults were known when the second column was scored, so only the first column is an independent test.
+For [FINAL RESULT MISSING] of the [FINAL RESULT MISSING] questions the tool was sure and right; for [FINAL RESULT MISSING] of the [FINAL RESULT MISSING] the right sentence stands on the page. The first version was right for 6 of 28 such questions ([history](docs/quotes-by-words.md)). Use the tool to find the place, and read the clause before you use a value.
 
-So **most freely worded questions get no clear answer**. The right sentence is now on the page, as a quote or marked as unsure, for 19 of the 28. An older set went better: on 24 older test questions the first quote was right for 11 of 20, before and after the fixes. Use the tool to find the place, and read the clause before you use a value.
-
-All 375 passages that the tool showed for the development, tuning, test and hidden questions stand word for word on the PDF page that their link opens (or start there and run on to the next page).
+All 459 passages that the tool showed for the 237 development questions stand word for word on the PDF page that their link opens (or start there and run on to the next page).
 
 **What is not known.**
 
-- **Does it save time?** A small timing study with five people is planned: ten questions, five with the PDFs alone and five with the tool ([guide for the person who runs it](docs/study-guide.md), [中文](docs/study-guide.zh.md)). The pages, the [questions](study/README.md) and the analysis are ready. **Not run yet.**
+- **Does it save time?** A small timing study with four or six people is planned: ten questions each, five with the PDFs alone and five with the tool ([guide for the person who runs it](docs/study-guide.md), [中文](docs/study-guide.zh.md)). The pages, the [questions](study/README.md) and the analysis are ready. **Not run yet.**
 - **How well does it do on your questions?** All questions above were written for this project, not collected from engineers at work. No engineer has checked them.
 - **Does the clause apply to your building?** The tool does not decide that. Conditions and exceptions in the clause still apply, and they can stand in another clause.
 
@@ -55,7 +54,7 @@ python -m fmka.cli build                # reads and indexes them into data/proce
 uvicorn fmka.api:app --port 8000
 ```
 
-`fetch` and the first `build` need an internet connection: the first for the PDFs, the second for the search model (bge-small, which runs on the processor). After that the page works offline. If the model cannot be loaded, search uses keywords only, and the page says so.
+`fetch` and the first `build` need an internet connection: the first for the PDFs, the second for the search model (bge-small, which runs on the processor). After that the page works offline. `build` took BUILDTIME on the processor of an ordinary laptop, most of it for one vector per sentence; the index is 27 MB. If the model cannot be loaded, search uses keywords only, and the page says so. It then finds far less for questions in everyday words.
 
 Stop the page before you run `build` again, and start it afterwards: on Windows an index that is in use cannot be replaced. If a build fails, the old index stays as it was.
 
@@ -79,11 +78,13 @@ Eight official documents, all publicly downloadable:
 
 The study has not been run, and there are no results. `/study` runs it on one computer: a participant code instead of a name, a four-minute limit per question, a "give up" button, and an order that is fixed in advance for every code. Every answer is written to a local file at once (`data/study`, which git ignores), and a session can be continued after a break. The ten questions are in [`study/questions.json`](study/README.md), with the answers, so nobody who takes part may read that file.
 
-`python eval/analyse_study.py` then reports time, right and wrong answers, give-ups and the difference for each person. Even if all five people were faster with the tool, chance alone could explain it in 1 of 16 cases. The study can give a first impression, not a proof.
+`python eval/analyse_study.py` then reports time, right and wrong answers, give-ups and the difference for each person. Four or six people should take part, not an odd number, so that both sets of questions are used equally often with the tool. Even if everybody were faster with the tool, with four people chance alone could explain it in 1 of 8 cases, with six in 1 of 32. The study can give a first impression, not a proof.
 
 ## More
 
-- [Quoted answers](docs/quoted-answers.md): how the sentence is chosen, how the rules were fixed, all results, limits.
+- [Quoted answers](docs/quoted-answers.md): how the sentence is chosen, all results, limits.
+- [Matching by meaning](docs/match-by-meaning.md): the plan, what was compared, how the numbers were chosen.
+- [The first version](docs/quotes-by-words.md): quotes chosen by their words, with the results of that time.
 - [Search, extraction and passage routing](docs/search-and-extraction.md): the search puts a right clause or page first for 36 of 40 questions. A separate tool that lists requirements ("not less than 850 mm") found 72% of them in 20 test passages, and 94% of what it listed was right.
 - [Answers written by a language model](docs/generated-answers.md): the older, optional path (`POST /ask`). Automatic checks rejected every answer that the model wrote: 0 of 40 answerable questions got a shown answer. That is why the quoted clause is now the default.
 
@@ -104,14 +105,14 @@ python eval/eval_claim_guard.py --check  # the checks of the optional language-m
 python tests/mutate.py                   # plants bugs one by one; every one must fail a test
 ```
 
-`tests/mutate.py` changes source files for a moment and restores them. Run it alone, with no editor, test, build or application using the checkout. With the official documents in place, `python eval/eval_quotes.py --split dev` measures the quotes again.
+`tests/mutate.py` changes source files for a moment and restores them. Run it alone, with no editor, test, build or application using the checkout. With the official documents in place, `python eval/eval_quotes.py --all` measures the quotes on the development questions again.
 
 ## Limits
 
 - Eight documents, in the editions that `sources.json` names. A newer edition needs a new `fetch`, and `eval/` must be run again.
-- The words of the question must meet the words of the code. A question in very different words often ends in "no clear match" or in a wrong quote.
-- The tool cannot tell a question that it misses from one that the documents do not answer. Both end in "no clear match".
+- The first sentence can come from the right clause and still not hold the value that you need. Read the clause.
+- The tool is often right without being sure, and sometimes sure and wrong. A question that the documents almost answer is the hardest case.
 - A question with two parts often gets a quote for one part only. The page says so when the two parts ask for different kinds of values. Ask the parts one by one.
-- The clause numbers of four guides are not read (both Green Mark guides, the lift guide and the owner's guide). The page number is shown instead.
-- Drawings are not read. Tables are quoted row by row as printed. Large tables with several header lines are often not found, for example the one with the travel distances in the Fire Code.
+- Four guides have no clause numbers (both Green Mark guides, the lift guide and the owner's guide). They are cited by section and PDF page.
+- Drawings are not read. A table is read cell by cell when lines are drawn around its cells, and by the height of the words otherwise. Then a cell with several lines can fall apart.
 - The question sets are small and were written for this project.

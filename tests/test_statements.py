@@ -124,9 +124,10 @@ def test_table_rows_keep_cells_caption_and_header(fictional):
         "TABLE 2.2A : EXITS OF SITE OFFICES", "People in the office | Number of exits | Travel distance"]
 
 
-def test_a_table_without_numbers_is_not_lost(tmp_path):
+def test_a_table_without_numbers_and_lines_is_not_lost_but_never_quoted(tmp_path):
+    """Read by height alone it cannot be told from words in a drawing. It still stands in "the whole clause"."""
     source = make(tmp_path, [(60, 60, "1.1 Keys"), (60, 80, "Room"), (200, 80, "Key holder"), (60, 100, "Store"), (200, 100, "Site manager")])
-    rows = [s for s in document_statements(source, tmp_path) if s.kind == "row"]
+    rows = [s for s in document_statements(source, tmp_path) if s.kind == "label"]
     assert [s.text for s in rows] == ["Room | Key holder", "Store | Site manager"] and json.loads(rows[1].lead) == [["", "Room | Key holder"]]
 
 
@@ -357,3 +358,9 @@ def test_a_dash_introduces_a_list_as_a_colon_does(tmp_path):
     found = document_statements(make(tmp_path, [(60, 80, "1.1 Boats"), (60, 100, "A floating structure is a structure that -"),
                                                 (75, 120, "i."), (95, 120, "is supported by water;"), (75, 140, "ii."), (95, 140, "is moored.")]), tmp_path)
     assert json.loads(find(found, "is moored.").lead) == [["", "A floating structure is a structure that -"]]
+
+
+def test_words_side_by_side_without_a_number_are_labels_unless_they_stand_in_a_table(tmp_path):
+    found = document_statements(make(tmp_path, [(60, 80, "1.1 Signs"), (60, 100, "Driveway"), (300, 100, "Kerb ramp"), (60, 120, "Slope 5 mm"), (300, 120, "Flat"),
+                                                (60, 160, "TABLE 1.1A COLOURS"), (60, 180, "Exit"), (300, 180, "Green")]), tmp_path)
+    assert {s.text: s.kind for s in found if " | " in s.text} == {"Driveway | Kerb ramp": "label", "Slope 5 mm | Flat": "row", "Exit | Green": "row"}

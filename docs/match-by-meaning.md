@@ -53,3 +53,77 @@ The misses are sorted by cause. A rule is added only if it helps a kind of quest
 ### The scorer
 
 Before the comparison the scorer learns the form of the new question file: further places where the answer also stands count as right, a place such as "Appendix 2 (c), p35" is read as its clause, and an expected value in words or with several parts ("1200 x 1200") counts when it stands in the quoted sentence as printed. The old sets must keep their old counts.
+
+## What was changed first: how the documents are read
+
+The first comparison showed where the misses came from. Sorted by cause, over the everyday questions:
+
+| Cause | Examples among the development questions | What was done |
+|---|---|---|
+| A table with several lines in a cell, or several header rows, fell apart | d206, d216, d222, d227, d239, d245, q15 | Tables drawn with lines are read cell by cell (`tables.py`) |
+| A printed question was quoted instead of its answer, and the answer did not say what it was about | d238, d239, d240, d241, h28 | The question is the title of its answer and is never quoted |
+| Sentences in the guides without clause numbers did not say what they were about | d227, d230, d242, d243 | The printed section titles are read and kept as the heading |
+| The kind of quantity was not recognised ("how hard", "what fall", "how soon ... repeated", "20 air changes") | d214, d221, d230, d233 | The words were added to the kinds |
+| The question gives a quantity and asks for none ("Does a 60 sq m room need ...?") | d201, d202, d220, d232 | A limit of the same kind gets the bonus |
+| Word endings: "pipe" and "pipes" did not meet, nor other short words that end in e | found while writing a test | One rule corrected |
+| The second appendix of the Fire Code was cited as the first | d212 | The title of this appendix stands only in the contents; it is named in `sources.json` |
+
+One idea was tried and left out: a list of about 60 everyday phrases and the words that the codes use for them ("nappy" for "diaper"). It gained less than one percentage point, and it was written after the questions had been seen.
+
+All this was done before the comparison below, and it helps both the old rules and the new ones. After it, the comparison was run again from the start, as planned.
+
+## Results of the comparison
+
+Shares in percent, on the questions that were left out when the numbers were chosen. "Mean" is the deciding measure: the mean of the everyday and the older questions.
+
+| Ranking | Settings tried | First is right, mean | everyday | older | Right among the first three, mean | Right clause first, mean |
+|---|---|---|---|---|---|---|
+RANKING
+
+**Chosen:** the weighted sum with 0.4 for the words and 0.1 for the kind. The same two weights came out best on every four sets. Rank fusion is weaker here, because it throws away how much closer one statement is than the next. Meaning alone and words alone miss different questions; together they find clearly more. For the text of a statement the three longer candidates differ by one question at most. The fullest one was taken, because its table rows can be understood on their own. The last sentence of a question adds nothing. The rank of the clause in the older search (part of R3 in the plan) added nothing in a first run and was dropped, so the page no longer needs that search.
+
+Items of one list that are nearly as good as the best one form one quote. How near?
+
+| Close | First is right, mean | Right among the first three, mean | Statements in the first quote |
+|---|---|---|---|
+CLOSE
+
+0.03 was taken: beyond it the quotes get longer and the first place does not get better. The same number decides when "several fit".
+
+### When the tool is sure
+
+Every row was chosen on four sets and scored on the fifth. The aim for the questions without an answer was "at most 20%".
+
+| Confidence | Everyday: best match right, of | several with right, of | no answer in the documents but one given, of | All: best match right, of | several with right, of | no answer but one given, of | Right answers shown, mean % |
+|---|---|---|---|---|---|---|---|
+CONFIDENCE
+
+**Chosen:** the meaning of the best statement plus twice its lead over the best statement of any other document. It shows the most right answers and keeps both aims:
+
+- (a) AIMA. The aim was 80%.
+- (b) AIMB. The aim was at most 20%.
+
+The everyday share in (a) lies exactly at the aim, so it can come out below it on new questions. LIMIT; 0.97 is used.
+
+One step differs from the plan. At first aim (a) was also enforced inside every four sets. With one everyday set left out, only the other one remains, and a few wrong answers among its surest pushed the limit far up (from 1.1 to 1.9 for the triple lead). So the limit is set by aim (b) alone, and aim (a) is checked on the sets that were left out. It holds there.
+
+By set, each scored with the limit from the other four:
+
+| Left out | Best match right, of | several with right, of | no answer but one given, of |
+|---|---|---|---|
+LEFTOUT
+
+### The language model as chooser
+
+CHOOSERTEXT
+
+| With the model | Everyday: first quote right, of | Older: first quote right, of | Mean % | First quote wrong | No answer in the documents but one given, of |
+|---|---|---|---|---|---|
+CHOOSER
+
+## What this does not show
+
+- All five sets were seen while the reading of the documents was improved. Leaving one set out protects the weights and the limit, not the changes to the reading. So the numbers on this page are too good. The final questions are the test.
+- The questions were written by an AI assistant and not checked by an engineer.
+- 73 everyday questions are few. One question more or less moves a share by more than one percentage point.
+- `python eval/compare_matching.py` repeats the comparison. It needs the index and the search model.

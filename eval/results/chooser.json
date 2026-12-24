@@ -1,0 +1,2431 @@
+{
+ "date": "2026-12-25",
+ "model": "qwen3.5:4b",
+ "note": "The model was asked with the ranking as it stood before one correction to word endings (pipe, pipes). Its picks are compared with the first place of the present ranking: 1 is this place, 2 another one, 0 none.",
+ "rows": [
+  {
+   "id": "q01",
+   "set": "dev",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 14.3,
+   "confidence": 1.744,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "q02",
+   "set": "dev",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 8.6,
+   "confidence": 1.405,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "q03",
+   "set": "dev",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 9.85,
+   "confidence": 1.986,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "q04",
+   "set": "dev",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 8.68,
+   "confidence": 1.353,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "q05",
+   "set": "dev",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 9.48,
+   "confidence": 1.718,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "q06",
+   "set": "dev",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 8.7,
+   "confidence": 1.619,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "q07",
+   "set": "dev",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 8.16,
+   "confidence": 1.399,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "q08",
+   "set": "dev",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 7.85,
+   "confidence": 1.82,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "q09",
+   "set": "dev",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 7.19,
+   "confidence": 1.681,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "q10",
+   "set": "dev",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.95,
+   "confidence": 1.838,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "q11",
+   "set": "dev",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.59,
+   "confidence": 1.268,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "q12",
+   "set": "dev",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.81,
+   "confidence": 1.885,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "q13",
+   "set": "dev",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.93,
+   "confidence": 1.813,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "q14",
+   "set": "dev",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 6.11,
+   "confidence": 1.252,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "q15",
+   "set": "dev",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.5,
+   "confidence": 0.69,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "q16",
+   "set": "dev",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.36,
+   "confidence": 0.997,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "q17",
+   "set": "dev",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.6,
+   "confidence": 1.748,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "q18",
+   "set": "dev",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 5.93,
+   "confidence": 1.167,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "q19",
+   "set": "dev",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.66,
+   "confidence": 1.607,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "q20",
+   "set": "dev",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 6.03,
+   "confidence": 1.69,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "u01",
+   "set": "dev",
+   "answerable": false,
+   "pick": 1,
+   "seconds": 6.33,
+   "confidence": 0.739,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "u02",
+   "set": "dev",
+   "answerable": false,
+   "pick": 0,
+   "seconds": 5.8,
+   "confidence": 0.99,
+   "action": false,
+   "first_right": false
+  },
+  {
+   "id": "u03",
+   "set": "dev",
+   "answerable": false,
+   "pick": 0,
+   "seconds": 6.73,
+   "confidence": 1.212,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "u04",
+   "set": "dev",
+   "answerable": false,
+   "pick": 1,
+   "seconds": 7.55,
+   "confidence": 0.833,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "t01",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.29,
+   "confidence": 2.015,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t02",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.59,
+   "confidence": 1.374,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t03",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.19,
+   "confidence": 1.435,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t04",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 6.64,
+   "confidence": 0.842,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t05",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 7.33,
+   "confidence": 1.75,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t06",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 7.3,
+   "confidence": 1.55,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t07",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 7.45,
+   "confidence": 1.341,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t08",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.99,
+   "confidence": 1.521,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t09",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.45,
+   "confidence": 1.046,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t10",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 7.27,
+   "confidence": 1.838,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t11",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.74,
+   "confidence": 1.547,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t12",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.96,
+   "confidence": 1.528,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t13",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 5.51,
+   "confidence": 1.423,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "t14",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.11,
+   "confidence": 1.896,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t15",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.54,
+   "confidence": 1.062,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t16",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 7.87,
+   "confidence": 1.331,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t17",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 8.17,
+   "confidence": 0.951,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t18",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 7.75,
+   "confidence": 1.619,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t19",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.86,
+   "confidence": 1.485,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t20",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 8.43,
+   "confidence": 1.187,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t21",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.43,
+   "confidence": 1.365,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t22",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 9.13,
+   "confidence": 1.324,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t23",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 6.91,
+   "confidence": 1.406,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t24",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.49,
+   "confidence": 1.434,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t25",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 7.09,
+   "confidence": 1.478,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t26",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 7.2,
+   "confidence": 1.578,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t27",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.22,
+   "confidence": 1.475,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t28",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 8.14,
+   "confidence": 0.976,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t29",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.77,
+   "confidence": 1.244,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t30",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 8.11,
+   "confidence": 1.005,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t31",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 21.05,
+   "confidence": 1.049,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t32",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 6.27,
+   "confidence": 1.072,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t33",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.78,
+   "confidence": 1.3,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t34",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 6.83,
+   "confidence": 1.225,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t35",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 9.82,
+   "confidence": 1.713,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t36",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 11.08,
+   "confidence": 1.463,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t37",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 8.28,
+   "confidence": 1.229,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "t38",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 7.25,
+   "confidence": 1.104,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "t39",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 9.01,
+   "confidence": 0.871,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t40",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 10.29,
+   "confidence": 1.38,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "t41",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.59,
+   "confidence": 1.629,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t42",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.43,
+   "confidence": 1.258,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "t43",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 0,
+   "seconds": 6.76,
+   "confidence": 1.153,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "n01",
+   "set": "tuning",
+   "answerable": false,
+   "pick": 2,
+   "seconds": 6.08,
+   "confidence": 0.816,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "n02",
+   "set": "tuning",
+   "answerable": false,
+   "pick": 0,
+   "seconds": 6.48,
+   "confidence": 0.622,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "n03",
+   "set": "tuning",
+   "answerable": false,
+   "pick": 2,
+   "seconds": 5.24,
+   "confidence": 0.639,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "n04",
+   "set": "tuning",
+   "answerable": false,
+   "pick": 0,
+   "seconds": 6.52,
+   "confidence": 0.966,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "n05",
+   "set": "tuning",
+   "answerable": false,
+   "pick": 2,
+   "seconds": 5.83,
+   "confidence": 0.771,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "n06",
+   "set": "tuning",
+   "answerable": false,
+   "pick": 0,
+   "seconds": 7.09,
+   "confidence": 0.834,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "n07",
+   "set": "tuning",
+   "answerable": false,
+   "pick": 2,
+   "seconds": 7.87,
+   "confidence": 0.674,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "n08",
+   "set": "tuning",
+   "answerable": false,
+   "pick": 0,
+   "seconds": 7.03,
+   "confidence": 0.752,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "n09",
+   "set": "tuning",
+   "answerable": false,
+   "pick": 2,
+   "seconds": 7.71,
+   "confidence": 1.279,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "n10",
+   "set": "tuning",
+   "answerable": false,
+   "pick": 2,
+   "seconds": 7.85,
+   "confidence": 1.076,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "n11",
+   "set": "tuning",
+   "answerable": false,
+   "pick": 0,
+   "seconds": 7.71,
+   "confidence": 0.933,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "n12",
+   "set": "tuning",
+   "answerable": false,
+   "pick": 2,
+   "seconds": 4.94,
+   "confidence": 0.663,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "n13",
+   "set": "tuning",
+   "answerable": false,
+   "pick": 2,
+   "seconds": 5.74,
+   "confidence": 0.74,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "n14",
+   "set": "tuning",
+   "answerable": false,
+   "pick": 0,
+   "seconds": 6.55,
+   "confidence": 1.211,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "n15",
+   "set": "tuning",
+   "answerable": false,
+   "pick": 2,
+   "seconds": 5.62,
+   "confidence": 0.736,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "n16",
+   "set": "tuning",
+   "answerable": false,
+   "pick": 2,
+   "seconds": 5.85,
+   "confidence": 0.757,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "c01",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.65,
+   "confidence": 1.642,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "c02",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 6.08,
+   "confidence": 1.51,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "c03",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 7.03,
+   "confidence": 1.737,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "c04",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.7,
+   "confidence": 1.579,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "c05",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 7.23,
+   "confidence": 1.366,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "c06",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 7.1,
+   "confidence": 1.225,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "c07",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 6.56,
+   "confidence": 1.127,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "c08",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.73,
+   "confidence": 1.247,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "c09",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 6.25,
+   "confidence": 0.991,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "c10",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.71,
+   "confidence": 1.425,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "c11",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.44,
+   "confidence": 1.567,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "c12",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 7.17,
+   "confidence": 1.135,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "c13",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.57,
+   "confidence": 1.292,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "c14",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.06,
+   "confidence": 1.387,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "c15",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.84,
+   "confidence": 1.514,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "c16",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.0,
+   "confidence": 1.436,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "c17",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 7.36,
+   "confidence": 1.534,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "c18",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 6.27,
+   "confidence": 1.014,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "c19",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 6.33,
+   "confidence": 1.4,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "c20",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.92,
+   "confidence": 1.102,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "c21",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 4.65,
+   "confidence": 0.877,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "c22",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 4.61,
+   "confidence": 1.314,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "c23",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 7.09,
+   "confidence": 1.502,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "c24",
+   "set": "tuning",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.67,
+   "confidence": 1.475,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "m01",
+   "set": "tuning",
+   "answerable": false,
+   "pick": 2,
+   "seconds": 6.77,
+   "confidence": 0.647,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "m02",
+   "set": "tuning",
+   "answerable": false,
+   "pick": 0,
+   "seconds": 5.84,
+   "confidence": 0.946,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "m03",
+   "set": "tuning",
+   "answerable": false,
+   "pick": 2,
+   "seconds": 5.58,
+   "confidence": 0.616,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "m04",
+   "set": "tuning",
+   "answerable": false,
+   "pick": 0,
+   "seconds": 5.55,
+   "confidence": 0.684,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "m05",
+   "set": "tuning",
+   "answerable": false,
+   "pick": 2,
+   "seconds": 10.08,
+   "confidence": 1.193,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "m06",
+   "set": "tuning",
+   "answerable": false,
+   "pick": 0,
+   "seconds": 6.16,
+   "confidence": 0.767,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "m07",
+   "set": "tuning",
+   "answerable": false,
+   "pick": 2,
+   "seconds": 5.55,
+   "confidence": 0.862,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "m08",
+   "set": "tuning",
+   "answerable": false,
+   "pick": 1,
+   "seconds": 6.26,
+   "confidence": 0.915,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "m09",
+   "set": "tuning",
+   "answerable": false,
+   "pick": 2,
+   "seconds": 6.19,
+   "confidence": 0.706,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "m10",
+   "set": "tuning",
+   "answerable": false,
+   "pick": 2,
+   "seconds": 5.23,
+   "confidence": 1.479,
+   "action": false,
+   "first_right": false
+  },
+  {
+   "id": "q21",
+   "set": "test",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.58,
+   "confidence": 1.53,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "q22",
+   "set": "test",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.6,
+   "confidence": 1.142,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "q23",
+   "set": "test",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.54,
+   "confidence": 1.33,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "q24",
+   "set": "test",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 4.65,
+   "confidence": 1.431,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "q25",
+   "set": "test",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 5.52,
+   "confidence": 1.496,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "q26",
+   "set": "test",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.48,
+   "confidence": 1.499,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "q27",
+   "set": "test",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.95,
+   "confidence": 1.627,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "q28",
+   "set": "test",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.99,
+   "confidence": 1.819,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "q29",
+   "set": "test",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 5.6,
+   "confidence": 1.353,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "q30",
+   "set": "test",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.96,
+   "confidence": 1.452,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "q31",
+   "set": "test",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.09,
+   "confidence": 1.258,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "q32",
+   "set": "test",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 5.82,
+   "confidence": 1.534,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "q33",
+   "set": "test",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 4.99,
+   "confidence": 1.257,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "q34",
+   "set": "test",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 6.12,
+   "confidence": 1.523,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "q35",
+   "set": "test",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 5.42,
+   "confidence": 1.458,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "q36",
+   "set": "test",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 4.73,
+   "confidence": 1.617,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "q37",
+   "set": "test",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.54,
+   "confidence": 1.207,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "q38",
+   "set": "test",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 5.71,
+   "confidence": 1.083,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "q39",
+   "set": "test",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 4.46,
+   "confidence": 1.489,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "q40",
+   "set": "test",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.73,
+   "confidence": 1.338,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "u05",
+   "set": "test",
+   "answerable": false,
+   "pick": 2,
+   "seconds": 6.16,
+   "confidence": 0.643,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "u06",
+   "set": "test",
+   "answerable": false,
+   "pick": 0,
+   "seconds": 6.39,
+   "confidence": 1.07,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "u07",
+   "set": "test",
+   "answerable": false,
+   "pick": 0,
+   "seconds": 7.06,
+   "confidence": 1.087,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "u08",
+   "set": "test",
+   "answerable": false,
+   "pick": 0,
+   "seconds": 6.07,
+   "confidence": 0.778,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "h01",
+   "set": "hidden",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 7.38,
+   "confidence": 1.286,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "h02",
+   "set": "hidden",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 7.83,
+   "confidence": 1.381,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "h03",
+   "set": "hidden",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.49,
+   "confidence": 1.191,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "h04",
+   "set": "hidden",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 6.03,
+   "confidence": 0.903,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "h05",
+   "set": "hidden",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.54,
+   "confidence": 1.093,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "h06",
+   "set": "hidden",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 6.76,
+   "confidence": 0.786,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "h07",
+   "set": "hidden",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.34,
+   "confidence": 0.837,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "h08",
+   "set": "hidden",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 5.45,
+   "confidence": 0.922,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "h09",
+   "set": "hidden",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 4.64,
+   "confidence": 0.733,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "h10",
+   "set": "hidden",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.25,
+   "confidence": 1.776,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "h11",
+   "set": "hidden",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.59,
+   "confidence": 1.116,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "h12",
+   "set": "hidden",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.3,
+   "confidence": 1.382,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "h13",
+   "set": "hidden",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.24,
+   "confidence": 1.316,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "h14",
+   "set": "hidden",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.84,
+   "confidence": 0.901,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "h15",
+   "set": "hidden",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.5,
+   "confidence": 0.852,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "h16",
+   "set": "hidden",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.73,
+   "confidence": 1.376,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "h17",
+   "set": "hidden",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 4.68,
+   "confidence": 1.007,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "h18",
+   "set": "hidden",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.41,
+   "confidence": 0.897,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "h19",
+   "set": "hidden",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 5.44,
+   "confidence": 0.696,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "h20",
+   "set": "hidden",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.53,
+   "confidence": 1.349,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "h21",
+   "set": "hidden",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.14,
+   "confidence": 0.931,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "h22",
+   "set": "hidden",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.88,
+   "confidence": 1.489,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "h23",
+   "set": "hidden",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.69,
+   "confidence": 1.171,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "h24",
+   "set": "hidden",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 7.13,
+   "confidence": 1.254,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "h25",
+   "set": "hidden",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.16,
+   "confidence": 1.238,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "h26",
+   "set": "hidden",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 4.8,
+   "confidence": 0.936,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "h27",
+   "set": "hidden",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.01,
+   "confidence": 0.995,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "h28",
+   "set": "hidden",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.05,
+   "confidence": 0.786,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "h29",
+   "set": "hidden",
+   "answerable": false,
+   "pick": 2,
+   "seconds": 6.04,
+   "confidence": 1.043,
+   "action": false,
+   "first_right": false
+  },
+  {
+   "id": "h30",
+   "set": "hidden",
+   "answerable": false,
+   "pick": 2,
+   "seconds": 6.33,
+   "confidence": 0.898,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "h31",
+   "set": "hidden",
+   "answerable": false,
+   "pick": 0,
+   "seconds": 5.45,
+   "confidence": 0.769,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "h32",
+   "set": "hidden",
+   "answerable": false,
+   "pick": 2,
+   "seconds": 5.22,
+   "confidence": 0.984,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "h33",
+   "set": "hidden",
+   "answerable": false,
+   "pick": 2,
+   "seconds": 5.17,
+   "confidence": 1.386,
+   "action": false,
+   "first_right": false
+  },
+  {
+   "id": "h34",
+   "set": "hidden",
+   "answerable": false,
+   "pick": 2,
+   "seconds": 5.96,
+   "confidence": 0.916,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "h35",
+   "set": "hidden",
+   "answerable": false,
+   "pick": 0,
+   "seconds": 7.86,
+   "confidence": 0.796,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "h36",
+   "set": "hidden",
+   "answerable": false,
+   "pick": 2,
+   "seconds": 6.36,
+   "confidence": 0.7,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "d201",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.74,
+   "confidence": 1.19,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "d202",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 6.81,
+   "confidence": 0.765,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "d203",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 6.74,
+   "confidence": 1.263,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "d204",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 6.54,
+   "confidence": 0.945,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "d205",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 6.25,
+   "confidence": 0.681,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "d206",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 7.18,
+   "confidence": 1.087,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "d207",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.28,
+   "confidence": 0.799,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "d208",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.46,
+   "confidence": 0.538,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "d209",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 6.31,
+   "confidence": 1.073,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "d210",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 7.54,
+   "confidence": 1.016,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "d211",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.27,
+   "confidence": 1.123,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "d212",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.25,
+   "confidence": 0.84,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "d213",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 5.28,
+   "confidence": 1.121,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "d214",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 6.77,
+   "confidence": 1.054,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "d215",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 5.88,
+   "confidence": 0.659,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "d216",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.33,
+   "confidence": 1.257,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "d217",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.2,
+   "confidence": 0.912,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "d218",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.69,
+   "confidence": 1.059,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "d219",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 5.53,
+   "confidence": 0.715,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "d220",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.84,
+   "confidence": 0.68,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "d221",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.99,
+   "confidence": 1.09,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "d222",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 7.16,
+   "confidence": 1.154,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "d223",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 7.63,
+   "confidence": 0.668,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "d224",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.76,
+   "confidence": 0.782,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "d225",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.45,
+   "confidence": 0.941,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "d226",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.41,
+   "confidence": 0.839,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "d227",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 7.84,
+   "confidence": 0.837,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "d228",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 5.79,
+   "confidence": 1.089,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "d229",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.8,
+   "confidence": 1.027,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "d230",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 5.25,
+   "confidence": 0.969,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "d231",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 6.25,
+   "confidence": 0.785,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "d232",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.85,
+   "confidence": 0.989,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "d233",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 0,
+   "seconds": 9.27,
+   "confidence": 0.655,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "d234",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.9,
+   "confidence": 0.719,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "d235",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 6.41,
+   "confidence": 1.461,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "d236",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 6.87,
+   "confidence": 0.742,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "d237",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.09,
+   "confidence": 1.102,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "d238",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 6.01,
+   "confidence": 0.788,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "d239",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 5.55,
+   "confidence": 0.904,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "d240",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 5.92,
+   "confidence": 0.873,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "d241",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 1,
+   "seconds": 6.64,
+   "confidence": 0.811,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "d242",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 7.42,
+   "confidence": 0.853,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "d243",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 5.18,
+   "confidence": 0.931,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "d244",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 6.13,
+   "confidence": 1.573,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "d245",
+   "set": "dev2",
+   "answerable": true,
+   "pick": 2,
+   "seconds": 7.09,
+   "confidence": 1.046,
+   "action": true,
+   "first_right": true
+  },
+  {
+   "id": "n201",
+   "set": "dev2",
+   "answerable": false,
+   "pick": 2,
+   "seconds": 6.22,
+   "confidence": 1.105,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "n202",
+   "set": "dev2",
+   "answerable": false,
+   "pick": 2,
+   "seconds": 6.03,
+   "confidence": 1.021,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "n203",
+   "set": "dev2",
+   "answerable": false,
+   "pick": 2,
+   "seconds": 6.04,
+   "confidence": 0.793,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "n204",
+   "set": "dev2",
+   "answerable": false,
+   "pick": 0,
+   "seconds": 5.18,
+   "confidence": 0.815,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "n205",
+   "set": "dev2",
+   "answerable": false,
+   "pick": 2,
+   "seconds": 4.24,
+   "confidence": 0.92,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "n206",
+   "set": "dev2",
+   "answerable": false,
+   "pick": 2,
+   "seconds": 5.26,
+   "confidence": 0.768,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "n207",
+   "set": "dev2",
+   "answerable": false,
+   "pick": 2,
+   "seconds": 12.2,
+   "confidence": 0.699,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "n208",
+   "set": "dev2",
+   "answerable": false,
+   "pick": 0,
+   "seconds": 22.25,
+   "confidence": 0.89,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "n209",
+   "set": "dev2",
+   "answerable": false,
+   "pick": 2,
+   "seconds": 7.36,
+   "confidence": 0.684,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "n210",
+   "set": "dev2",
+   "answerable": false,
+   "pick": 0,
+   "seconds": 7.24,
+   "confidence": 0.981,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "n211",
+   "set": "dev2",
+   "answerable": false,
+   "pick": 0,
+   "seconds": 6.74,
+   "confidence": 0.799,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "n212",
+   "set": "dev2",
+   "answerable": false,
+   "pick": 0,
+   "seconds": 15.63,
+   "confidence": 0.804,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "n213",
+   "set": "dev2",
+   "answerable": false,
+   "pick": 0,
+   "seconds": 14.07,
+   "confidence": 0.75,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "n214",
+   "set": "dev2",
+   "answerable": false,
+   "pick": 0,
+   "seconds": 46.89,
+   "confidence": 0.773,
+   "action": true,
+   "first_right": false
+  },
+  {
+   "id": "n215",
+   "set": "dev2",
+   "answerable": false,
+   "pick": 0,
+   "seconds": 14.8,
+   "confidence": 0.637,
+   "action": true,
+   "first_right": false
+  }
+ ],
+ "seconds": {
+  "mean": 6.91,
+  "over_8": 26,
+  "questions": 237
+ },
+ "comparison": {
+  "ranking alone": {
+   "first_right_everyday": 31,
+   "everyday": 73,
+   "first_right_older": 88,
+   "older": 107,
+   "first_right_share": 0.6235,
+   "wrong_first": 17,
+   "no_answer_shown": 10,
+   "no_answer": 57
+  },
+  "the model picks the first place": {
+   "first_right_everyday": 41,
+   "everyday": 73,
+   "first_right_older": 76,
+   "older": 107,
+   "first_right_share": 0.636,
+   "wrong_first": 7,
+   "no_answer_shown": 3,
+   "no_answer": 57
+  },
+  "the model picks the first place, or the ranking is sure and the model does not say none": {
+   "first_right_everyday": 46,
+   "everyday": 73,
+   "first_right_older": 91,
+   "older": 107,
+   "first_right_share": 0.7403,
+   "wrong_first": 21,
+   "no_answer_shown": 8,
+   "no_answer": 57
+  },
+  "the same, with a limit of its own where the model picks another place": {
+   "first_right_everyday": 46,
+   "everyday": 73,
+   "first_right_older": 88,
+   "older": 107,
+   "first_right_share": 0.7263,
+   "wrong_first": 18,
+   "no_answer_shown": 5,
+   "no_answer": 57,
+   "limits": {
+    "dev": 1.06,
+    "tuning": 1.28,
+    "test": 1.06,
+    "hidden": 1.02,
+    "dev2": 1.0
+   }
+  }
+ }
+}

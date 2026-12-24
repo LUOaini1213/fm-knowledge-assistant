@@ -57,7 +57,7 @@ class Statement:
     table: str      # "Table 9.7.3a" for a table row, else ""
     heading: str    # titles of the clause and of the clauses above it; in a document cited by page, of the section
     page: int       # PDF page the statement starts on
-    kind: str       # sentence | row | header (the header of a drawn table; it answers nothing)
+    kind: str       # sentence | row | header (of a drawn table) | label (words side by side, mostly in a drawing)
     lead: str       # JSON list of [marker, words] that introduce the statement, outermost first; only printed words.
     #                 "(d) …" is a marker that the page does not print directly in front of these words
     mark: str       # list marker of the item that the statement belongs to
@@ -446,7 +446,8 @@ def paragraphs(rows, right):
         if len(cells) > 1:
             table = table or {"caption": "", "header": [], "body": False}
             joined = " | ".join(cells)
-            add("row", joined, row.page, table=[t for t in [table["caption"]] + table["header"][-3:] if t])
+            add("row" if table["caption"] or re.search(r"\d", joined) else "label", joined, row.page,
+                table=[t for t in [table["caption"]] + table["header"][-3:] if t])
             if not table["body"] and not re.search(r"\d", joined):
                 table["header"].append(joined)  # rows without numbers at the top head the rows below them
             else:

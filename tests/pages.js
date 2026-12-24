@@ -17,19 +17,26 @@ class Node {
   get children() { return this.kids.filter((kid) => kid instanceof Node); }
   get isConnected() { return true; }
   all() { return this.children.flatMap((kid) => [kid, ...kid.all()]); }
-  focus() {} blur() {} select() {}
+  scrollIntoView() {} select() {} blur() {}
+  focus() { Node.focused = this; }
 }
 
 /** A page with its two scripts. answer(path, body) returns the made-up reply of the server, or a promise of it. */
 function open(script, address, storage, answer) {
   const roots = {}, clock = { now: 0, waiting: [] };
+  const keys = [];
   const find = (selector) => {
+    if (selector === ".cards .whole") {
+      return Object.values(roots).flatMap((root) => root.all()).find((node) => node.attributes.class === "whole") || null;
+    }
     const inside = Object.values(roots).flatMap((root) => root.all()).find((node) => `#${node.id}` === selector);
     return inside || (selector === "#value" || selector === "#next" ? null : (roots[selector] ||= new Node(selector)));
   };
-  const document = { querySelector: find, querySelectorAll: () => [], createElement: (tag) => new Node(tag), addEventListener() {},
+  const document = { querySelector: find, querySelectorAll: () => [], createElement: (tag) => new Node(tag),
+    addEventListener: (name, call) => { if (name === "keydown") keys.push(call); },
     documentElement: {}, activeElement: new Node("body"), title: "" };
-  const page = { document, storage, find, clock, texts: (selector) => find(selector).textContent.replace(/\s+/g, " ").trim(),
+  const press = (key) => keys.forEach((call) => call({ key, preventDefault() {} }));
+  const page = { document, storage, find, clock, press, texts: (selector) => find(selector).textContent.replace(/\s+/g, " ").trim(),
     button: (text) => Object.values(roots).flatMap((root) => root.all()).find((node) => node.tagName === "BUTTON" && node.textContent.includes(text)) };
   const context = { console, URLSearchParams, document, location: { search: address }, performance: { now: () => clock.now },
     setTimeout: (call) => clock.waiting.push(call), matchMedia: () => ({ matches: false }), getSelection: () => null, navigator: {},
@@ -48,7 +55,7 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
 const documents = (name) => ({ ready: true, problem: null, documents: [{ id: "d", title: `Title of ${name}`, agency: "A", edition: "E", pdf: true }] });
 const clause = (text) => ({ document: "d", title: "T", agency: "A", edition: "E", clause: "1.1", clause_ref: "1.1", page: 1, heading: null, table: null,
   lead: [], not_in_quote: ["roof"], only_around: ["rail"], also_asked: [["time", "length"]], pdf: "/x",
-  sentences: [{ mark: "", text, kind: "sentence", page: 1, highlights: [] }] });
+  sentences: [{ mark: "", text, kind: "sentence", page: 1, highlights: [] }], section: null, other_words: false });
 
 /** The search page, with a server that answers when the test says so. */
 async function searchPage(address = "") {
@@ -104,6 +111,28 @@ const scenarios = {
     await page.ask("first");
     await page.reply(0, (text) => ({ status: "unsure", closest: [clause(`closest to ${text}`)] }));
     return view(page);
+  },
+  async a_guide_without_clause_numbers() {
+    const page = await searchPage();
+    await page.ask("first");
+    const place = (section) => ({ ...clause("x"), clause: null, clause_ref: null, page: 7, section, other_words: true, not_in_quote: [], only_around: [], also_asked: [] });
+    await page.reply(0, () => ({ status: "candidates", quotes: [place("3.3.3"), place("Q5"), place(null)] }));
+    const buttons = page.find("#quotes").all().filter((node) => node.attributes["aria-label"]).map((node) => node.attributes["aria-label"]);
+    return { ...view(page), buttons };
+  },
+  async keys() {
+    const page = await searchPage();
+    page.press("c");  // nothing to open yet
+    await page.ask("first");
+    await page.reply(0, found);
+    const focused = Node.focused === page.find("#status"), whole = page.find(".cards .whole"), states = [Boolean(whole.open)];
+    page.press("c");
+    states.push(whole.open);
+    page.press("c");
+    states.push(whole.open);
+    page.document.activeElement = new Node("input");
+    page.press("c");  // a letter of a question
+    return { focused, states: [...states, whole.open] };
   },
   async opened_from_the_study() { return view(await searchPage("?study=1")); },
   async loading() { return (await studyPage({}, [], false)).view(); },

@@ -82,6 +82,21 @@ def test_without_a_clear_match_the_page_shows_sentences_but_not_as_an_answer():
 
 
 @needs_node
+def test_a_guide_without_clause_numbers_is_cited_by_section_or_question_and_page():
+    page = shown("a_guide_without_clause_numbers")
+    assert page["status"] == "3 places fit. Compare them."
+    for place in ("Section 3.3.3, PDF page 7", "Q5, PDF page 7", "PDF page 7 (no clause number)"):
+        assert place in page["quotes"]
+    assert page["buttons"] == ["Copy 3.3.3, PDF page 7", "Copy Q5, PDF page 7", "Copy PDF page 7"]
+    assert page["quotes"].count("The sentence uses other words than your question") == 3
+
+
+@needs_node
+def test_after_a_search_the_key_c_opens_and_closes_the_clause_around_the_first_sentence():
+    assert shown("keys") == {"focused": True, "states": [False, True, False, False]}
+
+
+@needs_node
 def test_the_tool_opened_from_the_study_cannot_be_switched_to_the_fictional_code():
     assert "Try the fictional code" not in shown("opened_from_the_study")["banner"]
     assert "Try the fictional code" in shown("no_clear_match")["banner"]

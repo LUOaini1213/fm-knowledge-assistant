@@ -350,7 +350,7 @@ def test_the_guide_has_the_same_order_and_the_same_consent_text_as_the_page(lang
     for codes, *halves_ in rows:
         for code in re.findall(r"P\d", codes):
             printed[code] = tuple((conditions[re.split("[,，]", h)[0]], re.search(rf"{before}([AB])", h)[1]) for h in halves_)
-    assert printed == {f"P{n}": study.ORDERS[(n - 1) % 4] for n in range(1, 6)}
+    assert printed == {f"P{n}": study.ORDERS[(n - 1) % 4] for n in range(1, 7)}
 
     script = (study.ROOT / "src/fmka/web/study.js").read_text(encoding="utf-8")
     block = script.split("\n  zh: {")[language == "zh"].split("    consent: ")[1].split(",\n    code:")[0]
@@ -358,5 +358,6 @@ def test_the_guide_has_the_same_order_and_the_same_consent_text_as_the_page(lang
     in_guide = " ".join(line.strip().removeprefix(">").strip() for line in guide.splitlines() if line.strip().startswith(">"))
     squeeze = lambda text: re.sub(r"\s", "", text)
     assert squeeze(on_page) == squeeze(in_guide) and len(squeeze(on_page)) > 100
-    assert "0.0625" in guide and "0.05" in guide
+    smallest = lambda people: 2 / 2 ** people  # the exact test of eval/analyse_study.py
+    assert f"{smallest(4)}" in guide and f"{smallest(6):.3f}" in guide and "0.05" in guide
     assert CAP_SECONDS == 240 and {"en": "You have four minutes", "zh": "每题最多四分钟"}[language] in guide
