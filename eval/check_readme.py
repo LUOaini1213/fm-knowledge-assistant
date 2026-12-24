@@ -119,7 +119,11 @@ def expected_quoted(results):
     below = max(c for c in others if c < rules["MIN_COVER"])
     tuning = [json.loads(line) for line in (ROOT / "eval" / "questions_tuning.jsonl").read_text(encoding="utf-8").splitlines()]
     near_misses, first = sum(bool(q.get("unanswerable")) for q in tuning), sum(q["id"][0] in "tn" for q in tuning)
-    phrases = [f"covers at least {f3(covered)} of every question that has an answer",
+    ids = lambda test: ", ".join(r["id"] for r in splits[2]["rows"] if test(r))
+    phrases = [f"**Wrong first quotes: {ids(lambda r: r['answerable'] and r['right'][:1] == [False])}.**",
+               f"**Nothing shown: {ids(lambda r: r['answerable'] and not r['right'])}.**",
+               f"no answer: {ids(lambda r: not r['answerable'] and not r['not_found'])}.**",
+               f"covers at least {f3(covered)} of every question that has an answer",
                f"it covers {', '.join(map(f3, others[:-1]))} and {f3(others[-1])}. The first limit lies between {f3(below)} and {f3(covered)}",
                f"{len(tuning)} more questions written for this step", f"{len(tuning) - near_misses} have an answer",
                f"{near_misses} are near misses", f"The first {first} were written", f"The other {len(tuning) - first} were written",
