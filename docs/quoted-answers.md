@@ -72,6 +72,7 @@ Every quote was also compared with the PDF page that its link opens. A sentence 
 What the numbers say:
 
 - **Expect the test column, not the other two.** The rules were shaped on the development and tuning questions. Most tuning questions were also written with the answering sentence in view, so they share its words. The test questions are older and worded more freely, and several ask for two things at once.
+- **Finding the clause is easier than finding the sentence.** The search alone ranks a right clause or page first for 36 of the 40 old questions. The first quote comes from a right one for 33 of the 40. For 4 of them the tool shows nothing, and for 3 it quotes another place.
 - **Wrong first quotes: q25, q28, q29, q33, q38.** Three of them (q25, q29, q38) come from the right clause or page, but from a sentence that does not hold every expected value. The other two come from another place. Read the clause, not only the quoted sentence.
 - **Nothing shown: q26, q34, q37, q39.** The question and the clause use different words, so too little of the question is covered. The page then lists the closest clauses, each with a link. For q34 and q39 the first of them is the right one.
 - **Something shown, although the documents have no answer: u07.** Asked how many parking lots must be reserved for charging electric vehicles, the page quotes a clause about emergency switches at charging stations. It names "reserved" and "new" as words that the quote does not contain.

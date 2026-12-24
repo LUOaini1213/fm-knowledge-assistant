@@ -119,8 +119,15 @@ def expected_quoted(results):
     below = max(c for c in others if c < rules["MIN_COVER"])
     tuning = [json.loads(line) for line in (ROOT / "eval" / "questions_tuning.jsonl").read_text(encoding="utf-8").splitlines()]
     near_misses, first = sum(bool(q.get("unanswerable")) for q in tuning), sum(q["id"][0] in "tn" for q in tuning)
+    retrieval = load("qa_runs_2026-10-14.json", results)["runs"]["pre_fix"]["retrieval"]
+    old, from_right, nothing = (a + b for a, b in (
+        (clauses["dev"]["first"]["n"], clauses["test"]["first"]["n"]), (clauses["dev"]["first"]["k"], clauses["test"]["first"]["k"]),
+        (splits[0]["counts"]["nothing_shown"]["k"], splits[2]["counts"]["nothing_shown"]["k"])))
     ids = lambda test: ", ".join(r["id"] for r in splits[2]["rows"] if test(r))
-    phrases = [f"**Wrong first quotes: {ids(lambda r: r['answerable'] and r['right'][:1] == [False])}.**",
+    phrases = [f"first for {round(retrieval['hybrid']['hit@1'] * old)} of the {old} old questions. The first quote comes from a "
+               f"right one for {from_right} of the {old}. For {nothing} of them the tool shows nothing, and for "
+               f"{old - from_right - nothing} it quotes another place",
+               f"**Wrong first quotes: {ids(lambda r: r['answerable'] and r['right'][:1] == [False])}.**",
                f"**Nothing shown: {ids(lambda r: r['answerable'] and not r['right'])}.**",
                f"no answer: {ids(lambda r: not r['answerable'] and not r['not_found'])}.**",
                f"covers at least {f3(covered)} of every question that has an answer",
