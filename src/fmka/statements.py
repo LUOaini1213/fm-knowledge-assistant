@@ -84,6 +84,7 @@ class Row:
     header: list | None = None  # only in a drawn table: what stands above the cells
     table: int | None = None    # only in a drawn table: its number on the page
     is_header: bool = False
+    goes_on: bool = False       # only in a drawn table: it began on the page before
     section: list = field(default_factory=list)  # in a document cited by page: [title, title of the part, ...]
 
     @property
@@ -174,7 +175,7 @@ def _drawn_tables(page, page_no, pieces, before):
                 pieces = [p for p in pieces if all(p is not q for q in labels[i])]
             lines = sorted({p["line"] for p in taken if p["line"] is not None})
             rows.append(Row(page_no, texts, min(p["x0"] for p in taken), max(p["x1"] for p in taken), lines, y=row.y,
-                            header=header, table=number, is_header=row.is_header))
+                            header=header, table=number, is_header=row.is_header, goes_on=found[2]))
     return rows, pieces, last
 
 
@@ -398,7 +399,7 @@ def paragraphs(rows, right):
     for row in rows:
         cells = list(row.cells)
         if row.header is not None:
-            if not table or table.get("drawn") != (row.page, row.table) and table["body"]:
+            if not table or table.get("drawn") != (row.page, row.table) and table["body"] and not row.goes_on:
                 table = {"caption": "", "header": [], "body": False}
             table |= {"body": True, "drawn": (row.page, row.table)}
             add("header" if row.is_header else "row", " | ".join(cells), row.page,

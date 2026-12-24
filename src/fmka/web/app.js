@@ -246,7 +246,7 @@ function wholeClause(q) {
           `${line.mark} ${line.text}`.trim())));
       details.append(text);
       const first = text.querySelector(".quoted");  // a long clause opens at the quoted sentence, not at its start
-      if (first) text.scrollTop = first.offsetTop - text.offsetTop - text.clientHeight / 3;
+      if (first) text.scrollTop = first.offsetTop - text.clientHeight / 3;
     } catch (error) {
       details.append(element("p", {}, t("failed", { why: error.message })));
     }

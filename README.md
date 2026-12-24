@@ -8,7 +8,7 @@ Ask a question about a Singapore building or facilities-management code. The too
 
 *The picture shows a small fictional code that comes with the project. It is not a real requirement.*
 
-**What it does.** You ask in your own words, for example "How hard may a door be to push open for a wheelchair user?". The tool compares the meaning of your question with every sentence, list item and table row of the documents, and the best match is quoted with the value marked. When several places fit equally well, up to three are shown to compare. When the tool is not sure, it says so and shows the three closest sentences, marked as unsure. One click, or the key `c`, opens the whole clause around a sentence.
+**What it does.** You ask in your own words, for example "How far must a cooling tower be from the neighbour's windows?". The tool compares the meaning of your question with every sentence, list item and table row of the documents. The best match is quoted, with the value marked. When several places fit equally well, up to three are shown to compare. When the tool is not sure, it says so and shows the three closest sentences, marked as unsure. One click, or the key `c`, opens the whole clause around a sentence.
 
 **What was measured.** **[FINAL RESULT MISSING] new questions** were kept apart until the program was finished; [FINAL RESULT MISSING] have an answer in the documents and [FINAL RESULT MISSING] do not. An AI assistant wrote them in everyday words and checked the answers against the PDFs. No engineer has checked them. The set was scored once, on [FINAL RESULT MISSING], with the code of commit `[FINAL RESULT MISSING]` ([how, and with which limits](docs/quoted-answers.md)):
 

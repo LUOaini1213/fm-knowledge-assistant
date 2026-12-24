@@ -71,14 +71,15 @@ def test_values_without_lines_between_them_go_to_the_rows_beside_them(tmp_path):
         "1:12 | 6000 | Mandatory", "1:14 | 9000 | Mandatory", "1:16 | 12000 | Mandatory"]
 
 
-def test_a_table_that_goes_on_keeps_its_header(tmp_path):
-    first = (TITLE + [(105, 114, "Use"), (305, 114, "Width (m)"), (105, 134, "Shops"), (305, 134, "1.2")], grid((100, 300, 480), (100, 120, 140)))
+def test_a_table_that_goes_on_keeps_its_header_and_its_name(tmp_path):
+    first = (TITLE + [(105, 97, "TABLE 1.1A WIDTHS"), (105, 114, "Use"), (305, 114, "Width (m)"), (105, 134, "Shops"), (305, 134, "1.2")], grid((100, 300, 480), (100, 120, 140)))
     second = ([(105, 64, "Schools"), (305, 64, "1.5"), (105, 84, "Hotels"), (305, 84, "1.1")], grid((100, 300, 480), (50, 70, 90)))
     found = drawn(tmp_path, first, second)
     assert rows(found)[1:] == [("Schools | 1.5", "Use | Width (m)"), ("Hotels | 1.1", "Use | Width (m)")]
-    assert [s.page for s in found if s.kind == "row"] == [1, 2, 2]
+    assert [(s.page, s.table) for s in found if s.kind == "row"] == [(1, "Table 1.1A"), (2, "Table 1.1A"), (2, "Table 1.1A")]
     other = ([(105, 64, "Schools"), (205, 64, "1.5"), (105, 84, "Hotels"), (205, 84, "1.1")], grid((100, 200, 480), (50, 70, 90)))
-    assert rows(drawn(tmp_path, first, other))[1:] == [("Schools | 1.5", ""), ("Hotels | 1.1", "")]  # other columns, another table
+    found = drawn(tmp_path, first, other)  # other columns, another table
+    assert rows(found)[1:] == [("Schools | 1.5", ""), ("Hotels | 1.1", "")] and [s.table for s in found if s.page == 2] == ["", ""]
 
 
 def test_a_label_of_a_group_leads_its_rows(tmp_path):
@@ -105,8 +106,8 @@ def test_a_line_of_text_through_two_cells_is_cut_between_its_words():
     piece = {"text": "Target Bonus", "x0": 12, "y0": 2, "x1": 90, "y1": 12, "line": 0, "size": 10, "bold": False}
     values = [{**piece, "text": t, "x0": x, "x1": x + 10, "y0": 22, "y1": 32, "line": n} for n, (t, x) in enumerate((("8", 12), ("9", 62)), start=1)]
     words = [(12, 2, 40, 12, "Target"), (60, 2, 90, 12, "Bonus")]
-    found, _ = read_table([[(0, 0, 50, 15), (50, 0, 100, 15)], [(0, 20, 50, 35), (50, 20, 100, 35)]], [piece, *values], words)
-    assert [[c.text for c in row.cells] for row in found] == [["Target", "Bonus"], ["8", "9"]] and found[0].is_header
+    found, _, goes_on = read_table([[(0, 0, 50, 15), (50, 0, 100, 15)], [(0, 20, 50, 35), (50, 20, 100, 35)]], [piece, *values], words)
+    assert [[c.text for c in row.cells] for row in found] == [["Target", "Bonus"], ["8", "9"]] and found[0].is_header and not goes_on
 
 
 @pytest.mark.parametrize("numbered", [True, False])

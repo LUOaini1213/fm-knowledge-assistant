@@ -149,6 +149,7 @@ MUTANTS = [
     ("src/fmka/tables.py", "if len(several) < 2 or len(several) < 0.5 * len(bands):", "if len(several) < 2:"),
     ("src/fmka/tables.py", "return [p for p in pieces if p[\"line\"] is not None and p[\"line\"] not in used]", "return []"),
     ("src/fmka/statements.py", "        if sum(map(bool, labels.values())) < 0.5 * len(labels):", "        if True:"),
+    ("src/fmka/statements.py", ' and table["body"] and not row.goes_on:', ' and table["body"]:'),
     ("src/fmka/statements.py", "        before = None  # only the first table", "        pass  # only the first table"),
     ("src/fmka/statements.py", "        if row.header is not None:  # a number in a drawn table", "        if False:  # a number in a drawn table"),
     ("src/fmka/statements.py", "strong = row.header is None and (row.bold or row.size > 1.05 * body)", "strong = row.bold or row.size > 1.05 * body"),

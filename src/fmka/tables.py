@@ -125,10 +125,10 @@ def _header_end(bands, first):
 
 
 def read_table(boxes, pieces, words, before=None):
-    """(rows, (columns, header)) of a drawn table, or None when the lines are a frame around text or part of a drawing.
+    """(rows, (columns, header), goes_on) of a drawn table, or None when the lines are a frame around text or part of a drawing.
 
     boxes: for every row its cells as (x0, y0, x1, y1). pieces: lines of text; words: (x0, y0, x1, y1, word).
-    before: (columns, header) of the last table on the page before. A table that goes on there has no header of its own.
+    before: (columns, header) of the last table on the page before. A table that goes on from there has no header of its own.
     """
     boxes = [[b for b in row if b] for row in boxes]
     boxes = [row for row in boxes if row]
@@ -170,7 +170,7 @@ def read_table(boxes, pieces, words, before=None):
             part = [c for c in part if c.pieces]
             above = " | ".join(map(names, part)) if any(map(names, part)) else ""
             rows.append(TableRow(min(_middle(p) for c in part for p in c.pieces), part, [t for t in (group, above) if t]))
-    return rows, (columns, header)
+    return rows, (columns, header), goes_on
 
 
 def left_out(pieces, rows):
