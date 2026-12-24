@@ -16,14 +16,13 @@ from functools import lru_cache
 
 import numpy as np
 
-from .quantity import asked_kinds, find_cells, find_quantities, MEASURED, UNITS
+from .quantity import MEASURED, asked_kinds, find_cells, find_quantities
 from .search import search
 
-# Weights and limits, chosen on the development questions on 2026-12-24, before the test questions were scored.
-# docs/quoted-answers.md says how, and what happens when they are changed.
+# Weights and limits, chosen on 2026-12-24 with the development and tuning questions, before the test questions were
+# scored. docs/quoted-answers.md says how, and what happens when they are changed.
 WEIGHTS = {"text": 1.0, "lead": 0.8, "heading": 0.6, "title": 0.5}
 SEARCH_BONUS = 0.15    # for the clause the search ranks first; a half for the second, a third for the third, ...
-FOCUS_BONUS = 0.10     # for a sentence that says little else than what was asked
 QUANTITY_BONUS = 0.10  # for a sentence with a quantity, when the question does not show which kind it asks for
 CLAUSES_SEARCHED = 8
 MIN_COVER = 0.60       # a statement that covers less of the question does not answer it
@@ -110,7 +109,7 @@ class StatementIndex:
         self.line_to = np.array([s["line_to"] for s in statements], dtype=int)
         self.has_quantity = np.array([bool(find_quantities(s["text"], MEASURED)) for s in statements], dtype=float)
         self.usable = np.array([self._usable(s) for s in statements], dtype=bool)
-        postings, count, self.ranges, text_stems = {}, {}, [], []
+        postings, count, self.ranges = {}, {}, []
         for i, s in enumerate(statements):
             seen = {}
             for part, text in (("heading", s["heading"]), ("lead", " ".join(w for _, w in s["lead"])), ("text", s["text"])):
@@ -119,12 +118,10 @@ class StatementIndex:
             for t, weight in seen.items():
                 postings.setdefault(t, []).append((i, weight))
                 count[t] = count.get(t, 0) + 1
-            text_stems.append([t for t, weight in seen.items() if weight == WEIGHTS["text"]])
             self.ranges += [(i, float(a), float(b)) for a, b in _RANGE.findall(s["text"].replace(",", ""))]
         self.postings = {t: (np.array([i for i, _ in p]), np.array([w for _, w in p])) for t, p in postings.items()}
         self.rarity = {t: math.log(1 + n / (1 + c)) for t, c in count.items()}
         self.unseen = math.log(1 + n)
-        self.text_weight = np.array([sum(self.rarity[t] for t in ts) or 1.0 for ts in text_stems])
 
     def stems(self, text):
         """Stems of a text, with the abbreviations in it written out."""
@@ -148,7 +145,7 @@ class StatementIndex:
         clause_hits: [(doc_id, line_from, line_to)] of the clauses that the search found, best first.
         """
         n = len(self.rows)
-        found, asked, in_text, weight_in, written = np.zeros(n), np.zeros(n), np.zeros(n), {}, {}
+        found, asked, weight_in, written = np.zeros(n), np.zeros(n), {}, {}
         for t, word in words(question):
             written.setdefault(t, word)
         rarity = {t: self.rarity.get(t, self.unseen) for t in written}
@@ -163,16 +160,15 @@ class StatementIndex:
             if re.fullmatch(r"\d+(?:\.\d+)?", t):  # "900" is in the table row "701 sq m to 1,000 sq m"
                 x[[i for i, low, high in self.ranges if low <= float(t) <= high]] = WEIGHTS["text"]
             found += rarity[t] * x
-            in_text += rarity[t] * (x == WEIGHTS["text"])
             asked += rarity[t] * (x > 0) if t in MEASURE else rarity[t]
             weight_in[t] = x
-        bonus = np.zeros(n)
+        bonus, searched = np.zeros(n), np.zeros(n, dtype=bool)
         for rank, (doc, first, last) in enumerate(clause_hits, start=1):
             same = (self.doc == doc) & (self.line_from < last) & (self.line_to > first)
             bonus[same] = np.maximum(bonus[same], SEARCH_BONUS / rank)
-        return Scores(cover=found / np.maximum(asked, 1e-9),
-                      score=found / (sum(rarity.values()) or 1.0) + bonus + FOCUS_BONUS * in_text / self.text_weight,
-                      searched=bonus > 0, weight_in=weight_in, rarity=rarity, written=written)
+            searched |= same
+        return Scores(cover=found / np.maximum(asked, 1e-9), score=found / (sum(rarity.values()) or 1.0) + bonus,
+                      searched=searched, weight_in=weight_in, rarity=rarity, written=written)
 
 
 @dataclass

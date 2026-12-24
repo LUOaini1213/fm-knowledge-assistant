@@ -1,0 +1,93 @@
+{"id": "t01", "q": "How far from a fire hydrant may any part of the fire engine access road be?", "gold": [["firecode2023", "4.4.1"]], "expect": ["50 m"]}
+{"id": "t02", "q": "What is the highest riser allowed in an exit staircase?", "gold": [["firecode2023", "2.3.3"]], "expect": ["175 mm"]}
+{"id": "t03", "q": "How deep must the stair treads be in the exit staircase of a storage building (PG VIII)?", "gold": [["firecode2023", "2.3.3"]], "expect": ["250 mm"]}
+{"id": "t04", "q": "At what height above the floor should the communication device for persons with disabilities waiting for rescue be placed?", "gold": [["firecode2023", "2.4.3"]], "expect": ["800 mm", "1.2 m"]}
+{"id": "t05", "q": "How high should the balustrade along an external corridor be?", "gold": [["firecode2023", "2.3.10"]], "expect": ["1 m", "1.5 m"]}
+{"id": "t06", "q": "How thick must a rubbish chute door be so that it does not need a fire rating?", "gold": [["firecode2023", "3.8.6"]], "expect": ["1.5 mm"]}
+{"id": "t07", "q": "What is the total number of people allowed in one outlet's outdoor refreshment area?", "gold": [["firecode2023", "9.7.4"]], "expect": ["200 persons"]}
+{"id": "t08", "q": "To what height can Class 3 hazardous goods be stacked in a warehouse without sprinklers?", "gold": [["firecode2023", "9.8.4"]], "expect": ["3.6 m"]}
+{"id": "t09", "q": "How often must a kitchen exhaust duct be degreased?", "gold": [["firecode2023", "7.1.13"]], "expect": ["12 months"]}
+{"id": "t10", "q": "For how many years is a certificate of conformity for a fire safety product valid?", "gold": [["firecode2023", "11.3.3"]], "expect": ["5 years"]}
+{"id": "t11", "q": "How loud must fire alarm sounders be?", "gold": [["firecode2023", "6.3.1"]], "expect": ["65 dBA"]}
+{"id": "t12", "q": "How far from the exit may the hose reel for an outdoor display area be?", "gold": [["firecode2023", "9.5.2"]], "expect": ["5 m"]}
+{"id": "t13", "q": "How much floor space does a wheelchair need to turn around?", "gold": [["accessibility2025", "1.3.4.1"]], "expect": ["1800 mm"]}
+{"id": "t14", "q": "What are the smallest internal dimensions of an accessible washroom that also has a shower?", "gold": [["accessibility2025", "5.7.1.2"]], "expect": ["2000 mm", "1750 mm"]}
+{"id": "t15", "q": "How tall must the kerb at the open side of a ramp be?", "gold": [["accessibility2025", "4.6.7.1"]], "expect": ["75 mm"]}
+{"id": "t16", "q": "How much space is needed between two swing doors one after the other?", "gold": [["accessibility2025", "4.4.7.1"]], "expect": ["1200 mm"]}
+{"id": "t17", "q": "How deep must the warning tactile strip in front of a staircase be?", "gold": [["accessibility2025", "4.7.4.1"]], "expect": ["600 mm"]}
+{"id": "t18", "q": "Below what headroom next to an accessible route is a guardrail needed?", "gold": [["accessibility2025", "4.3.2"]], "expect": ["2000 mm"]}
+{"id": "t19", "q": "What is the size of an accessible car park lot with angled parking?", "gold": [["accessibility2025", "3.3.2.1"]], "expect": ["4800 mm", "3600 mm"]}
+{"id": "t20", "q": "How long must the handle on a sliding door be?", "gold": [["accessibility2025", "4.4.9.2"]], "expect": ["140 mm"]}
+{"id": "t21", "q": "How much floor area must a wheelchair space among fixed seats have?", "gold": [["accessibility2025", "9.5.2.2"]], "expect": ["900 mm", "1200 mm"]}
+{"id": "t22", "q": "What is the largest mesh opening allowed for mosquito netting on a balancing tank?", "gold": [["copeh2024", "5.2.1"]], "expect": ["0.65 mm"]}
+{"id": "t23", "q": "What turning circle does a refuse truck need at the refuse room?", "gold": [["copeh2024", "1.5"]], "expect": ["9 m"]}
+{"id": "t24", "q": "How large may the gap between the end of the refuse chute and the bin be?", "gold": [["copeh2024", "1.4"]], "expect": ["200 mm"]}
+{"id": "t25", "q": "How far must a cooling tower be kept from an openable window?", "gold": [["copeh2024", "4.2"]], "expect": ["5 m"]}
+{"id": "t26", "q": "How much floor area must be set aside to treat food waste on site?", "gold": [["copeh2024", "1.10"]], "expect": ["25 m2"]}
+{"id": "t27", "q": "How wide must the walkway around the bins in a bin centre be?", "gold": [["copeh2024", "1.6"]], "expect": ["1 m"]}
+{"id": "t28", "q": "How often must an apartment block undergo periodic structural inspection?", "gold": [["psi_engineer2024", "1.3"], ["psi_owner2024", "p2"]], "expect": ["10 years"]}
+{"id": "t29", "q": "How long before the deadline must the engineer ask BCA for more time to finish the inspection?", "gold": [["psi_engineer2024", "2.3"]], "expect": ["5 days"]}
+{"id": "t30", "q": "What share of flats must be entered for inspection in a residential block that is 25 years old?", "gold": [["psi_engineer2024", "4.3.1"]], "expect": ["20%"]}
+{"id": "t31", "q": "From what horizontal offset does a sloping column make a building count as complex?", "gold": [["psi_engineer2024", "p23"], ["psi_engineer2024", "Annex C"]], "expect": ["3 m"]}
+{"id": "t32", "q": "How often must a civil engineering structure be inspected?", "gold": [["psi_owner2024", "p8"], ["psi_engineer2024", "4.7"]], "expect": ["5 years"]}
+{"id": "t33", "q": "How much of the base fee may be deducted at most when a lift contractor performs badly?", "gold": [["lift_obc2024", "p16"]], "expect": ["10%"]}
+{"id": "t34", "q": "What contract length is advised for a lift maintenance contract?", "gold": [["lift_obc2024", "p8"]], "expect": ["3+3 years"]}
+{"id": "t35", "q": "By how much did the breakdown rate of lifts improve after remote monitoring at JTC?", "gold": [["lift_obc2024", "p20"]], "expect": ["60%"]}
+{"id": "t36", "q": "How wide must the access walkway to a water tank be?", "gold": [["gm_maintainability_eb", "p141"]], "expect": ["1.2 m"]}
+{"id": "t37", "q": "What is the minimum maintenance walkway width beside planter boxes?", "gold": [["gm_maintainability_eb", "p174"]], "expect": ["600 mm"]}
+{"id": "t38", "q": "What water absorption is allowed for floor tiles in busy areas?", "gold": [["gm_maintainability_eb", "p73"]], "expect": ["0.5%"]}
+{"id": "t39", "q": "How much clearance is needed in the common corridor when the gates of flats are open?", "gold": [["gm_energy", "p23"]], "expect": ["1 m"]}
+{"id": "t40", "q": "What heat recovery efficiency must a run-around coil reach?", "gold": [["gm_energy", "p58"]], "expect": ["45%"]}
+{"id": "t41", "q": "Up to what supply temperature are hot water systems assessed?", "gold": [["gm_energy", "p53"]], "expect": ["60°C"]}
+{"id": "t42", "q": "How many exit doors does an assembly hall for 800 people need?", "gold": [["firecode2023", "9.7.3"]], "expect": ["3"]}
+{"id": "t43", "q": "How many female toilets does a shopping mall floor of 900 sq m need?", "gold": [["copeh2024", "Appendix 2"], ["copeh2024", "p35"]], "expect": ["5"]}
+{"id": "n01", "q": "How many months may pass between two services of a portable fire extinguisher?", "gold": [], "expect": [], "unanswerable": true}
+{"id": "n02", "q": "For how many days must CCTV recordings of a building be kept?", "gold": [], "expect": [], "unanswerable": true}
+{"id": "n03", "q": "How often must the chlorine level of a swimming pool be tested?", "gold": [], "expect": [], "unanswerable": true}
+{"id": "n04", "q": "What wind speed must a scaffold be designed for?", "gold": [], "expect": [], "unanswerable": true}
+{"id": "n05", "q": "What is the steepest slope allowed for a car park ramp used by vehicles?", "gold": [], "expect": [], "unanswerable": true}
+{"id": "n06", "q": "How many first-aid boxes are needed for 100 workers on a site?", "gold": [], "expect": [], "unanswerable": true}
+{"id": "n07", "q": "What is the lowest ceiling height allowed in a classroom?", "gold": [], "expect": [], "unanswerable": true}
+{"id": "n08", "q": "How much noise may a cooling tower make at the boundary of the site?", "gold": [], "expect": [], "unanswerable": true}
+{"id": "n09", "q": "How many electric vehicle charging points must a new car park have?", "gold": [], "expect": [], "unanswerable": true}
+{"id": "n10", "q": "What is the minimum concrete cover for a basement slab?", "gold": [], "expect": [], "unanswerable": true}
+{"id": "n11", "q": "What is the monthly cost of a lift maintenance contract with remote monitoring?", "gold": [], "expect": [], "unanswerable": true}
+{"id": "n12", "q": "How warm must a hot water tank be kept to kill Legionella?", "gold": [], "expect": [], "unanswerable": true}
+{"id": "n13", "q": "How long must the owner keep the structural inspection report?", "gold": [], "expect": [], "unanswerable": true}
+{"id": "n14", "q": "What bearing pressure must the ground under a fire hydrant carry?", "gold": [], "expect": [], "unanswerable": true}
+{"id": "n15", "q": "How wide must a bicycle path next to a building be?", "gold": [], "expect": [], "unanswerable": true}
+{"id": "n16", "q": "What is the largest gap allowed between scaffold boards?", "gold": [], "expect": [], "unanswerable": true}
+{"id": "c01", "q": "What fire point must the oil of a transformer in an underground building exceed?", "gold": [["firecode2023", "9.6.7"]], "expect": ["300 °C"]}
+{"id": "c02", "q": "What fire resistance do kitchen doors in PG I and II buildings need?", "gold": [["firecode2023", "3.2.5"]], "expect": ["1/2 hour"]}
+{"id": "c03", "q": "What fire rating does a supply duct need when it runs outside a smoke-free lobby?", "gold": [["firecode2023", "7.1.10"]], "expect": ["1 hour"]}
+{"id": "c04", "q": "What is the minimum platform size of a fire escape bed lift in a hospital?", "gold": [["firecode2023", "9.3.2"]], "expect": ["2.8 m", "1.8 m"]}
+{"id": "c05", "q": "What opening area is needed to ventilate an automated car park that has sprinklers?", "gold": [["firecode2023", "9.8.5"]], "expect": ["2.5%"]}
+{"id": "c06", "q": "How large may a category 1a mechanised car park be?", "gold": [["firecode2023", "9.8.5"]], "expect": ["200 m2"]}
+{"id": "c07", "q": "How high must the marking bands on a glass door be?", "gold": [["accessibility2025", "4.4.5.2"]], "expect": ["100 mm"]}
+{"id": "c08", "q": "What is the smallest platform lift allowed for a wheelchair user?", "gold": [["accessibility2025", "4.10.2.2"]], "expect": ["1100 mm", "1400 mm"]}
+{"id": "c09", "q": "How wide must the entrance door of a dwelling unit be?", "gold": [["accessibility2025", "7.2.1"]], "expect": ["850 mm"]}
+{"id": "c10", "q": "How far from the corner of the lift car must the control buttons be?", "gold": [["accessibility2025", "4.9.5.1"]], "expect": ["350 mm"]}
+{"id": "c11", "q": "Below what water surface area can surface skimmers be used?", "gold": [["copeh2024", "5.2.1.1"], ["copeh2024", "5.2.1"]], "expect": ["450 m2"]}
+{"id": "c12", "q": "What free area must the air intake louvre of the screw tank room have?", "gold": [["copeh2024", "1.7.1"]], "expect": ["1.2 m2"]}
+{"id": "c13", "q": "How many litterbins must a public toilet have near the wash basins?", "gold": [["copeh2024", "2.5"]], "expect": ["1"]}
+{"id": "c14", "q": "How much water may a sensor flush valve use for one flush of a water closet?", "gold": [["copeh2024", "Appendix 5"], ["copeh2024", "p41"]], "expect": ["4.5"]}
+{"id": "c15", "q": "Which standard covers emergency voice communication systems?", "gold": [["firecode2023", "1.4.114"], ["firecode2023", "1.2"], ["firecode2023", "p14"], ["firecode2023", "5.2.1"], ["firecode2023", "8.2.3"]], "expect": ["SS 546"]}
+{"id": "c16", "q": "According to which standard must portable fire extinguishers be maintained?", "gold": [["firecode2023", "6.1.1"], ["firecode2023", "1.4.114"], ["firecode2023", "1.2"], ["firecode2023", "p14"]], "expect": ["SS 578"]}
+{"id": "c17", "q": "What is the longest distance allowed on the second storey of a two-storey shophouse to the staircase landing?", "gold": [["firecode2023", "9.9.1"]], "expect": ["13 m"]}
+{"id": "c18", "q": "What share of the air handling units must comply to earn half a point?", "gold": [["gm_maintainability_eb", "p128"]], "expect": ["75%"]}
+{"id": "c19", "q": "How big must the car of a fire lift be in a residential building with more than 40 storeys?", "gold": [["firecode2023", "6.6.5"]], "expect": ["1.7 m", "1.5 m"]}
+{"id": "c20", "q": "At what height must the upper contrast band on a glass wall be fixed?", "gold": [["accessibility2025", "4.4.5.3"]], "expect": ["1400 mm", "1600 mm"]}
+{"id": "c21", "q": "Who can ask BCA for more time for an inspection?", "gold": [["psi_owner2024", "p5"], ["psi_owner2024", "p6"], ["psi_engineer2024", "2.3"]], "expect": []}
+{"id": "c22", "q": "What minimum gap must grab bars at a urinal keep from corners?", "gold": [["accessibility2025", "5.5.2"]], "expect": ["150 mm"]}
+{"id": "c23", "q": "What melting point must the metal sheath around pipe insulation have?", "gold": [["firecode2023", "3.9.3"]], "expect": ["1200 °C"]}
+{"id": "c24", "q": "What room temperature should be assumed for air-conditioned spaces in a smoke control design?", "gold": [["firecode2023", "7.4.5"]], "expect": ["25 °C"]}
+{"id": "m01", "q": "How often must exit signs be replaced?", "gold": [], "expect": [], "unanswerable": true}
+{"id": "m02", "q": "What is the minimum width of a parking space for motorcycles?", "gold": [], "expect": [], "unanswerable": true}
+{"id": "m03", "q": "How many people may ride in a platform lift at the same time?", "gold": [], "expect": [], "unanswerable": true}
+{"id": "m04", "q": "What is the minimum water depth of a public swimming pool?", "gold": [], "expect": [], "unanswerable": true}
+{"id": "m05", "q": "How many years may a fire door be used?", "gold": [], "expect": [], "unanswerable": true}
+{"id": "m06", "q": "What tilt angle must solar panels have?", "gold": [], "expect": [], "unanswerable": true}
+{"id": "m07", "q": "How many hours of fuel must an emergency generator hold?", "gold": [], "expect": [], "unanswerable": true}
+{"id": "m08", "q": "How wide must an escalator step be?", "gold": [], "expect": [], "unanswerable": true}
+{"id": "m09", "q": "How many minutes may a lift technician take to arrive after a breakdown?", "gold": [], "expect": [], "unanswerable": true}
+{"id": "m10", "q": "How often must a refuse chute be cleaned?", "gold": [], "expect": [], "unanswerable": true}

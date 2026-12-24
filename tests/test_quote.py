@@ -173,6 +173,6 @@ def test_command_line_on_the_fictional_code(capsys):
 
 def test_every_rule_is_a_named_number():
     """The evaluation report records these; a rule that is not listed there would go unnoticed."""
-    names = {"WEIGHTS", "SEARCH_BONUS", "FOCUS_BONUS", "QUANTITY_BONUS", "CLAUSES_SEARCHED", "MIN_COVER", "SURE_COVER",
+    names = {"WEIGHTS", "SEARCH_BONUS", "QUANTITY_BONUS", "CLAUSES_SEARCHED", "MIN_COVER", "SURE_COVER",
              "CLOSE", "MAX_QUOTES", "SECOND_PART"}
     assert all(hasattr(rules, name) for name in names)

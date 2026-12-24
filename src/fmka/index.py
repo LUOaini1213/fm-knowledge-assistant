@@ -10,7 +10,6 @@ from functools import cached_property
 from pathlib import Path
 
 import duckdb
-import numpy as np
 import pandas as pd
 
 from .parse import parse_all
