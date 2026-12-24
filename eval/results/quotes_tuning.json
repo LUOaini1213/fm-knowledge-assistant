@@ -1,6 +1,6 @@
 {
  "date": "2026-12-24",
- "commit": "b00beebb2dab51db5935faa5800b5759a4752986",
+ "commit": "2322827941a23b8936f29ff761a61f0f9a7c4f35",
  "questions_sha256": "807ffefe320f02472186bc12bfc762701b6c7e325f70efbb5812af121c00263a",
  "search": "hybrid",
  "rules": {
@@ -225,7 +225,7 @@
     },
     {
      "document": "firecode2023",
-     "clause": "Appendix 01q.a.",
+     "clause": "Appendix 01, item q.a",
      "page": 284
     }
    ],
@@ -823,7 +823,7 @@
     },
     {
      "document": "copeh2024",
-     "clause": "Appendix 2(e)(4)",
+     "clause": "Appendix 2, item (e)(4)",
      "page": 36
     }
    ],
@@ -841,7 +841,7 @@
    "shown": [
     {
      "document": "copeh2024",
-     "clause": "Appendix 2(e)(1)",
+     "clause": "Appendix 2, item (e)(1)",
      "page": 35
     }
    ],
@@ -941,7 +941,7 @@
    "shown": [
     {
      "document": "firecode2023",
-     "clause": "Annex 3A(b)2.(a)",
+     "clause": "Annex 3A, item (b)2.(a)",
      "page": 92
     }
    ],
@@ -1248,7 +1248,7 @@
    "shown": [
     {
      "document": "copeh2024",
-     "clause": "Appendix 51.",
+     "clause": "Appendix 5, item 1",
      "page": 41
     }
    ],

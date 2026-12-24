@@ -83,7 +83,7 @@ The counts follow fixed rules, so a script can check them. Reading the test answ
 - q29 counts as wrong. The question has two parts, and the quote answers only the first.
 - q23 counts as right. The expected value stands in the quote, but the quote does not say how large the passing space must be, which was the second part of the question.
 
-After the test run, two things on the page changed: how a place inside a clause is written ("clause 3.15.20, item 1", because "3.15.201" would read like another clause), and the closest clauses are now visible at once under "Not found". No rule was changed.
+After the test run, two things on the page changed: how a place inside a clause is written ("clause 3.15.20, item 1", because "3.15.201" would read like another clause), and the closest clauses are now visible at once under "Not found". No rule was changed, and scoring the development and tuning questions again with the final code gave the same counts.
 
 ### What if a rule had been chosen differently?
 
