@@ -52,7 +52,7 @@ def test_every_text_exists_in_english_and_chinese(script):
     assert keys[0] == keys[1] and len(keys[0]) > 20
     values = [re.findall(r"\{\w+\}", part) for part in (english, chinese)]
     assert sorted(values[0]) == sorted(values[1])  # the same names to fill in
-    used = set(re.findall(r"""\bt\("(\w+)\"""", source)) | set(re.findall(r'data-t="(\w+)"', (WEB / "index.html").read_text()))
+    used = set(re.findall(r"""\bt\("(\w+)\"""", source)) | set(re.findall(r'data-t="(\w+)"', (WEB / "index.html").read_text(encoding="utf-8")))
     assert used <= set(keys[0]) | {"title", "label", "find", "closest"}
 
 
