@@ -282,10 +282,17 @@ def quote(index, question, docs=None):
 
 
 # ---------- showing ----------
+def place_in_clause(clause, path):
+    """"9.7.2a.(3)", as the codes write it, but "3.15.20, item 1": "3.15.201" would read like another clause."""
+    if not clause or not path:
+        return clause
+    return clause + path if clause[0].isdigit() and not path[0].isdigit() else f"{clause}, item {path.rstrip('.')}"
+
+
 def reference(index, s):
     """Document, edition, clause number, heading and page of a statement."""
     source = index.sources.get(s["doc_id"], {})
-    clause = s["clause"] + ("" if s["table"] else s["path"]) if s["clause"] else ""
+    clause = place_in_clause(s["clause"], "" if s["table"] else s["path"])
     place = f"{s['table']} (clause {s['clause']})" if s["table"] and clause else \
         s["table"] or (f"clause {clause}" if clause[:1].isdigit() else clause)
     title = source.get("title", s["doc_id"])

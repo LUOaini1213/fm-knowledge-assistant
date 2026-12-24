@@ -173,6 +173,13 @@ def test_text_that_is_not_printed_in_this_order_is_never_quoted():
     assert quote(code, "How wide must a fire door be?")["status"] == "not_found"
 
 
+@pytest.mark.parametrize("clause, path, shown", [
+    ("9.7.2", "a.(3)", "9.7.2a.(3)"), ("1.6", "(j)ii.", "1.6(j)ii."), ("3.15.20", "1.", "3.15.20, item 1"),
+    ("Appendix 5", "1.", "Appendix 5, item 1"), ("Annex 3A", "a.", "Annex 3A, item a"), ("4.2", "", "4.2"), ("", "a.", "")])
+def test_the_place_in_a_clause_never_reads_like_another_clause(clause, path, shown):
+    assert rules.place_in_clause(clause, path) == shown
+
+
 def test_document_filter():
     code = small(("1.1", "A fire door shall be at least 900 mm wide."))
     assert quote(code, "How wide must a fire door be?", docs=["code"])["quotes"]

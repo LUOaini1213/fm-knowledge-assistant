@@ -46,7 +46,7 @@ table.answer td { font-size: 1.1rem; }
 .where { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; margin: 0.5rem 0 0.25rem; }
 .number { font-size: 1.1rem; user-select: all; }
 .path { display: block; }
-.whole summary, #closest summary { cursor: pointer; color: var(--accent); padding: 0.3rem 0; }
+.whole summary { cursor: pointer; color: var(--accent); padding: 0.3rem 0; }
 .whole p { margin: 0.3rem 0; }
 .depth-1 { padding-left: 1rem; } .depth-2 { padding-left: 2rem; } .depth-3 { padding-left: 3rem; } .depth-4 { padding-left: 4rem; }
 .quoted { background: var(--mark); color: var(--on-mark); border-radius: 3px; }
