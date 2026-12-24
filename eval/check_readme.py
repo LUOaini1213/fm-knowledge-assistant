@@ -121,7 +121,7 @@ def expected_readme(results):
         f"{WORDS.get(documents, str(documents)).capitalize()} official documents, all publicly downloadable",
         f"with four people chance alone could explain it in 1 of {2 ** 4 // 2} cases, with six in 1 of {2 ** 6 // 2}",  # eval/analyse_study.py
         f"All {sum(w['n'] for w in words)} passages" if all(w["k"] == w["n"] for w in words) else "not every passage is word for word",
-        f"`build` took {build['minutes']:.0f} minutes on the processor of a laptop, {build['minutes_for_vectors']:.0f} of them for the vectors of "
+        f"`build` took {build['minutes']:.0f} minutes on the processor of a laptop with other programs running, {build['minutes_for_vectors']:.0f} of them for the vectors of "
         f"{build['statements']:,} sentences, list items and table rows; the index is {build['megabytes']} MB",
         f"{shown} of {n_ans} answerable questions got a shown answer",
         f"for {round(retrieval['hybrid']['hit@1'] * n_ans)} of {n_ans} questions",

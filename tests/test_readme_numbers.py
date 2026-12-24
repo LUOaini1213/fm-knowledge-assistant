@@ -42,6 +42,8 @@ def test_readme_and_docs_match_results():
     (cr.README, "and 94% of what it listed was right", "and 99% of what it listed was right"),
     (cr.README, "The first version was right for 6 of 28", "The first version was right for 4 of 28"),
     (cr.README, "All 459 passages", "All 469 passages"),
+    (cr.README, "the index is 25 MB", "the index is 12 MB"),
+    (cr.STUDY_TEXT, "for 10 of the 10 questions", "for 9 of the 10 questions"),
     (cr.README, "explain it in 1 of 8 cases, with six in 1 of 32", "explain it in 1 of 80 cases, with six in 1 of 32"),
     (cr.QUOTED, "11 of 11 in the Fire Code", "11 of 12 in the Fire Code"),
     (cr.QUOTED, "459 of 459 passages", "458 of 459 passages"),

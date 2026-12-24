@@ -12,7 +12,7 @@ import tempfile
 import time
 from pathlib import Path
 
-os.environ["CUDA_VISIBLE_DEVICES"] = ""  # before the search model is loaded
+os.environ["CUDA_VISIBLE_DEVICES"] = "-1"  # before the search model is loaded
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from eval_quotes import RESULTS, commit, write  # noqa: E402
 

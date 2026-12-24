@@ -54,7 +54,7 @@ python -m fmka.cli build                # reads and indexes them into data/proce
 uvicorn fmka.api:app --port 8000
 ```
 
-`fetch` and the first `build` need an internet connection: the first for the PDFs, the second for the search model (bge-small, which runs on the processor). After that the page works offline. `build` took 7 minutes on the processor of a laptop, 5 of them for the vectors of 16,522 sentences, list items and table rows; the index is 27 MB. If the model cannot be loaded, search uses keywords only, and the page says so. It then finds far less for questions in everyday words.
+`fetch` and the first `build` need an internet connection: the first for the PDFs, the second for the search model (bge-small, which runs on the processor). After that the page works offline. `build` took 12 minutes on the processor of a laptop with other programs running, 10 of them for the vectors of 16,522 sentences, list items and table rows; the index is 25 MB. A graphics card makes it faster. If the model cannot be loaded, search uses keywords only, and the page says so. It then finds far less for questions in everyday words.
 
 Stop the page before you run `build` again, and start it afterwards: on Windows an index that is in use cannot be replaced. If a build fails, the old index stays as it was.
 
