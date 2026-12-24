@@ -7,13 +7,14 @@ CHUNK_CHARS characters. Lines that repeat on many pages (running headers and foo
 import json
 import re
 from collections import Counter
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
 import pymupdf
 
 CHUNK_CHARS = 1200
 CLAUSE = re.compile(r"^\s*(?:CLAUSE\s+)?(\d{1,2}(?:\.\d{1,3}){1,4})\.?\s*(.*)$")
+PAGE_NUMBER = re.compile(r"\d{1,3}(\s*\|\s*P\s*a\s*g\s*e)?")
 CHAPTER = re.compile(r"^\s*C\s*H\s*A\s*P\s*T\s*E\s*R\s*(\d{1,2})\b", re.I)
 
 
@@ -25,24 +26,29 @@ class Chunk:
     chapter: str       # first number of the clause ("2"), or the latest CHAPTER heading, or ""
     heading: str       # text on the clause line (often its title)
     text: str
+    line_from: int = 0  # running number of the chunk's clause lines in the document (kept lines only), end excluded;
+    line_to: int = 0    # statements.py numbers lines the same way, which links a search hit to its sentences
+
+
+def running_lines(pages):
+    """Short lines that repeat on many pages: running headers and footers (and loose list markers such as "(a)")."""
+    counts = Counter(ln for lines in pages for ln in set(lines) if ln)
+    return {ln for ln, c in counts.items() if c >= max(3, 0.3 * len(pages)) and len(ln) < 120}
 
 
 def page_lines(pdf_path):
     doc = pymupdf.open(pdf_path)
     pages = [[ln.strip() for ln in p.get_text().splitlines()] for p in doc]
-    counts = Counter(ln for lines in pages for ln in set(lines) if ln)
-    repeat = {ln for ln, c in counts.items() if c >= max(3, 0.3 * len(pages)) and len(ln) < 120}
-    out = []
-    for i, lines in enumerate(pages, start=1):
-        keep = [ln for ln in lines if ln and ln not in repeat and not re.fullmatch(r"\d{1,3}(\s*\|\s*P\s*a\s*g\s*e)?", ln)]
-        out.append((i, keep))
-    return out
+    repeat = running_lines(pages)
+    return [(i, [ln for ln in lines if ln and ln not in repeat and not PAGE_NUMBER.fullmatch(ln)])
+            for i, lines in enumerate(pages, start=1)]
 
 
 def numbered(doc_id, pages, min_depth=2):
-    chunks, cur, chapter, last_major = [], None, "", None
+    chunks, cur, chapter, last_major, n = [], None, "", None, 0
     for page, lines in pages:
         for ln in lines:
+            n += 1
             ch = CHAPTER.match(ln)
             if ch:
                 chapter = ch.group(1)
@@ -60,28 +66,30 @@ def numbered(doc_id, pages, min_depth=2):
                 if cur and cur.text.strip():
                     chunks.append(cur)
                 num = m.group(1)
-                cur = Chunk(doc_id, page, num, num.split(".")[0] or chapter, m.group(2)[:120], m.group(2))
+                cur = Chunk(doc_id, page, num, num.split(".")[0] or chapter, m.group(2)[:120], m.group(2), n - 1)
             elif cur is None:
-                cur = Chunk(doc_id, page, "", chapter, "", ln)
+                cur = Chunk(doc_id, page, "", chapter, "", ln, n - 1)
             else:
                 cur.text += " " + ln
+            cur.line_to = n
     if cur and cur.text.strip():
         chunks.append(cur)
     return split_long(chunks)
 
 
 def paragraphs(doc_id, pages):
-    chunks, buf, start = [], [], None
+    chunks, buf, start, n = [], [], None, 0
     for page, lines in pages:
         for ln in lines:
+            n += 1
             if start is None:
                 start = page
             buf.append(ln)
             if sum(len(x) for x in buf) >= CHUNK_CHARS and ln.endswith((".", ":", ";")):
-                chunks.append(Chunk(doc_id, start, "", "", buf[0][:120], " ".join(buf)))
+                chunks.append(Chunk(doc_id, start, "", "", buf[0][:120], " ".join(buf), n - len(buf), n))
                 buf, start = [], None
     if buf:
-        chunks.append(Chunk(doc_id, start or 1, "", "", buf[0][:120], " ".join(buf)))
+        chunks.append(Chunk(doc_id, start or 1, "", "", buf[0][:120], " ".join(buf), n - len(buf), n))
     return chunks
 
 
@@ -96,10 +104,10 @@ def split_long(chunks, limit=2 * CHUNK_CHARS):
         for w in words:
             part.append(w)
             if sum(len(x) + 1 for x in part) >= CHUNK_CHARS:
-                out.append(Chunk(c.doc_id, c.page, c.clause, c.chapter, c.heading, " ".join(part)))
+                out.append(replace(c, text=" ".join(part)))
                 part = part[-30:]  # small overlap so a sentence cut at the boundary is still retrievable
         if len(part) > 30:
-            out.append(Chunk(c.doc_id, c.page, c.clause, c.chapter, c.heading, " ".join(part)))
+            out.append(replace(c, text=" ".join(part)))
     return out
 
 

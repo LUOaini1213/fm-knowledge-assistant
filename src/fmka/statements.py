@@ -1,0 +1,387 @@
+"""PDF -> statements that can be quoted word for word.
+
+A statement is one sentence, list item or table row, together with the words that introduce it ("Every landing must:"),
+its clause number, its place in the clause ("a.(3)") and the PDF page it is printed on. Text is read by its position on
+the page, so a list marker stays with its item and the cells of one table row stay together.
+
+Amendment tables print clauses as they were before a change. They are never turned into statements.
+"""
+import json
+import re
+from collections import Counter
+from dataclasses import asdict, dataclass, field, fields
+from pathlib import Path
+
+import pymupdf
+
+from .parse import PAGE_NUMBER, running_lines
+
+CLAUSE_NO = re.compile(r"^(?:CLAUSE\s+)?(\d{1,2}(?:\.\d{1,3}){1,4})\.?(?=\s|$)\s*(.*)$")
+ANNEX = re.compile(r"^(ANNEX|APPENDIX)\s+(\d{0,2}(?:\.\d{1,2})?[A-Z]?)\b[\s:–-]*(.*)$")
+CHAPTER = re.compile(r"^(?:CHAPTER\s+(\d{1,2})\b|Chapter\s+(\d{1,2})(?::| -))\s*(.*)$")
+TABLE = re.compile(r"^(?:TABLE|Table)\s+(\d[\w.()]*)")
+OLD_TEXT = re.compile(r"clause before amendment", re.I)
+_TOKEN = r"(?:[a-z]|[ivx]{1,5}|\d{1,2})"
+MARKER = re.compile(rf"(?:\({_TOKEN}\)|{_TOKEN}\.(?!\d)|{_TOKEN}\)|[•▪●◦➢\uf0b7])(?=\s|$|[A-Z“])")
+ROMAN = {r: n for n, r in enumerate("i ii iii iv v vi vii viii ix x xi xii".split(), start=1)}
+END = re.compile(r"[.:;!?][”\"’)]?$")
+UNFINISHED = re.compile(r"(?:\b(?:and|or|of|the|to|in|by|for|with|an?|at|on|be|than|not|shall|must|is|are|as|"
+                        r"Table|Figure|Diagram|Section|[Cc]lause)|\bCl\.|[,(/–-])$")
+# A full stop ends a sentence unless it belongs to a common abbreviation ("Cl. 2.3", "e.g. a door").
+SENTENCE = re.compile("".join(rf"(?<!\b{re.escape(a)}\.)" for a in (
+    "Cl", "cl", "No", "no", "Nos", "nos", "e.g", "i.e", "etc", "approx", "Fig", "min", "max", "vs", "sq", "Ref", "para"))
+    + r"(?<=[.!?])[”\"’)]?\s+(?=[“\"(]?[A-Z])")
+NOTE = re.compile(r"(?:Notes?|Exceptions?|Advisory)(?:\s\d+)?:?")
+CONTINUES = re.compile(r"(?:It|This|These|Those|They|Such|However|Otherwise|In (?:such|this|these))\b")
+
+
+@dataclass
+class Statement:
+    doc_id: str
+    clause: str     # "9.7.2", "Annex 3A", or "" in a document without clause numbers
+    path: str       # list markers from the outside in: "a.(3)" is item (3) of item a.
+    table: str      # "Table 9.7.3a" for a table row, else ""
+    heading: str    # titles of the clause and of the clauses above it
+    page: int       # PDF page the statement starts on
+    kind: str       # sentence | row
+    lead: str       # JSON list of [marker, words] that introduce the statement, outermost first
+    mark: str
+    text: str       # as printed; the cells of a table row are separated by " | "
+    line_from: int  # lines of the whole clause (see parse.Chunk)
+    line_to: int
+
+
+@dataclass
+class Row:
+    page: int
+    cells: list
+    x0: float
+    x1: float
+    lines: list          # running numbers of the text lines in this row
+    starts_clause: bool = False
+    clause: str = ""
+
+    @property
+    def text(self):
+        return " ".join(self.cells)
+
+
+@dataclass
+class Item:
+    mark: str
+    parent: "Item | None"
+    position: int                                # number of paragraphs in the clause before this item
+    paragraphs: list = field(default_factory=list)
+
+
+@dataclass
+class Paragraph:
+    item: Item
+    kind: str                                    # text | row
+    parts: list                                  # [(words, page)]
+    position: int
+    table: list = field(default_factory=list)    # caption and header rows of the table a row belongs to
+    sentences: list = field(default_factory=list)
+
+
+# ---------- rows of a page ----------
+def _page_rows(page_no, pieces):
+    """Group text pieces of the same height into rows; a wide gap starts a new cell."""
+    pieces.sort(key=lambda p: ((p["y0"] + p["y1"]) / 2, p["x0"]))
+    groups = []
+    for p in pieces:
+        middle, height = (p["y0"] + p["y1"]) / 2, p["y1"] - p["y0"]
+        if groups and middle - groups[-1][0] < 0.5 * min(height, groups[-1][1]):
+            groups[-1][2].append(p)
+        else:
+            groups.append((middle, height, [p]))
+    rows = []
+    for _, height, group in groups:
+        group.sort(key=lambda p: p["x0"])
+        cells = [group[0]["text"]]
+        for left, right in zip(group, group[1:]):
+            number_or_marker = len(cells) == 1 and (MARKER.fullmatch(cells[0]) or CLAUSE_NO.fullmatch(cells[0]))
+            if right["x0"] - left["x1"] > 1.2 * height and not number_or_marker:
+                cells.append(right["text"])
+            else:
+                cells[-1] += " " + right["text"]
+        lines = [p["line"] for p in group if p["line"] is not None]
+        if lines or len(group) > 2:  # otherwise a running header or a page number
+            rows.append(Row(page_no, cells, group[0]["x0"], group[-1]["x1"], lines))
+    return rows
+
+
+def read_rows(pdf_path, skip_pages=0):
+    """Rows of the document from top to bottom, without running headers, footers and amendment tables."""
+    pages = []
+    for page in pymupdf.open(pdf_path):
+        lines = [ln for block in page.get_text("dict")["blocks"] for ln in block.get("lines", [])]
+        pages.append([("".join(s["text"] for s in ln["spans"]).strip(), ln["bbox"], ln["dir"]) for ln in lines])
+    repeat = running_lines([[text for text, _, _ in lines] for lines in pages])
+    out, line = [], 0
+    for page_no, lines in enumerate(pages, start=1):
+        if page_no <= skip_pages:
+            continue
+        pieces = []
+        for text, (x0, y0, x1, y1), direction in lines:
+            if not text:
+                continue
+            kept = text not in repeat and not PAGE_NUMBER.fullmatch(text)  # the same lines as parse.page_lines
+            if abs(direction[1]) < 0.5:  # vertical text is a label in a drawing
+                pieces.append({"text": " ".join(text.split()), "x0": x0, "y0": y0, "x1": x1, "y1": y1,
+                               "line": line if kept else None})
+            line += kept
+        out.append(_page_rows(page_no, pieces))
+    # Headers and footers that differ only in the page number: "4 7 CHAPTER 4".
+    bare = lambda row: re.sub(r"[\d ]", "", row.text)
+    edge = Counter(t for rows in out for t in {bare(r) for r in rows[:2] + rows[-2:]})
+    running = {t for t, n in edge.items() if n >= max(3, 0.3 * len(out))}
+    return [r for rows in out if not any(OLD_TEXT.search(r.text) for r in rows)
+            for i, r in enumerate(rows) if not (bare(r) in running and (i < 2 or i >= len(rows) - 2))]
+
+
+# ---------- clause numbers ----------
+def _follows(new, last):
+    """True when clause number `new` can come directly after `last`: 2.3 -> 2.3.1, 2.4 or 3.1."""
+    if last is None:
+        return new[0] <= 2 and new[1] == 1
+    options = {last + (1,), last + (1, 1), (last[0] + 1, 1), (last[0] + 1, 1, 1)}
+    for i in range(1, len(last)):
+        options |= {last[:i] + (last[i] + 1,), last[:i] + (last[i] + 1, 1)}
+    return new in options
+
+
+def _chapter(row, last):
+    """(number, title) if the row is a chapter heading: "Chapter 4: ..." or the next number alone in front of a title."""
+    if (m := CHAPTER.match(row.text)) and len(row.text) < 120:
+        return int(m[1] or m[2]), m[3]
+    if len(row.cells) == 2 and row.cells[0] == str((last or (0,))[0] + 1) and row.cells[1][:1].isupper():
+        return int(row.cells[0]), row.cells[1]
+    return None
+
+
+def label_clauses(rows, numbered):
+    """Set the clause of every row and return {clause or chapter: title}.
+
+    Codes also print clause numbers in cross-references and measurements at the start of a line. A number starts a
+    clause only if it is the next one in order, or a later one in the same chapter followed by a title.
+    """
+    titles, last, clause, open_title = {}, None, "", None
+    for row in rows:
+        annex, m = ANNEX.match(row.text), CLAUSE_NO.match(row.text) if numbered else None
+        if open_title and not m and (not titles[open_title] or UNFINISHED.search(titles[open_title].lower())):
+            titles[open_title] = f"{titles[open_title]} {row.text}".strip()  # a chapter title on the next row
+        open_title = None
+        if annex and len(row.text) < 120:
+            clause, row.starts_clause = f"{annex[1].title()} {annex[2]}", True
+            titles.setdefault(clause, annex[3])
+        elif numbered and (chapter := _chapter(row, last)):
+            clause, row.starts_clause, open_title = "", True, str(chapter[0])
+            titles[open_title] = chapter[1]
+        elif m and not re.fullmatch(r"[\d.\s]+(mm|m|%)?", m[2] or "x"):
+            number = tuple(int(n) for n in m[1].split("."))
+            titled = re.match(r"[A-Z“\"(]", m[2]) and last and number > last and (
+                number[0] == last[0] or number[:2] == (last[0] + 1, 1))
+            if _follows(number, last) or titled:
+                last, clause, row.starts_clause = number, m[1], True
+                titles[clause] = m[2]
+        row.clause = clause
+    return titles
+
+
+def is_title(text):
+    return (len(text) < 140 and text[:1].isalnum() and not END.search(text) and not UNFINISHED.search(text)
+            and not re.search(r"\b(?:shall|must|should|is|are)\b", text))
+
+
+def heading(clause, titles):
+    """Titles of the chapter, of the clauses above this one and of the clause itself: "4 COOLING TOWER > 4.2 Siting"."""
+    if not re.match(r"\d", clause):
+        return f"{clause} {titles.get(clause, '')}".strip()
+    parts = clause.split(".")
+    chain = [".".join(parts[:i]) for i in range(1, len(parts) + 1)]
+    return " > ".join(f"{c} {titles[c]}" for c in chain if is_title(titles.get(c, "")))
+
+
+# ---------- lists, paragraphs and tables inside a clause ----------
+def _readings(marker):
+    """Possible (style, value) readings of a list marker: "(i)" is roman one or the ninth letter."""
+    token = marker.strip("().")
+    if not token.isalnum():
+        return [("bullet", 0)]
+    shape = marker.replace(token, "#", 1)
+    if token.isdigit():
+        return [(shape + "1", int(token))]
+    letter = [(shape + "a", ord(token) - 96)] if len(token) == 1 else []
+    return letter + ([(shape + "i", ROMAN[token])] if token in ROMAN else []) or [(shape + "a", 0)]
+
+
+def _place(levels, marker, x):
+    """(depth, style, value) of a marker, given the open list levels [(style, value, x, item)]."""
+    readings = _readings(marker)
+    for depth in range(len(levels) - 1, -1, -1):  # the next item of an open list
+        style, value, left, _ = levels[depth]
+        for s, v in readings:
+            if s == style and (abs(left - x) < 4 if s == "bullet" else v == value + 1):
+                return depth, s, v
+    if readings[0][0] == "bullet":
+        return sum(1 for level in levels if level[2] < x - 3), "bullet", 0
+    first = [r for r in readings if r[1] == 1]
+    if first:  # the first item of a new list, which cannot stand left of the list it belongs to
+        return sum(1 for level in levels if level[2] <= x + 3), *first[-1]
+    for depth in range(len(levels) - 1, -1, -1):  # a list with a gap in its numbering
+        for s, v in readings:
+            if s == levels[depth][0] and v > levels[depth][1]:
+                return depth, s, v
+    return len(levels), *readings[0]
+
+
+def paragraphs(rows, right):
+    """Split the rows of one clause into paragraphs and table rows, each attached to its list item."""
+    item = root = Item("", None, 0)
+    out, levels, previous, table = [], [], None, None  # table = {"caption": str, "header": [..], "body": bool}
+
+    def add(kind, text, page, **extra):
+        p = Paragraph(item, kind, [(text, page)], len(out), **extra)
+        item.paragraphs.append(p)
+        out.append(p)
+
+    for row in rows:
+        cells = list(row.cells)
+        marker = None
+        if row.starts_clause and (m := CLAUSE_NO.match(cells[0])):
+            cells = [c for c in [m[2]] + cells[1:] if c]
+        elif not row.starts_clause and (marker := MARKER.match(cells[0])):
+            depth, style, value = _place(levels, marker[0], row.x0)
+            del levels[depth:]
+            item = Item(marker[0], levels[-1][3] if levels else root, len(out))
+            levels.append((style, value, row.x0, item))
+            cells = [c for c in [cells[0][marker.end():].strip()] + cells[1:] if c]
+            previous = table = None
+        elif not row.starts_clause and levels and levels[-1][2] > row.x0 + 3:  # text further left ends the list item
+            while levels and levels[-1][2] > row.x0 + 3:
+                levels.pop()
+            item, previous = levels[-1][3] if levels else root, None
+        if not cells:
+            continue
+        if NOTE.fullmatch(cells[0]):  # "Note 1" set in front of running text is not a table
+            cells = [" ".join(cells)]
+        text = " ".join(cells)
+        # Room for the next word at the end of the row above means that the line was broken on purpose.
+        room = previous and previous["x1"] + previous["char"] * (len(text.split()[0]) + 1.5) < right
+        runs_on = previous and not room and not END.search(previous["text"])
+        if TABLE.match(text) and len(text) < 150 and not END.search(text) and not runs_on:
+            table, previous = {"caption": text, "header": [], "body": False}, None
+            continue
+        if table and table["caption"] and not table["header"] and not table["body"] and len(cells) == 1 \
+                and TABLE.fullmatch(table["caption"]):  # "Table 5" with its title on the next row
+            table["caption"] += " " + text
+            continue
+        if len(cells) > 1:
+            table = table or {"caption": "", "header": [], "body": False}
+            joined = " | ".join(cells)
+            if not table["body"] and not re.search(r"\d", joined):
+                table["header"].append(joined)
+            else:
+                table["body"] = True
+                add("row", joined, row.page, table=[t for t in [table["caption"]] + table["header"][-3:] if t])
+            previous = None
+            continue
+        if table and row.x1 > 0.85 * right:  # running text after a table
+            table = None
+        if previous and not (room and re.match(r"[A-Z“\"\d]", text) and not UNFINISHED.search(previous["text"])):
+            out[-1].parts.append((text, row.page))
+        else:
+            add("text", text, row.page)
+        previous = {"text": text, "x1": row.x1, "char": (row.x1 - row.x0) / len(row.text)}
+    return out
+
+
+def split_sentences(parts):
+    """[(sentence, page)] from [(words, page)]; the page is where the sentence starts."""
+    text, starts = "", []
+    for words, page in parts:
+        text += " " if text else ""
+        starts.append((len(text), page))
+        text += words
+    cuts = [0] + [m.end() for m in SENTENCE.finditer(text) if re.search(r"[A-Za-z]{2}", text[:m.start()])] + [len(text)]
+    return [(text[a:b].strip(), [p for at, p in starts if at <= a][-1]) for a, b in zip(cuts, cuts[1:]) if text[a:b].strip()]
+
+
+# ---------- statements ----------
+def _introduction(item, before):
+    """The words in `item` that introduce the list after it: its title and the nearest text ending with a colon."""
+    texts = [p.sentences[-1][0] for p in item.paragraphs if p.kind == "text" and p.position < before]
+    if not texts:
+        return []
+    title = [texts[0]] if item.mark and is_title(texts[0]) else []
+    colon = [t for t in texts[-4:] if t.endswith(":")][-1:]
+    return title + (colon if colon != title else []) or ([texts[-1]] if is_title(texts[-1]) else [])
+
+
+def _clause_statements(rows, right):
+    """(marks, lead, mark, kind, table, text, page) for the statements of one clause, in reading order."""
+    ps = paragraphs(rows, right)
+    for p in ps:
+        p.sentences = split_sentences(p.parts) if p.kind == "text" else p.parts
+    for p in ps:
+        marks, lead, item = [p.item.mark], [], p.item
+        while item.parent:
+            words = _introduction(item.parent, item.position)
+            lead[:0] = [[item.parent.mark if i == 0 else "", w] for i, w in enumerate(words)] or (
+                [[item.parent.mark, ""]] if item.parent.mark else [])
+            item = item.parent
+            marks.insert(0, item.mark)
+        own = [q for q in p.item.paragraphs if q.kind == "text" and q.position < p.position]
+        title = next((q.sentences[-1][0] for q in own[-1:] if q.position == p.position - 1 and is_title(q.sentences[-1][0])),
+                     own[0].sentences[-1][0] if own and p.item.mark and is_title(own[0].sentences[-1][0]) else None)
+        if title:
+            lead.append([p.item.mark, title])
+        elif p.kind == "row" and p.item.mark:
+            lead += [[p.item.mark if i == 0 else "", w] for i, w in enumerate(_introduction(p.item, p.position) or [""])]
+        lead += [["", words] for words in p.table]
+        shown = bool(title) or (p.kind == "row" and p.item.mark)  # the marker already stands in the lead
+        for i, (text, page) in enumerate(p.sentences):
+            context = [["" if shown else p.item.mark, p.sentences[i - 1][0]]] if i and CONTINUES.match(text) else []
+            yield marks, lead + context, "" if shown or context else p.item.mark, p.kind, p.table, text, page
+
+
+def document_statements(source, raw_dir):
+    """Statements of one document. Without clause numbers every page is treated as one clause."""
+    path, skip = Path(raw_dir) / source["file"], source.get("skip_pages", 0)
+    rows = read_rows(path, skip)
+    if not rows:
+        return []
+    titles = label_clauses(rows, source.get("numbered"))
+    for page in pymupdf.open(path).pages(0, skip):  # chapter titles that are only printed in the table of contents
+        for m in filter(None, map(CHAPTER.match, page.get_text().splitlines())):
+            titles.setdefault(m[1] or m[2], m[3].strip())
+    right = sorted(r.x1 for r in rows)[int(0.95 * len(rows))]
+    sections = []
+    for row in rows:
+        if not sections or row.starts_clause or (not source.get("numbered") and row.page != sections[-1][0].page):
+            sections.append([])
+        sections[-1].append(row)
+    out = []
+    for section in sections:
+        lines = [n for r in section for n in r.lines] or [-1]
+        for marks, lead, mark, kind, table, text, page in _clause_statements(section, right):
+            clause = section[0].clause
+            name = (TABLE.match(table[0]) or [None, ""])[1].rstrip(".") if table else ""
+            # A table printed at the end of a chapter belongs to the clause in its number: Table 4.2A -> clause 4.2.
+            number = re.match(r"\d{1,2}(?:\.\d{1,3})+", name)
+            if number and number[0] in titles:
+                clause = number[0]
+            out.append(Statement(source["id"], clause, "" if name else "".join(m for m in marks if m.isascii()),
+                                 f"Table {name}" if name else "", heading(clause, titles), page,
+                                 "row" if kind == "row" else "sentence", json.dumps(lead, ensure_ascii=False), mark, text,
+                                 min(lines), max(lines) + 1))
+    return out
+
+
+COLUMNS = [f.name for f in fields(Statement)]
+
+
+def all_statements(sources_path, raw_dir):
+    sources = json.loads(Path(sources_path).read_text(encoding="utf-8"))
+    return [asdict(s) for source in sources if source.get("file") for s in document_statements(source, raw_dir)]
