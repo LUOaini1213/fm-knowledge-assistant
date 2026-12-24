@@ -148,7 +148,7 @@ class StatementIndex:
         clause_hits: [(doc_id, line_from, line_to)] of the clauses that the search found, best first.
         """
         n = len(self.rows)
-        found, asked, weight_in, written = np.zeros(n), np.zeros(n), {}, {}
+        found, weight_in, written = np.zeros(n), {}, {}
         for t, word in words(question):
             written.setdefault(t, word)
         rarity = {t: self.rarity.get(t, self.unseen) for t in written}
@@ -163,22 +163,21 @@ class StatementIndex:
             if re.fullmatch(r"\d+(?:\.\d+)?", t):  # "900" is in the table row "701 sq m to 1,000 sq m"
                 x[[i for i, low, high in self.ranges if low <= float(t) <= high]] = WEIGHTS["text"]
             found += rarity[t] * x
-            asked += rarity[t] * (x > 0) if t in MEASURE else rarity[t]
             weight_in[t] = x
         bonus, searched = np.zeros(n), np.zeros(n, dtype=bool)
         for rank, (doc, first, last) in enumerate(clause_hits, start=1):
             same = self.of_document[doc] & (self.line_from < last) & (self.line_to > first)
             bonus[same] = np.maximum(bonus[same], SEARCH_BONUS / rank)
             searched |= same
-        return Scores(cover=found / np.maximum(asked, 1e-9), score=found / (sum(rarity.values()) or 1.0) + bonus,
-                      searched=searched, weight_in=weight_in, rarity=rarity, written=written)
+        return Scores(score=found / (sum(rarity.values()) or 1.0) + bonus, matched=found > 0, searched=searched,
+                      weight_in=weight_in, rarity=rarity, written=written)
 
 
 @dataclass
 class Scores:
     """One number per statement (arrays) and what is known about each question word."""
-    cover: np.ndarray     # share of the question's words found; missing measure words ("width") are left out
-    score: np.ndarray     # for ranking; here a missing measure word counts, so that the width beats the height
+    score: np.ndarray     # for ranking: the share of the question's words found, and the bonuses
+    matched: np.ndarray   # is any word of the question in the statement?
     searched: np.ndarray  # did the search find the clause of this statement?
     weight_in: dict       # word -> its weight in every statement, 0 where it is missing
     rarity: dict
@@ -191,7 +190,11 @@ class Scores:
         return {t for t in self.subject_words() if self.weight_in[t][i] >= at_least}
 
     def cover_of(self, parts):
-        """The cover of several statements that are quoted together."""
+        """The share of the question's words in the statements that are quoted together.
+
+        A missing word for the measure itself ("width") does not count, because the kind of quantity is checked anyway.
+        In `score` it does count, so that the width is ranked before the height.
+        """
         best = {t: max(self.weight_in[t][i] for i in parts) for t in self.written}
         asked = sum(self.rarity[t] for t, weight in best.items() if weight or t not in MEASURE)
         return sum(self.rarity[t] * weight for t, weight in best.items()) / (asked or 1.0)
@@ -244,7 +247,7 @@ def quote(index, question, docs=None):
     kinds, given = asked_kinds(question), re.findall(r"\d+(?:[.:]\d+)*", question.replace(",", ""))
     if not kinds:
         scores.score += QUANTITY_BONUS * table.has_quantity
-    allowed = table.usable & (scores.cover > 0)
+    allowed = table.usable & scores.matched
     if docs:
         allowed = allowed & sum((table.of_document[doc] for doc in docs if doc in table.of_document), np.zeros_like(allowed))
     if action := asked_action(question):

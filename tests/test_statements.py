@@ -177,6 +177,14 @@ def test_unnumbered_documents_are_split_by_page(tmp_path):
     assert (second.page, json.loads(second.lead)) == (2, [])  # no words carried over from another page
 
 
+def test_i_after_h_is_a_letter_and_not_a_new_list(tmp_path):
+    words = "sand lime clay loam peat silt rock turf soil".split()
+    source = make(tmp_path, [(60, 60, "1.1 Fill"), *((60, 80 + 14 * n, f"({chr(97 + n)}) Fill of {word} is allowed.") for n, word in enumerate(words)),
+                             (80, 220, "(i) if it is dry; or"), (80, 234, "(ii) if it is clean.")])
+    statements = document_statements(source, tmp_path)
+    assert [find(statements, w).path for w in ("rock", "turf", "soil", "dry", "clean")] == ["(g)", "(h)", "(i)", "(i)(i)", "(i)(ii)"]
+
+
 def test_a_list_marker_left_of_an_open_list_closes_it(tmp_path):
     """The Fire Code prints a stray "(6)" before "a."; the items of a. must not become part of it."""
     source = make(tmp_path, [(60, 60, "1.1 Wards"), (90, 80, "(6) Provision of lifts"), (75, 100, "a. General"),

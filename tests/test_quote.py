@@ -127,6 +127,11 @@ def test_an_interval_for_another_action_is_no_answer():
     assert quote(code, "How often must a refuse chute be cleaned?")["status"] == "not_found"
     code = small(("1.1", "The refuse chute shall be cleaned every 6 months."))
     assert quote(code, "How often must a refuse chute be cleaned?")["status"] == "found"
+    # "Cleaned" is so common here that a statement without it still covers most of the question.
+    common = [(f"{n}.1", f"The {room} shall be cleaned well.") for n, room in enumerate("hall yard shed roof lane path".split(), start=2)]
+    code = small(("1.1", "The refuse chute shall be inspected every 6 months."), *common)
+    assert quote(code, "How often must a refuse chute be inspected?")["quotes"][0]["clause"] == "1.1"
+    assert quote(code, "How often must a refuse chute be cleaned?")["status"] == "not_found"
 
 
 def test_a_missing_word_for_the_measure_is_no_sign_of_a_bad_match():
