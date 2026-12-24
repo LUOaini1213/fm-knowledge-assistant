@@ -156,6 +156,14 @@ def test_the_clock_starts_when_the_question_is_shown_and_the_answer_is_on_disk_a
         "answer", 12.3, "950 mm", "2.2.1", "pdf", True)
 
 
+def test_every_step_is_forced_to_the_disk(person, monkeypatch):
+    synced = []
+    monkeypatch.setattr(study.os, "fsync", lambda number: synced.append(len(lines(person))))
+    person().show_next()
+    person().answer("pa", "gave_up")
+    assert synced == [2, 3]  # the line is in the file before the answer to the page is sent
+
+
 def test_closing_the_page_loses_nothing_and_the_clock_keeps_running(person):
     person().show_next()
     person.clock.now += 100
@@ -282,3 +290,4 @@ def test_the_guide_has_the_same_order_and_the_same_consent_text_as_the_page(lang
     squeeze = lambda text: re.sub(r"\s", "", text)
     assert squeeze(on_page) == squeeze(in_guide) and len(squeeze(on_page)) > 100
     assert "0.0625" in guide and "0.05" in guide
+    assert CAP_SECONDS == 240 and {"en": "You have four minutes", "zh": "每题最多四分钟"}[language] in guide
