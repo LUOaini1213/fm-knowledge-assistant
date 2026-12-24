@@ -90,7 +90,87 @@ MUTANTS = [
      "return any(ch.isalnum() for ch in text)"),
     ("src/fmka/claims.py", 'draft = pattern.sub(lambda m: f"{m[1]}{m[2]}{m[3]} ", draft)',
      'draft = pattern.sub(lambda m: f"{m[1]}{m[2]} ", draft)'),
+    # Statements: clause numbers in order, list places, table cells, the right page, and only printed words.
+    ("src/fmka/statements.py", "if page_no <= skip_pages:", "if False:"),
+    ("src/fmka/statements.py", "if not any(OLD_TEXT.search(r.text) for r in rows)", "if True"),
+    ("src/fmka/statements.py", "if _follows(number, last) or titled:", "if True:"),
+    ("src/fmka/statements.py", "for i in range(1, len(parts) + 1)]", "for i in range(2, len(parts) + 1)]"),
+    ("src/fmka/statements.py", "else v == value + 1):", "else v > value + 1):"),
+    ("src/fmka/statements.py", "return sum(1 for level in levels if level[2] <= x + 3), *first[-1]", "return len(levels), *first[-1]"),
+    ("src/fmka/statements.py", '> 1.2 * height and not number_or_marker:', "> 12 * height and not number_or_marker:"),
+    ("src/fmka/statements.py", "            line += kept", "            line += 1"),
+    ("src/fmka/statements.py", "[p for at, p in starts if at <= a][-1])", "starts[0][1])"),
+    ("src/fmka/statements.py", "return all(part in found or", "return all(True or"),
+    ("src/fmka/statements.py", 'if min(row.x1, ln["x1"]) > max(row.x0, ln["x0"])), None)', "if True), None)"),
+    ("src/fmka/statements.py", "if number and number[0] in titles:", "if False:"),
+    ("src/fmka/statements.py", 'text += "" if broken or not text else " "', 'text += "" if not text else " "'),
+    ("src/fmka/statements.py", "if NOTE.fullmatch(cells[0]):", "if False:"),
+    ("src/fmka/statements.py", "if not (bare(r) in running and", "if not (False and"),
+    ("src/fmka/parse.py", "            cur.line_to = n", "            cur.line_to = n + 40"),
+    # Quantities: the asked kind, not the given one; the words that qualify a number; cells with another unit.
+    ("src/fmka/quantity.py", 'rest = _GIVEN.sub(" ", question)', "rest = question"),
+    ("src/fmka/quantity.py", "spans.append((start - len(before[0]) if before else start, end))", "spans.append((start, end))"),
+    ("src/fmka/quantity.py", "if kinds and not spans and find_quantities(cell, MEASURED):", "if False:"),
+    ("src/fmka/quantity.py", "if i and numbers and not set(numbers) & set(given):", "if i and numbers:"),
+    # Quotes: what counts as a match, when to show several, and when to show nothing.
+    ("src/fmka/quote.py", "(MIN_COVER if scores.searched[top] else SURE_COVER)", "MIN_COVER"),
+    ("src/fmka/quote.py", "(MIN_COVER if scores.searched[top] else SURE_COVER)", "0"),
+    ("src/fmka/quote.py", "if allowed[i] and answer_spans(table.rows[i], kinds, given) is not None:", "if allowed[i]:"),
+    ("src/fmka/quote.py", "if scores.score[top] - scores.score[best] <= CLOSE:", "if True:"),
+    ("src/fmka/quote.py", "if scores.score[top] - scores.score[best] <= CLOSE:", "if best == top:"),
+    ("src/fmka/quote.py", "key=lambda found: -scores.score[found[0]])[:MAX_QUOTES]", "key=lambda found: -scores.score[found[0]])"),
+    ("src/fmka/quote.py", "if sum(scores.rarity[t] for t in new) >= SECOND_PART * total:", "if False:"),
+    ("src/fmka/quote.py", "if sum(scores.rarity[t] for t in new) >= SECOND_PART * total:", "if True:"),
+    ("src/fmka/quote.py", "if not any(scores.weight_in[t][i] for i in parts)]", "if False]"),
+    ("src/fmka/quote.py", "allowed = allowed & (scores.weight_in[action] > 0)", "pass"),
+    ("src/fmka/quote.py", "if low <= float(t) <= high]] = WEIGHTS[\"text\"]", "if False]] = WEIGHTS[\"text\"]"),
+    ("src/fmka/quote.py", 'if not s["printed"]:', "if False:"),
+    ("src/fmka/quote.py", "if clause[0].isdigit() and not path[0].isdigit() else", "if True else"),
+    ("src/fmka/quote.py", "self.rarity = {t: math.log(1 + n / (1 + c)) for t, c in count.items()}", "self.rarity = {t: 1.0 for t in count}"),
+    ("src/fmka/quote.py", "scores.score += QUANTITY_BONUS * table.has_quantity", "pass"),
+    ("src/fmka/quote.py", "bonus[same] = np.maximum(bonus[same], SEARCH_BONUS / rank)", "pass"),
+    ("src/fmka/quote.py", "for t, weight in best.items() if weight or t not in MEASURE)", "for t, weight in best.items())"),
+    ("src/fmka/quote.py", "out |= self.abbreviations.get(w.lower(),", "_ = self.abbreviations.get(w.lower(),"),
+    ("src/fmka/quote.py", "allowed = allowed & sum((table.of_document[doc] for doc in docs if doc in table.of_document), np.zeros_like(allowed))", "pass"),
+    # Pages: the fictional code never falls back to the official one, only known PDFs are served, nothing comes from outside.
+    ("src/fmka/api.py", 'if name == "demo":', 'if name == "none":'),
+    ("src/fmka/api.py", "if source is None or not _pdf(corpus_name, source).is_file():", "if False:"),
+    ("src/fmka/api.py", "_PAGE_CSP = (\"default-src 'none'; script-src 'self';", "_PAGE_CSP = (\"default-src *; script-src *;"),
+    # Timing study: balanced order, the server's clock, one answer per question, no answer key in the page.
+    ("src/fmka/study.py", '(("tool", "A"), ("pdf", "B")),', '(("pdf", "A"), ("tool", "B")),'),
+    ("src/fmka/study.py", "ORDERS[(int(m[1]) - 1) % len(ORDERS) if m else 0]", "ORDERS[0]"),
+    ("src/fmka/study.py", "if seconds >= CAP_SECONDS:", "if False:"),
+    ("src/fmka/study.py", 'if not shown or shown["question"] != question_id:', "if not shown:"),
+    ("src/fmka/study.py", "            os.fsync(f.fileno())", "            pass"),
+    ("src/fmka/study.py", '{k: step["question"][k] for k in ("id", "question_en", "question_zh")}', 'step["question"]'),
+    ("src/fmka/study.py", 'if done and done[-1]["practice"] and not shown:', "if done and not shown:"),
+    ("src/fmka/study.py", 'if self.events and self.events[0]["questions"] != self._fingerprint():', "if False:"),
+    ("src/fmka/study.py", 'elif plain_value(str(r["expected_value"])) not in [plain_value(v) for v in accepted]:', "elif False:"),
+    ("src/fmka/study.py", 'number(typed) == number(question["clause"])', 'number(question["clause"]).startswith(number(typed))'),
+    # Analysis: giving up is not fast, the test is two-sided, only finished people and real questions count.
+    ("eval/analyse_study.py", '"seconds": event["seconds"] if answered else study.CAP_SECONDS,', '"seconds": event["seconds"],'),
+    ("eval/analyse_study.py", "as_far = sum(abs(sum(s * d", "as_far = sum((sum(s * d"),
+    ("eval/analyse_study.py", "if len(a) == len(questions)}", "if a}"),
+    ("eval/analyse_study.py", 'if event["event"] != "answer" or event["practice"]:', 'if event["event"] != "answer":'),
+    # Scorer of the quotes: exact intervals, values with their unit, whole clause numbers, test questions once.
+    ("eval/eval_quotes.py", "tail = (1 - level) / 2", "tail = 1 - level"),
+    ("eval/eval_quotes.py", "wanted = {v for v in wanted if v[1]} or wanted", 'wanted = {(n, "") for n, _ in wanted}'),
+    ("eval/eval_quotes.py", 'shown.startswith(place + ".")', "shown.startswith(place)"),
+    ("eval/check_statements.py", "for clause, place in printed - places)", "for clause, place in set())"),
+    ("eval/check_readme.py", "            if got != want:", "            if False:"),
+    ("eval/check_readme.py", "for p in phrases if p not in flat]", "for p in phrases if False]"),
+    ("eval/eval_quotes.py", 'if args.split == "test" and (scored := sorted(RESULTS.glob("quotes_test*.json"))):', "if False:"),
 ]
+# The tests most likely to catch a defect run first; the whole suite still decides whether a mutant survives.
+FIRST = {"src/fmka/statements.py": "test_statements.py", "src/fmka/parse.py": "test_statements.py",
+         "src/fmka/quantity.py": "test_quantity.py", "src/fmka/quote.py": "test_quote.py", "src/fmka/study.py": "test_study.py",
+         "eval/analyse_study.py": "test_study_analysis.py", "eval/eval_quotes.py": "test_eval_quotes.py",
+         "eval/check_statements.py": "test_statements.py", "eval/check_readme.py": "test_readme_numbers.py",
+         "src/fmka/api.py": "test_pages.py", "src/fmka/claims.py": "test_claim_verification.py",
+         "src/fmka/answer.py": "test_core.py", "src/fmka/extract.py": "test_core.py", "src/fmka/retrieval.py": "test_core.py",
+         "src/fmka/numeric.py": "test_numeric_verification.py", "src/fmka/classify.py": "test_classification_features.py",
+         "src/fmka/index.py": "test_index_publication.py", "src/fmka/search.py": "test_filtered_search.py",
+         "src/fmka/cli.py": "test_public_answers.py"}
 
 class HarnessError(RuntimeError):
     """The run supplies no valid evidence about a mutant."""
@@ -118,7 +198,7 @@ def compile_source(raw, path):
         raise HarnessError(f"mutant does not compile; not a kill: {path}: {exc}") from exc
 
 
-def run_tests(root, tests, output_dir, *, fail_fast=False, timeout=TEST_TIMEOUT_S):
+def run_tests(root, tests, output_dir, *, fail_fast=False, timeout=TEST_TIMEOUT_S, first=None):
     output_dir.mkdir(parents=True)
     report = output_dir / "pytest.xml"
     env = dict(os.environ)
@@ -127,7 +207,7 @@ def run_tests(root, tests, output_dir, *, fail_fast=False, timeout=TEST_TIMEOUT_
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     env["PYTHONPYCACHEPREFIX"] = str(output_dir / "pycache")
     cmd = [sys.executable, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider",
-           f"--junitxml={report}", str(tests)]
+           f"--junitxml={report}", *([str(Path(tests) / first)] if first else []), str(tests)]
     if fail_fast:
         cmd.append("-x")
     try:
@@ -162,12 +242,12 @@ def run_tests(root, tests, output_dir, *, fail_fast=False, timeout=TEST_TIMEOUT_
     return {"killed": bool(failures), "tests": len(cases), "skipped": skipped, "failures": failures}
 
 
-def run_mutant(root, tests, mutant, output_dir, *, timeout=TEST_TIMEOUT_S):
+def run_mutant(root, tests, mutant, output_dir, *, timeout=TEST_TIMEOUT_S, first=None):
     path, raw, changed = replacement(root, mutant)
     try:
         path.write_bytes(changed)
         compile_source(path.read_bytes(), path)
-        return run_tests(root, tests, output_dir, fail_fast=True, timeout=timeout)
+        return run_tests(root, tests, output_dir, fail_fast=True, timeout=timeout, first=first)
     finally:
         path.write_bytes(raw)
         if path.read_bytes() != raw:
@@ -192,7 +272,7 @@ def main():
             print(f"baseline: {base['tests']} cases, {base['skipped']} skipped, "
                   f"{time.monotonic() - started:.1f}s", flush=True)
             for i, mutant in enumerate(MUTANTS, 1):
-                result = run_mutant(ROOT, TESTS, mutant, output_dir / f"mutant-{i:03d}")
+                result = run_mutant(ROOT, TESTS, mutant, output_dir / f"mutant-{i:03d}", first=FIRST.get(mutant[0]))
                 escaped += not result["killed"]
                 evidence = result["failures"][0] if result["killed"] else "no test failed"
                 anchor = " ".join(mutant[1].split())[:70]

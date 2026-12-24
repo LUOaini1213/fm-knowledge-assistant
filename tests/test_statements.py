@@ -1,6 +1,9 @@
 """Statements: whole sentences, list items and table rows with the right clause number, place, lead-in and page."""
+import importlib.util
 import json
 import re
+from pathlib import Path
+from types import SimpleNamespace
 
 import pymupdf
 import pytest
@@ -213,3 +216,15 @@ def test_running_headers_and_page_numbers_are_not_rows(tmp_path):
                               for n, word in enumerate(words, start=1)])
     text = [r.text for r in read_rows(tmp_path / source["file"])]
     assert text == [t for n, w in enumerate(words, 1) for t in (f"{n}.1 {w} are safe.", f"{w} are clean.", f"{w} are light.")]
+
+
+# ---------- eval/check_statements.py ----------
+def test_printed_cross_references_are_compared_with_the_places_that_were_read():
+    path = Path(__file__).resolve().parents[1] / "eval" / "check_statements.py"
+    spec = importlib.util.spec_from_file_location("check_statements", path)
+    check = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(check)
+    read = [SimpleNamespace(clause=clause, path=place, table="", text=text) for clause, place, text in (
+        ("2.2.13", "b.(7)(c)", "Doors shall be shut."), ("3.1", "", "See Cl.2.2.13b.(7)(c) and Cl. 2.2.13b.(8)."),
+        ("3.2", "", "Cl.2.2.13b.(7)(c) applies. Cl.4.1 has no part to compare."))]
+    assert check.compare(read, check.PRINTED["firecode2023"]) == {"references": 2, "found": 1, "missing": ["2.2.13 b8"]}
