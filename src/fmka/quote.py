@@ -7,17 +7,22 @@ How a sentence is chosen:
 3. Statements of the clauses that the hybrid search ranks first get a small bonus.
 4. The best statement of each clause is a candidate. The first is shown, and up to two more if they score nearly as
    well.
-5. "Not found" when even the first covers too little of the question, or when the search did not find its clause.
+5. "No clear match" when even the first covers too little of the question, or when the search did not find its clause.
+   The closest statements are then shown, marked as unsure. "Not found" only when no statement has a word of the question.
+
+A document can be named in front of the question ("Fire Code: how wide must ...?"). Then only that document is searched.
 """
 import math
 import re
+import unicodedata
 from dataclasses import dataclass
 from functools import lru_cache
 
 import numpy as np
 
-from .quantity import MEASURED, asked_kinds, find_cells, find_quantities
+from .quantity import MEASURED, asked_kinds, asked_meaning, asked_parts, find_cells, find_quantities
 from .search import search
+from .statements import is_title
 
 # Weights and limits, chosen on 2026-12-24 with the development and tuning questions, before the test questions were
 # scored. docs/quoted-answers.md says how, and what happens when they are changed.
@@ -31,14 +36,17 @@ CLOSE = 0.25           # other clauses within this distance of the best score ar
 MAX_QUOTES = 3
 SECOND_PART = 0.12     # another list item is added if it covers at least this much more of the question
 
-NOT_FOUND = "Not found in these documents."
+FOUND = "Best match. Read the clause before you use the value."
+UNSURE = "No clear match. The documents may still cover this. Look at these clauses first, or try other words."
+NOT_FOUND = "Not found in these documents. Try other words."
+NOT_ENGLISH = "The documents are in English. Please ask in English."
 NOTE = "Conditions and exceptions in the clause still apply. Read the whole clause before you use the value."
 
 # Words that carry no subject: function words and general verbs.
 STOP = set("""a about above after all allowed also an and any apply applied applies are around as ask at be been before being
- below beside between beyond both by can carry carries come could count counts did do does during each every fitted fixed for
+ below beside between beyond both by can carry carried carries carrying come conducted could count counts did do does done during each every fitted fixed for
  from get give given go had has have how if in installed into is it its keep kept least located made make makes many may might
- more most mounted much must near need needed needs next no not of off on one or other out over per permitted place placed
+ more most mounted much must near need needed needs next no not of off on one or other out over per performed permitted place placed
  positioned provide provided provides put reach require required requires s serve serves serving set sets shall should so take
  than that the their them then there these they this those to under until up use used uses using was were what when where which
  while who whose will with within without would you your""".split())
@@ -49,16 +57,21 @@ EVERYDAY = {word: code for code, words in {
     "sound": "loud", "gradient": "steep steepest slope", "size": "big large", "maximum": "largest biggest",
     "minimum": "smallest lowest shortest", "staircase": "stair stairs", "vehicle": "truck lorry car cars",
     "refuse": "rubbish garbage trash", "residential": "flat flats apartment apartments dwelling dwellings", "lift": "elevator",
+    "inspect": "check checks checked checking examine examines examined examining examination examinations",
     "persons": "people occupant occupants", "door": "doorway doorways", "toilet": "washroom washrooms restroom bathroom",
 }.items() for word in words.split()}
 # Words for the measure itself. The kind of quantity is checked separately, so a missing one is no sign of a bad match.
 MEASURE_WORDS = "width height depth length distance thickness interval sound gradient size area minimum maximum number " \
                 "dimension level share total amount rate frequency year month week day hour minute second metre millimetre"
+# The measures that two quantities of the same kind can differ in. They are named when the quoted sentence lacks them.
+DIMENSIONS = "width height depth thickness"
+_HOW = re.compile(r"\bhow (?:bright|loud|warm|hot|cold|heavy|strong|fast|soon|quickly|frequently)\b")
 _ENDINGS = [("ations", 4), ("ation", 4), ("ating", 4), ("ated", 4), ("ates", 4), ("ate", 4), ("ments", 5), ("ment", 5),
             ("ions", 4), ("ion", 4), ("ings", 3), ("ing", 3), ("ies", 3), ("ied", 3), ("ed", 3), ("ly", 4), ("es", 3), ("s", 3)]
 _WORD = re.compile(r"[a-z]+|\d+(?:[.:]\d+)*")
 _RANGE = re.compile(r"(\d+(?:\.\d+)?)\s*(?:sq ?m|m2|m²|mm|m|persons?)?\s*(?:-|–|to)\s*(\d+(?:\.\d+)?)")
 _ABBREVIATION = re.compile(r"\(([A-Z][A-Za-z&]{1,6}?)s?\)")
+_DEFINITION = re.compile(r"[“\"]?([^“”\"]{2,80}?)[”\"]?,? (?:means?|refers? to|is defined as|shall mean)\b")
 
 
 @lru_cache(maxsize=50000)
@@ -75,10 +88,18 @@ def stem(word):
 
 def words(text):
     """[(stem, word as written)] of the words that carry the subject of a text."""
-    return [(stem(EVERYDAY.get(w, w)), w) for w in _WORD.findall(text.lower().replace(",", "")) if w not in STOP]
+    text = _HOW.sub(" ", text.lower().replace(",", ""))  # "how bright" asks for a kind of quantity; that is checked apart
+    return [(stem(EVERYDAY.get(w, w)), w) for w in _WORD.findall(text) if w not in STOP]
 
 
 MEASURE = {stem(w) for w in MEASURE_WORDS.split()}
+NAMED_MEASURE = {stem(w) for w in DIMENSIONS.split()}
+
+
+def is_english_text(question):
+    """False when the question holds letters of another script. Dropping them without a word would answer something else."""
+    letters = [c for c in unicodedata.normalize("NFKC", question) if c.isalpha()]
+    return all(unicodedata.name(c, "").startswith(("LATIN", "GREEK", "MICRO", "OHM")) for c in letters)
 
 
 def read_abbreviations(texts):
@@ -109,7 +130,8 @@ class StatementIndex:
         self.line_from = np.array([s["line_from"] for s in statements], dtype=int)
         self.line_to = np.array([s["line_to"] for s in statements], dtype=int)
         self.has_quantity = np.array([bool(find_quantities(s["text"], MEASURED)) for s in statements], dtype=float)
-        self.usable = np.array([self._usable(s) for s in statements], dtype=bool)
+        introducing = {(s["doc_id"], s["clause"], words) for s in statements for _, words in s["lead"]}
+        self.usable = np.array([self._usable(s) and not self._is_heading(s, introducing) for s in statements], dtype=bool)
         postings, count, self.ranges = {}, {}, []
         for i, s in enumerate(statements):
             seen = {}
@@ -123,6 +145,7 @@ class StatementIndex:
         self.postings = {t: (np.array([i for i, _ in p]), np.array([w for _, w in p])) for t, p in postings.items()}
         self.rarity = {t: math.log(1 + n / (1 + c)) for t, c in count.items()}
         self.unseen = math.log(1 + n)
+        self.terms = {i: self.stems(m[1]) for i, s in enumerate(statements) if (m := _DEFINITION.match(s["text"]))}
 
     def stems(self, text):
         """Stems of a text, with the abbreviations in it written out."""
@@ -141,6 +164,20 @@ class StatementIndex:
         if s["text"].endswith(":") and not number or re.match(r"(?:Figure|Diagram|Photo) \d", s["text"]):
             return False
         return s["kind"] == "row" or n_words >= 4 or (n_words >= 2 and number and bool(s["mark"]) and bool(s["lead"]))
+
+    @staticmethod
+    def _is_heading(s, introducing):
+        """The title of its clause, or a title without a quantity above other statements. It names a subject only."""
+        title = s["heading"].split(" > ")[-1].partition(" ")[2]
+        return s["kind"] != "row" and is_title(s["text"]) and (
+            (bool(title) and s["text"].startswith(title))
+            or ((s["doc_id"], s["clause"], s["text"]) in introducing and not find_quantities(s["text"], MEASURED)))
+
+    def defines(self, stems):
+        """1 for every statement that defines the term with these stems (“Atrium” refers to ...), else 0."""
+        out = np.zeros(len(self.rows))
+        out[[i for i, term in self.terms.items() if stems and stems <= term]] = 1.0
+        return out
 
     def score(self, question, clause_hits):
         """Compare the question with every statement.
@@ -215,13 +252,31 @@ def asked_action(question):
     return next((t for t, _ in words(m[1])), None) if m else None
 
 
+def table_header(s):
+    """The header lines of a table row, as they stand above it."""
+    return [words for mark, words in s["lead"] if not mark and " | " in words]
+
+
 def answer_spans(s, kinds, given):
-    """Where the asked quantity can stand in the statement; None when it has no such quantity."""
+    """Where the asked quantity stands in the statement; None when it has no such quantity and so cannot answer."""
     if s["kind"] == "row":
-        spans = find_cells(s["text"], kinds, given)
-    else:
-        spans = find_quantities(s["text"], kinds or MEASURED | {"number"})
+        return find_cells(s["text"], kinds, given, table_header(s))
+    spans = find_quantities(s["text"], kinds or MEASURED | {"number"})
     return spans if spans or not kinds else None
+
+
+def named_document(index, question):
+    """"Fire Code: how wide ...?" -> (ids of the documents with these words in their title, "how wide ...?").
+
+    (None, question) when nothing stands in front of the question, or when it is not the name of a document.
+    """
+    if m := re.match(r"([^:?]{3,80}):\s+(\S.{2,})", question, re.S):
+        named = {s for s, _ in words(m[1])}
+        agencies = {doc: {s for s, _ in words(source.get("agency") or "")} for doc, source in index.sources.items()}
+        docs = [doc for doc, title in index.statement_index.titles.items() if named and named <= title | agencies[doc]]
+        if docs:
+            return docs, m[2]
+    return None, question
 
 
 def with_second_part(rows, scores, best, others):
@@ -240,48 +295,82 @@ def with_second_part(rows, scores, best, others):
 
 
 def quote(index, question, docs=None):
-    """{"status": found | candidates | not_found, "quotes": [...], ...}. The rules are at the top of this module."""
+    """{"status": found | candidates | unsure | not_found | not_english, "quotes": [...], "closest": [...], ...}.
+
+    quotes: statements that answer the question. closest: the nearest ones when none of them is a clear match.
+    The rules are at the top of this module.
+    """
     table, mode = index.statement_index, index.search_mode
+    result = {"question": question, "status": "not_found", "message": NOT_FOUND, "note": NOTE, "quotes": [], "closest": [],
+              "cover": 0.0, "only_in": [], "search": "hybrid" if mode == "hybrid" else "keywords"}
+    if not is_english_text(question):
+        return {**result, "status": "not_english", "message": NOT_ENGLISH}
+    if not docs:
+        docs, question = named_document(index, question)
+        result["only_in"] = [index.titles[doc] for doc in docs or []]
     chunks = [index.row(i) for i, _, _ in search(index, question, k=CLAUSES_SEARCHED, mode=mode, docs=docs)]
-    scores = table.score(question, [(c["doc_id"], c["line_from"], c["line_to"]) for c in chunks])
+    term = asked_meaning(question)
+    scores = table.score(term or question, [(c["doc_id"], c["line_from"], c["line_to"]) for c in chunks])
     kinds, given = asked_kinds(question), re.findall(r"\d+(?:[.:]\d+)*", question.replace(",", ""))
-    if not kinds:
+    if term:
+        scores.score += table.defines(set(scores.written))  # the sentence that defines the term comes first
+    elif not kinds:
         scores.score += QUANTITY_BONUS * table.has_quantity
     allowed = table.usable & scores.matched
     if docs:
         allowed = allowed & sum((table.of_document[doc] for doc in docs if doc in table.of_document), np.zeros_like(allowed))
-    if action := asked_action(question):
-        allowed = allowed & (scores.weight_in[action] > 0)
+    action = asked_action(question)
 
-    per_clause = {}  # clause -> its statements that can answer, best first
-    for i in np.argsort(-np.where(allowed, scores.score, -1.0), kind="stable")[:600]:
-        if allowed[i] and answer_spans(table.rows[i], kinds, given) is not None:
-            per_clause.setdefault(clause_key(table.rows[i]), []).append(int(i))
-    ranked = sorted(per_clause.values(), key=lambda found: -scores.score[found[0]])[:MAX_QUOTES]
+    def best_statements(can_answer):
+        """The statements of each clause that can answer, best first; the clauses with the best ones first."""
+        per_clause = {}
+        for i in np.argsort(-np.where(allowed, scores.score, -1.0), kind="stable")[:600]:
+            if allowed[i] and can_answer(i):
+                per_clause.setdefault(clause_key(table.rows[i]), []).append(int(i))
+        return sorted(per_clause.values(), key=lambda found: -scores.score[found[0]])[:MAX_QUOTES]
 
-    result = {"question": question, "status": "not_found", "message": NOT_FOUND, "note": NOTE, "quotes": [],
-              "search": "hybrid" if mode == "hybrid" else "keywords"}
+    ranked = best_statements(lambda i: answer_spans(table.rows[i], kinds, given) is not None
+                             and (action is None or scores.weight_in[action][i] > 0))
     ranked = [(found[0], with_second_part(table.rows, scores, found[0], found[1:])) for found in ranked]
     top, top_parts = ranked[0] if ranked else (None, [])
     result["cover"] = round(float(scores.cover_of(top_parts)), 3) if ranked else 0.0
     if not ranked or result["cover"] < (MIN_COVER if scores.searched[top] else SURE_COVER):
-        result["closest"] = [reference(index, table.rows[best]) for best, _ in ranked]
-        return result
+        # Show the closest statements as unsure. Fill up with those that lack the asked kind of quantity.
+        shown = {clause_key(table.rows[best]) for best, _ in ranked}
+        ranked += [(found[0], found[:1]) for found in best_statements(lambda i: True)
+                   if clause_key(table.rows[found[0]]) not in shown]
+        result["closest"] = [quotation(index, scores, parts) for _, parts in ranked[:MAX_QUOTES]]
+        return {**result, "status": "unsure", "message": UNSURE} if ranked else result
     for best, parts in ranked:
         if scores.score[top] - scores.score[best] <= CLOSE:
-            missing = [scores.written[t] for t in scores.subject_words() if not any(scores.weight_in[t][i] for i in parts)]
-            result["quotes"].append({
-                **reference(index, table.rows[parts[0]]), "cover": round(float(scores.cover_of(parts)), 3),
-                "lead": _lead(table.rows[parts[0]]), "not_in_quote": missing,
-                "sentences": [{**{k: table.rows[i][k] for k in ("mark", "text", "page", "kind")},
-                               "highlights": answer_spans(table.rows[i], kinds, given) or []} for i in parts]})
+            q = quotation(index, scores, parts)
+            for s, i in zip(q["sentences"], parts):
+                s["highlights"] = answer_spans(table.rows[i], kinds, given) or []
+            # "How often ... and how high ...?" asks for two kinds. Name the kind that the quote does not have.
+            q["also_asked"] = [sorted(part) for part in (asked_parts(question) if kinds else [])
+                               if all(answer_spans(table.rows[i], part, given) is None for i in parts)]
+            result["quotes"].append(q)
     several = len(result["quotes"]) > 1
     result["status"] = "candidates" if several else "found"
-    result["message"] = f"{len(result['quotes'])} clauses fit. Compare them." if several else "One clause fits best."
+    result["message"] = f"{len(result['quotes'])} clauses fit. Compare them." if several else FOUND
     return result
 
 
 # ---------- showing ----------
+def quotation(index, scores, parts):
+    """What the page shows for the statements `parts` of one clause."""
+    rows = index.statement_index.rows
+    marker = lambda s: s["mark"] if s["mark_printed"] or not s["mark"] else f"{s['mark']} …"  # not the first sentence of the item
+    in_sentence = lambda t: any(scores.weight_in[t][i] >= WEIGHTS["text"] for i in parts)
+    missing = [t for t in scores.written if (t not in MEASURE or t in NAMED_MEASURE) and not in_sentence(t)]
+    around = [t for t in missing if any(scores.weight_in[t][i] for i in parts)]
+    return {**reference(index, rows[parts[0]]), "cover": round(float(scores.cover_of(parts)), 3), "lead": _lead(rows[parts[0]]),
+            "not_in_quote": [scores.written[t] for t in missing if t not in around],
+            "only_around": [scores.written[t] for t in around],
+            "sentences": [{**{k: rows[i][k] for k in ("text", "page", "kind")},
+                           "mark": marker(rows[i]), "highlights": []} for i in parts]}
+
+
 def place_in_clause(clause, path):
     """"9.7.2a.(3)", as the codes write it, but "3.15.20, item 1": "3.15.201" would read like another clause."""
     if not clause or not path:
@@ -312,17 +401,31 @@ def whole_clause(index, document, clause=None, page=None, table=None):
     """All statements of a clause (or of a table, or of a page without clause numbers) in reading order."""
     def wanted(s):
         return s["table"] == table if table else s["clause"] == clause if clause else not s["clause"] and s["page"] == page
-    return [{"depth": len(re.findall(r"\w+", s["path"])), **{k: s[k] for k in ("mark", "text", "kind", "page")}}
+    return [{"depth": len(re.findall(r"\w+", s["path"])), "mark": s["mark"] if s["mark_printed"] else "",
+             **{k: s[k] for k in ("text", "kind", "page")}}
             for s in index.statement_index.rows if s["doc_id"] == document and wanted(s)]
+
+
+KINDS = {"length": "a length", "frequency": "a frequency", "area": "an area", "volume": "a volume", "time": "a time", "percent": "a percentage",
+         "temperature": "a temperature", "pressure": "a pressure", "flow": "a flow rate", "light": "a lighting level",
+         "sound": "a sound level", "force": "a weight or force", "speed": "a speed", "power": "a power",
+         "money": "an amount of money", "slope": "a slope", "count": "a number", "number": "a factor", "standard": "a standard"}
 
 
 def as_text(result):
     """The result as plain lines for the command line."""
-    out = [result["message"]]
-    for n, q in enumerate(result["quotes"], start=1):
+    out, sure = [result["message"]], bool(result["quotes"])
+    if result["only_in"]:
+        out.append("Searched only in: " + "; ".join(result["only_in"]))
+    for n, q in enumerate(result["quotes"] or result["closest"], start=1):
         out += ["", f"{n}. {q['reference']}"] + ([f"   {q['heading']}"] if q["heading"] else [])
         out += [f"     {mark} {text}" for mark, text in q["lead"]]
-        out += ["   > " + f"{s['mark']} {s['text']}".strip() for s in q["sentences"]]
-        if q["not_in_quote"]:
+        out += [f"   {'>' if sure else '?'} " + f"{s['mark']} {s['text']}".strip() for s in q["sentences"]]
+        if sure and q["also_asked"]:
+            asked = "; ".join(" or ".join(KINDS[k] for k in part) for part in q["also_asked"])
+            out.append("   Your question also asks for something that is not in this quote: " + asked)
+        if sure and q["not_in_quote"]:
             out.append("   In your question but not in this quote: " + ", ".join(q["not_in_quote"]))
-    return "\n".join(out + (["", result["note"]] if result["quotes"] else []))
+        if sure and q["only_around"]:
+            out.append("   Only in the heading or lead-in, not in the quoted sentence: " + ", ".join(q["only_around"]))
+    return "\n".join(out + (["", result["note"]] if sure else []))

@@ -14,6 +14,9 @@ function element(name, attributes = {}, ...children) {
   return node;
 }
 
+/** Title of a document, with its edition unless the title already says it. */
+const withEdition = (d) => (d.title.includes(d.edition) ? d.title : `${d.title}. Edition: ${d.edition}`);
+
 async function request(path, body) {
   const options = body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {};
   const response = await fetch(path, options);

@@ -52,10 +52,30 @@ def test_a_quote_says_where_it_stands(code):
     "What does a site office cost?",                         # no amounts of money in the code
     "How warm must a site office be?",
 ])
-def test_not_found_shows_no_quote_but_the_closest_clauses(code, question):
+def test_without_a_clear_match_the_closest_sentences_are_shown_as_unsure(code, question):
+    """Never "not found": the tool cannot tell a question that it misses from one that the documents do not answer."""
     result = quote(code, question)
-    assert result["status"] == "not_found" and result["quotes"] == []
-    assert all(set(q) >= {"reference", "page"} and "sentences" not in q for q in result["closest"])
+    assert result["status"] == "unsure" and result["quotes"] == [] and result["closest"]
+    assert result["message"] == rules.UNSURE and "may still cover this" in rules.UNSURE
+    assert all(q["reference"] and q["page"] and q["sentences"][0]["text"] and not marked(q) for q in result["closest"])
+
+
+def test_not_found_only_when_no_word_of_the_question_is_in_the_documents(code):
+    result = quote(code, "Zebra xylophone?")
+    assert (result["status"], result["message"], result["quotes"], result["closest"]) == ("not_found", rules.NOT_FOUND, [], [])
+
+
+def test_the_sentence_that_answers_is_shown_even_when_it_is_not_sure():
+    code = small(("1.1", "Permanent meters shall record at intervals of 5 minutes."), ("2.1", "Paths shall be swept."))
+    result = quote(code, "What logging pace do the permanent sensors in new cooling plants need?")
+    assert result["status"] == "unsure" and result["closest"][0]["sentences"][0]["text"].startswith("Permanent meters")
+
+
+def test_closest_clauses_are_filled_up_without_the_kind_and_the_action():
+    """A clause in other words ("a competent person looks at ...") must not vanish from the list."""
+    code = small(("1.1", "The refuse chute shall be kept clean."), ("2.1", "Paths shall be dry."))
+    result = quote(code, "How often must a refuse chute be repainted?")
+    assert result["status"] == "unsure" and [q["clause"] for q in result["closest"]] == ["1.1"]
 
 
 def test_a_number_in_the_question_finds_its_table_row(code):
@@ -71,10 +91,11 @@ def test_the_old_text_of_an_amended_clause_is_not_quoted(code):
     assert "1.8 m" not in json.dumps(result)
 
 
-def small(*statements, titles=None, search=True):
+def small(*statements, titles=None, search=True, **changes):
     """A corpus of made-up statements: (clause, text, lead). Every clause is one chunk, so the search can find it."""
     rows = [{"doc_id": "code", "clause": c, "path": "", "table": "", "heading": "", "page": 1, "kind": "sentence",
-             "lead": json.dumps(lead), "mark": mark, "text": text, "printed": True, "line_from": n, "line_to": n + 1}
+             "lead": json.dumps(lead), "mark": mark, "mark_printed": True, "text": text, "printed": True, "line_from": n,
+             "line_to": n + 1, **changes}
             for n, (c, text, lead, mark) in enumerate((*s, *([], "")[len(s) - 2:]) for s in statements)]
     chunks = pd.DataFrame([{"doc_id": "code", "clause": r["clause"], "heading": "", "page": 1, "line_from": r["line_from"],
                             "line_to": r["line_to"], "text": r["text"] if search else "nothing here"} for r in rows])
@@ -100,7 +121,7 @@ def test_a_statement_without_the_asked_kind_of_quantity_is_no_answer():
     code = small(("1.1", "The exit door width shall suit the number of people."), ("2.1", "The exit door width shall be at least 850 mm."))
     assert [q["clause"] for q in quote(code, "What is the width of an exit door?")["quotes"]] == ["2.1"]
     only_words = small(("1.1", "The exit door width shall suit the number of people."))
-    assert quote(only_words, "What is the width of an exit door?")["status"] == "not_found"
+    assert quote(only_words, "What is the width of an exit door?")["status"] == "unsure"
 
 
 def test_a_match_outside_the_searched_clauses_needs_nearly_all_words():
@@ -108,7 +129,7 @@ def test_a_match_outside_the_searched_clauses_needs_nearly_all_words():
     statement = ("1.1", "A cooling tower shall stand 5 m from a window.")
     question = "How far must a cooling tower be from a balcony window?"  # "balcony" is missing
     assert quote(small(statement), question)["status"] == "found"
-    assert quote(small(statement, search=False), question)["status"] == "not_found"
+    assert quote(small(statement, search=False), question)["status"] == "unsure"
     assert quote(small(statement, search=False), "How far must a cooling tower be from a window?")["status"] == "found"
 
 
@@ -121,17 +142,43 @@ def test_a_second_item_is_added_for_the_other_half_of_the_question():
     assert [s["mark"] for s in quote(code, "What door opening must a platform lift have?")["quotes"][0]["sentences"]] == ["(a)"]
 
 
+def test_an_item_of_another_list_is_never_added():
+    """Two lists of the same clause: their items must not be read as one sentence."""
+    code = small(("1.1", "a door opening of 900 mm; and", [["", "A platform lift must have:"]], "(a)"),
+                 ("1.1", "a floor space of 1500 mm by 1500 mm.", [["", "A changing room must have:"]], "(b)"))
+    q = quote(code, "What door opening and floor space must a platform lift have?")["quotes"][0]
+    assert [s["mark"] for s in q["sentences"]] == ["(a)"] and "floor" in q["not_in_quote"]
+
+
 def test_an_interval_for_another_action_is_no_answer():
     """The archived failure of the generated answers: an interval that belongs to something else."""
     code = small(("1.1", "The refuse chute shall be sized for a daily output of 500 kg."))
-    assert quote(code, "How often must a refuse chute be cleaned?")["status"] == "not_found"
+    assert quote(code, "How often must a refuse chute be cleaned?")["status"] == "unsure"
     code = small(("1.1", "The refuse chute shall be cleaned every 6 months."))
     assert quote(code, "How often must a refuse chute be cleaned?")["status"] == "found"
     # "Cleaned" is so common here that a statement without it still covers most of the question.
     common = [(f"{n}.1", f"The {room} shall be cleaned well.") for n, room in enumerate("hall yard shed roof lane path".split(), start=2)]
     code = small(("1.1", "The refuse chute shall be inspected every 6 months."), *common)
     assert quote(code, "How often must a refuse chute be inspected?")["quotes"][0]["clause"] == "1.1"
-    assert quote(code, "How often must a refuse chute be cleaned?")["status"] == "not_found"
+    assert quote(code, "How often must a refuse chute be cleaned?")["status"] == "unsure"
+
+
+@pytest.mark.parametrize("text", ["The chute shall be cleaned at least once a year.", "The chute shall be cleaned every month."])
+def test_a_frequency_without_a_number_answers_how_often(text):
+    assert quote(small(("1.1", text)), "How often must the chute be cleaned?")["status"] == "found"
+
+
+def test_check_inspect_and_examine_are_the_same_action_and_carried_out_is_none():
+    code = small(("1.1", "A competent person shall check the scaffold every 7 days."))
+    for question in ("How often must a scaffold be inspected?", "How often must a scaffold be examined?"):
+        assert quote(code, question)["status"] == "found"
+    code = small(("1.1", "An inspection of the scaffold is needed every 7 days."))
+    assert quote(code, "How often must an inspection of the scaffold be carried out?")["status"] == "found"
+
+
+def test_how_bright_is_a_kind_of_quantity_and_not_a_missing_word(code):
+    q = quote(code, "How bright must corridors be?")["quotes"][0]
+    assert (q["clause_ref"], marked(q), q["not_in_quote"]) == ("2.3.1", ["at least 80 lux"], [])
 
 
 def test_a_missing_word_for_the_measure_is_no_sign_of_a_bad_match():
@@ -162,15 +209,84 @@ def test_the_clause_that_the_search_ranks_first_wins_a_tie():
 
 
 def test_words_missing_from_the_quote_are_named():
-    code = small(("1.1", "A cooling tower shall stand 5 m from a window."))
-    assert quote(code, "How far must a cooling tower be from a balcony window?")["quotes"][0]["not_in_quote"] == ["balcony"]
+    code = small(("1.1", "A cooling tower shall stand 5 m from a window."), ("2.1", "A balcony shall be dry."))
+    q = quote(code, "How far must a cooling tower be from a balcony window?")["quotes"][0]
+    assert q["not_in_quote"] == ["balcony"] and q["only_around"] == []  # although another clause has the word
+
+
+def test_words_that_stand_only_around_the_sentence_are_named_apart(code):
+    """"Guard rail height": the item about toe boards matches only through the title and the lead-in of the list."""
+    q = quote(code, "guard rail height")["quotes"][0]
+    assert q["clause_ref"] == "5.1.2c." and set(q["only_around"]) == {"guard", "rail"} and "height" not in q["not_in_quote"]
+    q = quote(code, "How wide must the outside stairs of stacked cabins be?")["quotes"][0]
+    assert q["not_in_quote"] == [] and set(q["only_around"]) == {"outside", "stairs", "stacked", "cabins"}
+
+
+def test_the_other_part_of_a_double_question_is_named(code):
+    q = quote(code, "How often must a hoarding be checked and how high must it be?")["quotes"][0]
+    assert q["clause_ref"] == "4.1.4" and q["also_asked"] == [["length"]] and q["not_in_quote"] == ["high"]
+    assert "also asks" in as_text(quote(code, "How often must a hoarding be checked and how high must it be?"))
+    assert quote(code, "How often must a hoarding be checked?")["quotes"][0]["also_asked"] == []
+
+
+@pytest.mark.parametrize("text, heading", [
+    ("Clear width of an exit door", "1 GENERAL > 1.1 Clear width of an exit door"),   # the title of its clause
+    ("Clear width of an exit door for wheelchairs", "")])                             # a title above other statements
+def test_a_title_is_never_an_answer(text, heading):
+    code = small(("1.1", text), ("1.1", "It shall suit the number of people.", [["", text]]), heading=heading)
+    result = quote(code, "Which clear width of an exit door for wheelchairs applies?")
+    assert text not in [s["text"] for q in result["quotes"] + result["closest"] for s in q["sentences"]]
+
+
+def test_a_title_with_a_quantity_can_answer():
+    text = "Provide at least a 600 mm walkway to planter boxes"
+    code = small(("1.1", text), ("1.1", "Show it on the drawings.", [["", text]]))
+    assert quote(code, "How wide must the walkway to planter boxes be?")["quotes"][0]["sentences"][0]["text"] == text
+
+
+@pytest.mark.parametrize("text", ["Figure 3 The width of an exit door", "The width of an exit door shall be as follows:"])
+def test_captions_and_words_that_only_introduce_a_list_are_no_answer(text):
+    assert quote(small(("1.1", text)), "Which width of an exit door applies?")["status"] == "not_found"
+
+
+def test_the_definition_comes_first_when_the_question_asks_what_a_term_means(code):
+    for question in ('What does "hoarding" mean?', "What is a hoarding?", "What is meant by a competent person?"):
+        first = quote(code, question)["quotes"][0]
+        assert first["clause"] == "1.3" and "means" in first["sentences"][0]["text"], question
+
+
+def test_a_question_in_another_script_is_turned_away_not_half_read(code):
+    for question in ("site office 的门要多宽?", "入口门的净宽最少要多少？", "Как широка дверь site office?"):
+        result = quote(code, question)
+        assert (result["status"], result["quotes"], result["closest"]) == ("not_english", [], [])
+    assert quote(code, "Is the entrance door of a site office ≥ 950 mm², 5 µm or ½ m wide?")["status"] != "not_english"
+
+
+def test_a_document_named_in_front_is_the_only_one_searched_and_its_name_is_no_missing_word():
+    door = ("1.1", "A fire door shall be at least 900 mm wide.")
+    code = small(door, titles="Code of Practice for Hospitals 2023")
+    result = quote(code, "Hospitals code: how wide must a fire door be?")
+    assert result["status"] == "found" and result["only_in"] == ["Code of Practice for Hospitals 2023"]
+    assert result["quotes"][0]["cover"] == 1.0 and "Searched only in" in as_text(result)
+    result = quote(code, "Petrol station on our estate: how wide must a fire door be?")  # not the name of a document
+    assert result["only_in"] == [] and "petrol" in [w for q in result["quotes"] + result["closest"] for w in q["not_in_quote"]]
+
+
+def test_a_list_marker_is_shown_only_where_it_is_printed():
+    items = ("1.1", "A fire door shall be at least 900 mm wide.", [["", "Doors:"]], "(b)")
+    question = "How wide must a fire door be?"
+    assert quote(small(items), question)["quotes"][0]["sentences"][0]["mark"] == "(b)"
+    second = small(items, mark_printed=False)  # not the first sentence of the item
+    assert quote(second, question)["quotes"][0]["sentences"][0]["mark"] == "(b) …"
+    assert whole_clause(second, "code", clause="1.1")[0]["mark"] == ""
 
 
 def test_text_that_is_not_printed_in_this_order_is_never_quoted():
     code = small(("1.1", "A fire door shall be at least 900 mm wide."))
     for row in code.statements():
         row["printed"] = False
-    assert quote(code, "How wide must a fire door be?")["status"] == "not_found"
+    result = quote(code, "How wide must a fire door be?")
+    assert (result["quotes"], result["closest"]) == ([], [])
 
 
 @pytest.mark.parametrize("clause, path, shown", [
@@ -210,7 +326,9 @@ def test_plain_text_for_the_command_line(code):
     text = as_text(quote(code, "How wide must the outside stairs of stacked cabins be?"))
     assert "clause 3.1.2c.(2), PDF page 5" in text and "> (2) have a clear width of at least 900 mm." in text
     assert text.endswith(rules.NOTE)
-    assert as_text(quote(code, "How many parking spaces are needed?")) == rules.NOT_FOUND
+    unsure = as_text(quote(code, "How many parking spaces does a site office need?"))
+    assert unsure.startswith(rules.UNSURE) and "   ? " in unsure and "   > " not in unsure
+    assert as_text(quote(code, "Zebra xylophone?")) == rules.NOT_FOUND
 
 
 def test_command_line_on_the_fictional_code(capsys, monkeypatch):
@@ -220,6 +338,14 @@ def test_command_line_on_the_fictional_code(capsys, monkeypatch):
     monkeypatch.setattr(sys, "stdout", io.TextIOWrapper(io.BytesIO(), encoding="ascii"))
     monkeypatch.setattr("fmka.quote.as_text", lambda result: "at least 2 m\u00b2")
     cli.main(["quote", "--demo", "How large must a room be?"])  # no crash on a console without "\u00b2"
+
+
+def test_without_an_index_the_command_line_says_what_to_do(tmp_path, monkeypatch):
+    from fmka import cli, index
+    monkeypatch.setattr(index.Index.__init__, "__defaults__", (tmp_path / "none.duckdb", None))
+    for command in ("quote", "search", "ask"):
+        with pytest.raises(SystemExit, match="fmka.cli fetch, then python -m fmka.cli build"):
+            cli.main([command, "How wide must a door be?"])
 
 
 def test_every_rule_is_a_named_number():

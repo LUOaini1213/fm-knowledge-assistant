@@ -1,12 +1,20 @@
 """Which quantity a question asks for, and where quantities stand in a sentence."""
 import pytest
 
-from fmka.quantity import MEASURED, asked_kinds, find_cells, find_quantities
+from fmka.quantity import MEASURED, asked_kinds, asked_meaning, asked_parts, find_cells, find_quantities
 
 
 @pytest.mark.parametrize("question, kinds", [
     ("How wide must an exit door be?", {"length"}),
-    ("How often must a duct be cleaned?", {"time"}),
+    ("How often must a duct be cleaned?", {"frequency"}),
+    ("How many times a year must a duct be cleaned?", {"frequency"}),
+    ("What is the longest time a pump may take?", {"time"}),
+    ("What is the shortest waiting period after painting?", {"time", "length"}),
+    ("What is the longest ramp allowed?", {"length"}),
+    ("What logging interval is needed?", {"time", "frequency", "length"}),
+    ("What does habitable height mean?", set()),                     # asks for a definition, not for a height
+    ("What is meant by travel distance?", set()),
+    ("What is a safe distance from a window?", {"length"}),          # "What is a ...?" can ask for a quantity
     ("What fire resistance rating do the walls need?", {"time"}),
     ("How many exits does a hall need?", {"count"}),
     ("How many years is the certificate valid?", {"time"}),
@@ -41,6 +49,15 @@ def test_a_quantity_given_in_the_question_is_not_the_asked_one():
     ("of at least 1-hr or ½-hr fire resistance", {"time"}, ["at least 1-hr", "½-hr"]),
     ("at 5-yearly intervals", {"time"}, ["5-yearly"]),
     ("once every 12 months", {"time"}, ["once every 12 months"]),
+    ("tested at least once a year.", {"frequency"}, ["at least once a year"]),
+    ("done two times a year or twice daily", {"frequency"}, ["two times a year", "twice daily"]),
+    ("checked every month and each week", {"frequency"}, ["every month", "each week"]),
+    ("a quarterly check, or 3 times per week", {"frequency"}, ["quarterly", "3 times per week"]),
+    ("at intervals of not more than 3 years", {"frequency"}, ["not more than 3 years"]),
+    ("tested at 1.5 times the pressure for 2 hours", {"frequency"}, []),
+    ("shall close within 90 seconds", {"frequency"}, []),            # a duration is no answer to "how often"
+    ("is done once a year", {"time"}, []),                           # and a frequency none to "how many minutes"
+    ("every day of the week", {"length"}, []),
     ("shall not exceed 200 persons", {"count"}, ["not exceed 200 persons"]),
     ("at least two exits in 3 months", {"count"}, ["at least two"]),
     ("a floor of 5,000 m2 is 20 m long", {"area"}, ["5,000 m2"]),
@@ -61,10 +78,43 @@ def test_find_quantities(text, kinds, found):
     ("51 - 200 | 2 | 1.20m", {"length"}, (), ["1.20m"]),             # the cell with the right unit
     ("51 - 200 | 2 | 1.20m", {"count"}, (), ["2"]),                  # metres cannot answer "how many"
     ("51 - 200 | 2 | 1.20m", set(), (), ["2", "1.20m"]),             # nothing is known about the question
-    ("1:12 | 6000", MEASURED, ("1:12",), ["6000"]),
-    ("6000 | 1:12", MEASURED, ("1:12",), []),                        # what was asked about is not the answer
-    ("Pool | 6 h", {"length"}, (), []),                              # hours cannot answer "how deep"
+    ("1:12 | 6000", {"slope"}, (), ["1:12"]),                        # the first cell, when no other can be meant
+    ("up to 24 m | 45 m", {"length"}, (), ["45 m"]),
+    ("51 - 200 | 45", {"length"}, (), []),                           # may be the answer, but nobody says what 45 is
+    ("51 - 200 | 45", {"frequency"}, (), None),                      # never a bare number
+    ("6000 | 1:12", MEASURED, ("1:12",), None),                      # what was asked about is not the answer
+    ("Pool | 6 h", {"length"}, (), None),                            # hours cannot answer "how deep"
+    ("Fire damper | (Labels issued) | 2. Air leakage test and", {"time"}, (), None),  # a number is not enough
     ("Class A | a wall that is at least 100 mm thick on both sides", {"length"}, (), ["at least 100 mm"]),
 ])
 def test_find_cells(row, kinds, given, found):
-    assert [row[a:b] for a, b in find_cells(row, kinds, given)] == found
+    spans = find_cells(row, kinds, given)
+    assert (None if spans is None else [row[a:b] for a, b in spans]) == found
+
+
+@pytest.mark.parametrize("header, kinds, found", [
+    (["Gradient | Maximum run (mm)"], {"length"}, ["6000"]),
+    (["Gradient | Maximum run (mm)"], {"slope"}, ["1:12"]),           # never the 6000 mm
+    (["Gradient | Number of landings"], {"length"}, None),            # the header says that it is no length
+    (["Gradient | Number of landings"], {"count"}, ["6000"]),
+    (["Gradient | Maximum run | Colour", "of ramp (mm) | contrast"], {"length"}, ["6000"]),  # a header of two lines
+    (["Gradient | Maximum run | Colour", "of ramp | contrast"], {"length"}, []),
+])
+def test_the_column_header_says_what_a_bare_number_is(header, kinds, found):
+    row = "1:12 | 6000"
+    spans = find_cells(row, kinds, (), header)
+    assert (None if spans is None else [row[a:b] for a, b in spans]) == found
+
+
+@pytest.mark.parametrize("question, term", [
+    ("What does habitable height mean?", "habitable height"), ("What does “TGSI” stand for?", "TGSI"),
+    ("What is meant by an atrium?", "an atrium"), ("What is the definition of a storey?", "a storey"),
+    ("What is an atrium?", "atrium"), ("What is a safe distance from a window?", None), ("How wide is an atrium?", None),
+    ("What is the height of an atrium?", None)])
+def test_a_question_for_the_meaning_of_a_term(question, term):
+    assert asked_meaning(question) == term
+
+
+def test_the_parts_of_a_question_that_asks_two_things():
+    assert asked_parts("How often must it be checked and how high must it be?") == [{"frequency"}, {"length"}]
+    assert asked_parts("How wide must it be?") == [{"length"}] and asked_parts("Who checks it?") == []

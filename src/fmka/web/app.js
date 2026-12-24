@@ -4,13 +4,16 @@
 const TEXTS = {
   en: {
     title: "Find the clause",
+    about: "Type a question about a building code. You get the sentence that answers it, with its clause number and page.",
     label: "Your question",
     find: "Find",
     example: "How wide must an exit door be?",
     example_demo: "How wide must the entrance door be?",
     loading: "Loading the documents ...",
     searching: "Searching ...",
-    in_english: "The documents are in English. Please ask in English.",
+    not_english: "The documents are in English. Please ask in English.",
+    asked: "Question: {question}",
+    only_in: "Searched only in: {titles}",
     official: "Searching {n} official documents.",
     keys: "Press / to ask again.",
     documents: "Which ones?",
@@ -19,12 +22,13 @@ const TEXTS = {
     use_official: "Use the official documents",
     no_official: "The official documents are not on this computer yet; the README says how to add them.",
     keywords: "Keyword search only: the search model is not installed.",
-    found: "One clause fits best.",
+    found: "Best match. Read the clause before you use the value.",
     candidates: "{n} clauses fit. Compare them.",
-    not_found: "Not found in these documents.",
-    closest: "Closest clauses. None of them fits well.",
+    unsure: "No clear match. The documents may still cover this. Look at these clauses first, or try other words.",
+    not_found: "Not found in these documents. Try other words.",
+    closest: "The closest sentences. They may not answer your question.",
     clause: "Clause {ref}",
-    no_clause: "No clause number, PDF page {page}",
+    no_clause: "PDF page {page} (clause number not read)",
     copy: "Copy",
     copy_label: "Copy {ref}",
     copied: "Copied",
@@ -35,17 +39,42 @@ const TEXTS = {
     whole_table: "Read the whole table",
     whole_page: "Read the whole page",
     missing: "Check the match. In your question but not in this quote: {words}",
+    around: "Only in the heading or lead-in, not in the quoted sentence: {words}",
+    also: "Your question also asks for something that is not in this quote: {kinds}",
+    or: "or",
+    length: "a length",
+    area: "an area",
+    volume: "a volume",
+    time: "a time",
+    frequency: "a frequency",
+    percent: "a percentage",
+    temperature: "a temperature",
+    pressure: "a pressure",
+    flow: "a flow rate",
+    light: "a lighting level",
+    sound: "a sound level",
+    force: "a weight or force",
+    speed: "a speed",
+    power: "a power",
+    money: "an amount of money",
+    slope: "a slope",
+    count: "a number",
+    number: "a factor",
+    standard: "a standard",
     failed: "That did not work: {why}",
   },
   zh: {
     title: "查条文",
+    about: "输入一个关于建筑规范的问题，页面会给出相关原文、条文编号和页码。",
     label: "你的问题",
     find: "查找",
     example: "How wide must an exit door be?（请用英文提问）",
     example_demo: "How wide must the entrance door be?（请用英文提问）",
     loading: "正在载入文件……",
     searching: "正在查找……",
-    in_english: "文件是英文的，请用英文提问。",
+    not_english: "文件是英文的，请用英文提问。",
+    asked: "问题：{question}",
+    only_in: "只查了这份文件：{titles}",
     official: "在 {n} 份官方文件中查找。",
     keys: "按 / 键可再次提问。",
     documents: "是哪些文件？",
@@ -54,22 +83,45 @@ const TEXTS = {
     use_official: "使用官方文件",
     no_official: "这台电脑上还没有官方文件；添加方法见 README。",
     keywords: "目前只做关键词查找：没有安装检索模型。",
-    found: "有一条条文最符合。",
+    found: "最接近的一条。使用数值前请先读条文。",
     candidates: "有 {n} 条条文符合，请比较。",
-    not_found: "这些文件里没有找到。",
-    closest: "最接近的条文，但都不太符合。",
+    unsure: "没有找到明确符合的条文，但文件里可能仍有相关规定。请先看下面几条，或换个说法再查。",
+    not_found: "这些文件里没有找到。请换个说法再查。",
+    closest: "最接近的几句原文，不一定能回答你的问题。",
     clause: "条文 {ref}",
-    no_clause: "没有条文编号，PDF 第 {page} 页",
+    no_clause: "PDF 第 {page} 页（未读取条文编号）",
     copy: "复制",
     copy_label: "复制 {ref}",
     copied: "已复制",
     open_pdf: "打开 PDF 第 {page} 页",
     no_pdf: "PDF 第 {page} 页（这台电脑上没有该 PDF）",
     note: "条文中的条件和例外仍然适用。",
-    whole_clause: "阅读整条条文",
-    whole_table: "阅读整张表",
-    whole_page: "阅读整页",
-    missing: "请核对是否对题。问题里有、但引文里没有的词：{words}",
+    whole_clause: "查看整条条文",
+    whole_table: "查看整张表",
+    whole_page: "查看整页",
+    missing: "请确认引文说的就是你问的内容。问题里有、引文里没有的词：{words}",
+    around: "只出现在标题或引导语里、不在引文里的词：{words}",
+    also: "你的问题还问了引文里没有的内容：{kinds}",
+    or: "或",
+    length: "长度",
+    area: "面积",
+    volume: "体积",
+    time: "时间",
+    frequency: "多久一次",
+    percent: "百分比",
+    temperature: "温度",
+    pressure: "压力",
+    flow: "流量",
+    light: "照度",
+    sound: "声级",
+    force: "重量或力",
+    speed: "速度",
+    power: "功率",
+    money: "金额",
+    slope: "坡度",
+    count: "数量",
+    number: "系数",
+    standard: "标准",
     failed: "出错了：{why}",
   },
 };
@@ -78,6 +130,8 @@ const corpora = {};        // what the server knows about "official" and "demo"
 let corpus = "official";
 let result = null;
 let message = "loading";   // key of the text in the status line, or an Error
+let latest = 0;            // number of the latest question; an answer to an earlier one is thrown away
+const inStudy = new URLSearchParams(location.search).has("study");  // opened from the timing study: no change of documents
 
 const { t, apply } = interfaceLanguage(TEXTS, () => { showCorpus(); showResult(); });
 
@@ -90,16 +144,19 @@ function showCorpus() {
   const documents = corpora[corpus].documents;
   if (corpus === "demo") line.append(element("strong", {}, t("demo")), " ");
   else line.append(t("official", { n: documents.length }), " ", element("span", { class: "keys" }, t("keys")), " ");
-  if (corpora[other] && corpora[other].ready) {
+  if (inStudy) {
+    // nothing to change
+  } else if (corpora[other] && corpora[other].ready) {
     line.append(element("button", { type: "button", class: "link", onclick: () => useCorpus(other) }, t(`use_${other}`)));
   } else if (corpora[other]) line.append(t("no_official"));
   if (corpus === "official") {
     line.append(element("details", {}, element("summary", {}, t("documents")), element("ul", {},
-      ...documents.map((d) => element("li", {}, `${d.agency}: ${d.title} (${d.edition})`)))));
+      ...documents.map((d) => element("li", {}, `${d.agency}: ${withEdition(d)}`)))));
   }
 }
 
 function useCorpus(name) {
+  latest += 1;  // an answer from the other documents may still be on its way
   corpus = name;
   result = null;
   message = null;
@@ -194,14 +251,23 @@ function placeName(q) {
   return /^\d/.test(q.clause_ref) ? t("clause", { ref: q.clause_ref }) : q.clause_ref;
 }
 
-function card(q) {
+/** What the reader has to check: words or kinds of quantity that the question has and the quoted sentence has not. */
+function checks(q) {
+  const kinds = q.also_asked.map((part) => part.map((kind) => t(kind)).join(` ${t("or")} `)).join("; ");
+  return [kinds ? t("also", { kinds }) : "",
+    q.not_in_quote.length ? t("missing", { words: q.not_in_quote.join(", ") }) : "",
+    q.only_around.length ? t("around", { words: q.only_around.join(", ") }) : ""]
+    .filter((text) => text).map((text) => element("p", { class: "check" }, text));
+}
+
+/** One clause. sure: is it given as an answer, or only as one of the closest? */
+function card(q, sure) {
   return element("li", {},
     quotation(q),
-    element("p", { class: "note" }, t("note")),
-    q.not_in_quote.length ? element("p", { class: "check" }, t("missing", { words: q.not_in_quote.join(", ") })) : null,
+    ...(sure ? [element("p", { class: "note" }, t("note")), ...checks(q)] : []),
     element("p", { class: "where" }, element("strong", { class: "number" }, placeName(q)),
       copyButton(q.clause_ref || `PDF page ${q.page}`), pdfLink(q)),
-    element("p", { class: "small" }, `${q.title} (${q.edition}), ${q.agency}`,
+    element("p", { class: "small" }, `${withEdition(q)}, ${q.agency}`,
       q.heading ? element("span", { class: "path" }, q.heading) : null),
     wholeClause(q));
 }
@@ -212,28 +278,33 @@ function showResult() {
   else if (message) status.textContent = t(message);
   else if (result) status.textContent = t(result.status, { n: result.quotes.length });
   else status.textContent = "";
-  status.className = result && result.status === "not_found" ? "nothing" : "";
-  $("#quotes").replaceChildren(...(result ? result.quotes.map(card) : []));
-  const closest = result && result.closest ? result.closest : [];
+  status.className = result && !result.quotes.length ? "nothing" : "";
+  const only = result && result.only_in.length ? t("only_in", { titles: result.only_in.join("; ") }) : "";
+  $("#asked").textContent = result ? [t("asked", { question: result.question }), only].filter((text) => text).join(" ") : "";
+  $("#quotes").replaceChildren(...(result ? result.quotes.map((q) => card(q, true)) : []));
+  const closest = result ? result.closest : [];
   $("#closest").hidden = !closest.length;
-  $("#closest ul").replaceChildren(...closest.map((q) => element("li", {},
-    element("strong", {}, placeName(q)), " ", pdfLink(q), element("span", { class: "path small" }, q.title))));
+  $("#closest ol").replaceChildren(...closest.map((q) => card(q, false)));
   if (result && corpus === "official" && result.search === "keywords") status.append(" ", t("keywords"));
 }
 
 $("#search").addEventListener("submit", async (event) => {
   event.preventDefault();
   const question = $("#question").value.trim();
+  const mine = ++latest;
   result = null;
-  message = /[a-z]{2}/i.test(question) ? "searching" : "in_english";
+  message = "searching";
   showResult();
-  if (message === "in_english") return;
+  let answer = null;
+  let problem = null;
   try {
-    result = await request("/quote", { question, corpus });
-    message = null;
+    answer = await request("/quote", { question, corpus });
   } catch (error) {
-    message = error;
+    problem = error;
   }
+  if (mine !== latest) return;  // another question was asked, or the documents were changed, in the meantime
+  result = answer;
+  message = problem;
   showResult();
   if (matchMedia("(pointer: coarse)").matches) $("#question").blur();  // hide the keyboard of a phone
   else $("#question").select();
@@ -260,10 +331,12 @@ async function load(name) {
   apply();
   try {
     if (!await load(corpus)) {
+      latest += 1;
       corpus = "demo";
+      message = "loading";
       await load("demo");
     }
-    message = null;
+    if (message === "loading") message = null;  // a question may already have been asked
   } catch (error) {
     message = error;
   }

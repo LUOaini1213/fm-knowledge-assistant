@@ -22,6 +22,7 @@ from pydantic import BaseModel, Field
 from . import __version__, demo, study
 from .answer import ask, llm_client
 from .extract import extract, to_dicts
+from .index import NO_INDEX
 from .quote import quote, whole_clause
 from .search import MODES, search
 
@@ -75,8 +76,7 @@ def corpus(name):
         with _loading:
             return index()
     except Exception as exc:  # no database yet, or another process is rebuilding it
-        raise HTTPException(503, "The official documents are not indexed on this computer. Run: python -m fmka.cli "
-                                 "fetch, then python -m fmka.cli build. The fictional code works without them.") from exc
+        raise HTTPException(503, NO_INDEX) from exc
 
 
 class SearchIn(BaseModel):
@@ -149,7 +149,7 @@ def quote_ep(body: QuoteIn):
         result = quote(corpus(body.corpus), body.question, docs=body.docs)
     except RuntimeError as exc:  # an index from an older version
         raise HTTPException(503, str(exc)) from exc
-    for q in result["quotes"] + result.get("closest", []):
+    for q in result["quotes"] + result["closest"]:
         q["pdf"] = f"/pdf/{body.corpus}/{q['document']}#page={q['page']}"
     return result
 
@@ -178,14 +178,14 @@ def pdf_ep(corpus_name: Literal["official", "demo"], document: str):
 def search_ep(body: SearchIn):
     if body.mode not in MODES:
         raise HTTPException(422, f"mode must be one of {MODES}")
-    ix = index()
+    ix = corpus("official")
     return [{**_ref(ix, i), "score": s, "similarity": sim}
             for i, s, sim in search(ix, body.query, k=body.k, mode=body.mode, docs=body.docs)]
 
 
 @app.post("/ask")
 def ask_ep(body: AskIn):
-    ix = index()
+    ix = corpus("official")
     a = ask(ix, body.question, client=llm_client(), docs=body.docs)
     message = None
     if a.status == "unverified":

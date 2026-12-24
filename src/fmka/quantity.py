@@ -8,7 +8,14 @@ import re
 _NUMBER = r"\d+(?:,\d{3})*(?:\.\d+)?"
 _DIGITS = rf"(?<![\w.:/])(?:{_NUMBER}(?:(?:\s?[-–+]\s?|\s(?:and|or|to)\s){_NUMBER})?|[½¼¾])"  # also "460 to 480"
 _WORDS = r"\b(?:half an?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)"
-_TIME = r"(?:hours?|hrs?|h|minutes?|mins?|seconds?|secs?|years?|yearly|months?|weeks?|days?)\b"
+_TIME = r"(?:hours?|hrs?|h|minutes?|mins?|seconds?|secs?|years?|yearly|months?|monthly|weeks?|weekly|days?)\b"
+_PERIOD = r"(?:hour|day|week|fortnight|month|quarter|year|annum)\b"
+# A frequency without a number of its own: "once a year", "two times per month", "every week", "twice daily". It can answer
+# "how often" but not "how many minutes". A duration ("every 2 weeks", "at intervals of 3 years") answers "how often" only in
+# a sentence about something that is repeated; "closes within 90 seconds" does not.
+_FREQUENCY = (rf"(?:\b(?:once|twice)|(?:{_WORDS}|(?<![\w.])\d+) times?)(?: (?:(?:in )?an?|per|each|every) {_PERIOD}"
+              rf"| (?:daily|weekly|monthly|quarterly|annually|yearly)\b)|\b(?:every|each) {_PERIOD}"
+              r"|\b(?:annually|yearly|half-yearly|quarterly|monthly|fortnightly|weekly|daily|hourly)\b")
 # "Table 4", "Cl.4.2", "Class 1" and "SS 578" are names, not quantities.
 _NOT_A_NAME = "".join(rf"(?<!{w})" for w in ("Table ", "Figure ", "Diagram ", "Class ", "Chapter ", "Part ", "lause ", "lauses ",
                                              "Section ", r"[Cc]l\.", r"[Cc]l\. ", "[A-Z] "))
@@ -16,7 +23,8 @@ UNITS = {
     "length": _DIGITS + r"\s?(?:mm|cm|km|m|millimet(?:re|er)s?|met(?:re|er)s?)\b(?!/)",
     "area": _DIGITS + r"\s?(?:m2|m²|sq ?m|square met(?:re|er)s?)\b",
     "volume": _DIGITS + r"\s?(?:m3|m³|L|litres?|cubic met(?:re|er)s?)\b(?!/)",
-    "time": rf"{_DIGITS}\s?-?\s?{_TIME}|{_WORDS}[ -]{_TIME}|\b(?:annually|yearly|monthly|weekly|daily)\b",
+    "time": rf"{_DIGITS}\s?-?\s?{_TIME}|{_WORDS}[ -]{_TIME}",
+    "frequency": _FREQUENCY,
     "percent": _DIGITS + r"\s?(?:%|per ?cent\b)",
     "temperature": _DIGITS + r"\s?[°º]\s?C\b",
     "pressure": _DIGITS + r"\s?(?:kPa|MPa|Pa|bar|psi|kN/m2|kN/m²)\b",
@@ -35,6 +43,7 @@ UNITS = {
     "standard": r"\b(?:SS|BS|EN|ISO|IEC|ASTM|NFPA|UL|AS|CP)(?:\s(?:EN|ISO|IEC|CP))*\s?[A-Z]?\d[\w.:-]*\w",
 }
 UNITS = {kind: re.compile(pattern) for kind, pattern in UNITS.items()}
+_REPEATED = re.compile(r"\b(?:every|each|once|twice|times (?:an?|per|each|every)|intervals?|frequency|periodic(?:ally)?|(?:\d-|\b)(?:yearly|monthly|weekly))\b", re.I)
 MEASURED = set(UNITS) - {"count", "number", "standard"}  # a number with a unit
 
 _BEFORE = re.compile(
@@ -43,15 +52,18 @@ _BEFORE = re.compile(
     r"|between|above|below|[≥≤><±]=?)\s*$", re.I)
 
 ASKS = [(re.compile(pattern, re.I), set(kinds.split())) for pattern, kinds in (
-    (r"\bhow (?:often|soon|quickly|frequently)|\bhow many (?:years|months|weeks|days|hours|minutes)|\b(?:frequency|duration|"
-     r"validity|valid)\b|\bfire[- ](?:resist|rat)|resistance rating", "time"),
-    (r"\bhow long\b|\b(?:interval|period|length)\b", "time length"),
+    (r"\bhow (?:often|frequently)|\bhow many times\b|\bfrequency\b", "frequency"),
+    (r"\bhow (?:soon|quickly)|\bhow many (?:years|months|weeks|days|hours|minutes)|\b(?:duration|validity|valid)\b|"
+     r"\bfire[- ](?:resist|rat)|resistance rating|\bhow much time\b|"
+     r"\b(?:long|short)est (?:\w+ )?(?:time|period|duration|interval|wait)\b", "time"),
+    (r"\bintervals?\b", "time frequency length"), (r"\bhow long\b|\b(?:period|length)\b", "time length"),
     (r"\bhow (?:wide|high|tall|deep|far|thick|close|near)|\b(?:width|height|depth|distance|clearance|headroom|thickness|"
-     r"spacing|gap|radius|diameter|circle|dimensions?|offset|setback|apart|(?:wid|high|tall|deep|long|short|thick)est)\b", "length"),
+     r"spacing|gap|radius|diameter|circle|dimensions?|offset|setback|apart|(?:wid|high|tall|deep|thick)est|"
+     r"(?:long|short)est(?! (?:\w+ )?(?:time|period|duration|interval|wait)\b))\b", "length"),
     (r"\bhow (?:large|big)|\bhow much (?:floor |clear )?(?:space|area|room)|"
      r"\b(?:what|which|minimum|maximum) (?:\w+ ){0,5}(?:area|size|space)\b", "area length percent"),
     (r"\b(?:percentage|per ?cent|proportion|share|fraction)\b|\bhow much of\b|\bby how much\b", "percent"),
-    (r"\bhow many (?!years|months|weeks|days|hours|minutes)|\bnumber of\b|\boccupant load\b", "count"),
+    (r"\bhow many (?!years|months|weeks|days|hours|minutes|times)|\bnumber of\b|\boccupant load\b", "count"),
     (r"\btemperature|\bhow (?:warm|hot|cold)", "temperature"),
     (r"\bpressure", "pressure"), (r"\bflow", "flow"), (r"\billuminance|\blux\b|\bhow bright|\blighting level", "light"),
     (r"\bhow loud|\bnoise|\bsound level", "sound"), (r"\b(?:gradient|slope|steep(?:est)?)\b", "slope"),
@@ -61,22 +73,43 @@ ASKS = [(re.compile(pattern, re.I), set(kinds.split())) for pattern, kinds in (
     (r"\b(?:which|what)(?: \w+)? standards?\b", "standard"))]
 _SOME_LIMIT = re.compile(r"\b(?:minimum|maximum|least|most|lowest|highest|smallest|largest|shortest|longest|limit|how much)\b", re.I)
 _GIVEN = re.compile(r"\w+ (?:(?:of|is|to|at|over|above|exceeding|more than|up to|a) )*(?:"
-                    + "|".join(UNITS[k].pattern for k in sorted(MEASURED)) + ")")
+                    + "|".join(UNITS[k].pattern for k in sorted(MEASURED - {"frequency"}))
+                    + r"|\b(?:annually|yearly|monthly|weekly|daily)\b)")
 
 
-def asked_kinds(question):
-    """Kinds of quantity that can answer the question; empty when it does not ask for one.
+_MEANING = re.compile(
+    r"\bwhat (?:is|are) meant by (?P<a>.+)|\bwhat (?:do|does) (?P<b>.+?) (?:mean|stand for)\b|"
+    r"\b(?:meaning|definition) of (?P<c>.+)|^\W*what (?:is|are) an? (?P<d>.+)", re.I)
+
+
+def asked_parts(question):
+    """The kinds of quantity asked for, one set for each part of the question: "how wide and how heavy" asks twice.
 
     A quantity that the question gives itself ("a ramp with a gradient of 1:12") is not what it asks for.
     """
     rest = _GIVEN.sub(" ", question)
-    kinds = set().union(*(k for pattern, k in ASKS if pattern.search(rest)))
-    return kinds or (MEASURED if _SOME_LIMIT.search(rest) else set())
+    parts = [k for pattern, k in ASKS if pattern.search(rest)]
+    return parts or ([MEASURED] if _SOME_LIMIT.search(rest) else [])
+
+
+def asked_meaning(question):
+    """"What does habitable height mean?" -> "habitable height". None when the question does not ask what a term means."""
+    m = _MEANING.search(question)
+    if not m or (m["d"] and asked_parts(question)):  # "What is a safe distance ...?" asks for a length
+        return None
+    return next(x for x in m.groupdict().values() if x).strip(" ?.\"'“”‘’")
+
+
+def asked_kinds(question):
+    """Kinds of quantity that can answer the question; empty when it does not ask for one."""
+    return set() if asked_meaning(question) else set().union(*asked_parts(question))
 
 
 def find_quantities(text, kinds):
     """[(start, end)] of the quantities of the given kinds, each with the words that qualify it."""
     spans = []
+    if "frequency" in kinds and _REPEATED.search(text):
+        kinds = kinds | {"time"}
     for start, end in sorted(m.span() for kind in kinds for m in UNITS[kind].finditer(text)):
         if spans and start < spans[-1][1]:
             spans[-1] = (spans[-1][0], max(end, spans[-1][1]))
@@ -86,22 +119,47 @@ def find_quantities(text, kinds):
     return spans
 
 
-def find_cells(row, kinds, given=()):
-    """[(start, end)] of the cells of a table row that can hold the answer: numbers to the right of the row's label.
+_ONLY_A_NUMBER = re.compile(r"[^A-Za-z]*\d[^A-Za-z]*")
 
-    given: numbers from the question; the cell "1:12" is what was asked about, not the answer. In a cell with running
-    text only the quantity is marked.
+
+def _kinds_in_header(header):
+    """Kinds of the numbers under a column header: "Maximum run (mm)" -> length, "Number of exits" -> count."""
+    units = {kind for word in re.findall(r"[^\s(),/]+(?:/\w+)?", header) for kind in MEASURED - {"slope"}
+             if UNITS[kind].fullmatch(f"1 {word}")}
+    return units or set().union(*(kinds for kinds in asked_parts(header) if kinds != MEASURED)) - {"number"}
+
+
+def find_cells(row, kinds, given=(), header=()):
+    """[(start, end)] of the cells of a table row that hold the asked quantity; None when the row cannot answer.
+
+    A cell is marked when it holds a quantity of an asked kind, or a bare number whose column header names such a kind.
+    When the header does not say what a bare number is, the row can answer, but nothing is marked ([]). The first cell is
+    usually the label of the row, so it is marked only if no other cell fits. In a cell with running text only the
+    quantity is marked.
+
+    kinds: empty when the question does not ask for a kind; then every short cell with a number is marked.
+    given: numbers from the question; the cell "1:12" is what was asked about, not the answer.
+    header: the header lines above the row. The last one names the columns if it has as many cells as the row.
     """
-    short, typed, at = [], [], 0
-    for i, cell in enumerate(row.split(" | ")):
+    cells, at = row.split(" | "), 0
+    columns = header[-1].split(" | ") if header else []
+    if len(columns) != len(cells):
+        columns = [""] * len(cells)
+    marked, first, unknown = [], [], []
+    for i, (cell, column) in enumerate(zip(cells, columns)):
         numbers = re.findall(r"\d+(?:[.:]\d+)*", cell.replace(",", ""))
-        if i and numbers and not set(numbers) & set(given):
-            spans = find_quantities(cell, kinds & MEASURED)
-            if kinds and not spans and find_quantities(cell, MEASURED):
-                pass  # "6 h" cannot answer "how deep" or "how many"
-            elif len(cell.split()) <= 5:
-                short.append((at, at + len(cell)))
-                spans = spans and [(0, len(cell))]
-            typed += [(at + a, at + b) for a, b in spans]
+        if numbers and not set(numbers) & set(given):
+            short = len(cell.split()) <= 5
+            spans = find_quantities(cell, kinds) if kinds else [(0, len(cell))] if short else []
+            if kinds and not spans and _ONLY_A_NUMBER.fullmatch(cell) and not find_quantities(cell, MEASURED):
+                named = _kinds_in_header(column) or ({"count"} if "count" in kinds else set())
+                spans = [(0, len(cell))] if named & kinds else []
+                if i and not named and kinds - {"frequency", "slope", "money", "standard"}:  # these are never bare numbers
+                    unknown.append((at, at + len(cell)))
+            elif short and spans:
+                spans = [(0, len(cell))]
+            (marked if i else first).extend((at + a, at + b) for a, b in spans)
         at += len(cell) + 3
-    return typed or short
+    if len(unknown) == 1 and _kinds_in_header(" ".join(header)) & kinds:  # a header set in several lines
+        marked = marked or unknown
+    return marked if marked or not kinds else first or ([] if unknown else None)
