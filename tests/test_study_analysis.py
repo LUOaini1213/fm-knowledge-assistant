@@ -62,6 +62,13 @@ def test_a_quick_wrong_answer_saves_no_time_in_the_second_measure(tmp_path):
     assert result["answers"]["tool"]["right"] == 3 and result["answers"]["tool"]["wrong"] == 2
 
 
+@pytest.mark.parametrize("tool, words", [(60, "40 seconds less with the tool"), (130, "30 seconds more with the tool"), (100, "no difference")])
+def test_the_direction_is_said_in_words(tmp_path, tool, words):
+    take_part(tmp_path, "P1", {"pdf": 100, "tool": tool})
+    lines = study_analysis.in_words(study_analysis.analyse(tmp_path, ten()))
+    assert words in lines[1] and any(line.startswith("If every wrong answer") and words in line for line in lines)
+
+
 def test_practice_questions_and_unfinished_people_do_not_count(tmp_path):
     take_part(tmp_path, "P1", {"pdf": 100, "tool": 50}, {"pa": ("gave_up", "", "")})
     take_part(tmp_path, "P2", {"pdf": 1, "tool": 200}, stop_after=8)

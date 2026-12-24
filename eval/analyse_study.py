@@ -92,6 +92,11 @@ def analyse(folder, questions):
     return result
 
 
+def gap_in_words(gap):
+    """PDFs minus tool, so a positive gap is time saved with the tool."""
+    return "no difference" if abs(gap) < 0.5 else f"{abs(gap):.0f} seconds {'less' if gap > 0 else 'more'} with the tool"
+
+
 def in_words(result):
     """What was found and how little it proves, in plain words."""
     n = len(result["finished"])
@@ -99,17 +104,16 @@ def in_words(result):
     if not n:
         return ["Nobody has finished the study yet. There is nothing to report."] + left
     time, answers, second = result["time"], result["answers"], result["time_wrong_counts_as_cap"]
-    gap = time["mean_difference"]
     lines = [
         f"{n} {'person' if n == 1 else 'people'} finished the study.",
         f"One question took {time['mean']['pdf']:.0f} seconds on average with the PDFs and {time['mean']['tool']:.0f} seconds "
-        f"with the tool: {abs(gap):.0f} seconds {'less' if gap > 0 else 'more'} with the tool.",
+        f"with the tool: {gap_in_words(time['mean_difference'])}.",
         f"{time['faster_with_tool']} of {n} were faster with the tool.",
         *(f"Right answers {name}: {answers[c]['right']} of {answers[c]['questions']} "
           f"(wrong {answers[c]['wrong']}, given up {answers[c]['gave_up']}, out of time {answers[c]['timed_out']})."
           for c, name in (("pdf", "with the PDFs"), ("tool", "with the tool"))),
-        f"If every wrong answer also counts as {study.CAP_SECONDS} seconds, the difference is {second['mean_difference']:.0f} "
-        f"seconds (p = {second['p']:.3f}).",
+        f"If every wrong answer also counts as {study.CAP_SECONDS} seconds: {gap_in_words(second['mean_difference'])} "
+        f"(p = {second['p']:.3f}).",
         f"If the tool made no difference, a gap at least this large would still come up in {time['patterns_as_far']} of the "
         f"{time['patterns']} ways to swap the two halves of each person (p = {time['p']:.3f})."]
     smallest = time["smallest_possible_p"]
