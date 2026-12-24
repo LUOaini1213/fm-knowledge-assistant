@@ -83,6 +83,7 @@ def test_find_quantities(text, kinds, found):
     ("51 - 200 | 45", {"length"}, (), []),                           # may be the answer, but nobody says what 45 is
     ("51 - 200 | 45", {"frequency"}, (), None),                      # never a bare number
     ("6000 | 1:12", MEASURED, ("1:12",), None),                      # what was asked about is not the answer
+    ("Pool | 15%", {"length"}, (), None),
     ("Pool | 6 h", {"length"}, (), None),                            # hours cannot answer "how deep"
     ("Fire damper | (Labels issued) | 2. Air leakage test and", {"time"}, (), None),  # a number is not enough
     ("Class A | a wall that is at least 100 mm thick on both sides", {"length"}, (), ["at least 100 mm"]),

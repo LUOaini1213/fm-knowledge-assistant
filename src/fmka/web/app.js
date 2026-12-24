@@ -254,10 +254,9 @@ function placeName(q) {
 /** What the reader has to check: words or kinds of quantity that the question has and the quoted sentence has not. */
 function checks(q) {
   const kinds = q.also_asked.map((part) => part.map((kind) => t(kind)).join(` ${t("or")} `)).join("; ");
-  return [kinds ? t("also", { kinds }) : "",
-    q.not_in_quote.length ? t("missing", { words: q.not_in_quote.join(", ") }) : "",
-    q.only_around.length ? t("around", { words: q.only_around.join(", ") }) : ""]
-    .filter((text) => text).map((text) => element("p", { class: "check" }, text));
+  const words = (key, list) => (list.length ? t(key, { words: list.join(", ") }) : "");
+  return [["check", kinds ? t("also", { kinds }) : ""], ["check", words("missing", q.not_in_quote)], ["note", words("around", q.only_around)]]
+    .filter(([, text]) => text).map(([style, text]) => element("p", { class: style }, text));
 }
 
 /** One clause. sure: is it given as an answer, or only as one of the closest? */
@@ -280,6 +279,7 @@ function showResult() {
   else status.textContent = "";
   status.className = result && !result.quotes.length ? "nothing" : "";
   const only = result && result.only_in.length ? t("only_in", { titles: result.only_in.join("; ") }) : "";
+  $("#about").hidden = Boolean(result);  // leaves more room for the answer on a phone
   $("#asked").textContent = result ? [t("asked", { question: result.question }), only].filter((text) => text).join(" ") : "";
   $("#quotes").replaceChildren(...(result ? result.quotes.map((q) => card(q, true)) : []));
   const closest = result ? result.closest : [];

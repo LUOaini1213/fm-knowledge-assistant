@@ -233,7 +233,8 @@ def test_the_other_part_of_a_double_question_is_named(code):
     ("Clear width of an exit door", "1 GENERAL > 1.1 Clear width of an exit door"),   # the title of its clause
     ("Clear width of an exit door for wheelchairs", "")])                             # a title above other statements
 def test_a_title_is_never_an_answer(text, heading):
-    code = small(("1.1", text), ("1.1", "It shall suit the number of people.", [["", text]]), heading=heading)
+    lead = [] if heading else [["", text]]
+    code = small(("1.1", text), ("1.1", "It shall suit the number of people.", lead), heading=heading)
     result = quote(code, "Which clear width of an exit door for wheelchairs applies?")
     assert text not in [s["text"] for q in result["quotes"] + result["closest"] for s in q["sentences"]]
 
@@ -268,8 +269,9 @@ def test_a_document_named_in_front_is_the_only_one_searched_and_its_name_is_no_m
     result = quote(code, "Hospitals code: how wide must a fire door be?")
     assert result["status"] == "found" and result["only_in"] == ["Code of Practice for Hospitals 2023"]
     assert result["quotes"][0]["cover"] == 1.0 and "Searched only in" in as_text(result)
-    result = quote(code, "Petrol station on our estate: how wide must a fire door be?")  # not the name of a document
-    assert result["only_in"] == [] and "petrol" in [w for q in result["quotes"] + result["closest"] for w in q["not_in_quote"]]
+    for other in ("Petrol station on our estate", "Hospitals next to petrol stations"):  # not the name of a document
+        result = quote(code, f"{other}: how wide must a fire door be?")
+        assert result["only_in"] == [] and any(w.startswith("petrol") for q in result["quotes"] + result["closest"] for w in q["not_in_quote"])
 
 
 def test_a_list_marker_is_shown_only_where_it_is_printed():

@@ -106,23 +106,65 @@ MUTANTS = [
     ("src/fmka/statements.py", 'text += "" if broken or not text else " "', 'text += "" if not text else " "'),
     ("src/fmka/statements.py", "if NOTE.fullmatch(cells[0]):", "if False:"),
     ("src/fmka/statements.py", "if not (bare(r) in running and", "if not (False and"),
+    # Where a list item ends, what is a chapter, and which markers and lead-ins are printed.
+    ("src/fmka/statements.py", "elif ends_item(item, cells):", "elif False:"),
+    ("src/fmka/statements.py", "return not is_title(first) and not goes_on", "return not goes_on"),
+    ("src/fmka/statements.py", "return not is_title(first) and not goes_on", "return not is_title(first)"),
+    ("src/fmka/statements.py", 'later.cells[0].isdigit() and int(later.cells[0]) > number:', "False:"),
+    ("src/fmka/statements.py", 'return (number, row.cells[1]) if m[1].split(".")[0] == str(number) else None', "return number, row.cells[1]"),
+    ("src/fmka/statements.py", " and not contents(rows)", ""),
+    ("src/fmka/statements.py", "return bool(mark) and _squeeze", "return True or _squeeze"),
+    ("src/fmka/statements.py", 'or mark_is_printed(mark, words, full) else f"{mark} …"', 'or True else f"{mark} …"'),
+    ("src/fmka/statements.py", "             if all(cell in plain or cell in full or", "             if all(True or"),
+    ("src/fmka/statements.py", "if i and CONTINUES.match(text) else []", "if False else []"),
     ("src/fmka/parse.py", "            cur.line_to = n", "            cur.line_to = n + 40"),
     # Quantities: the asked kind, not the given one; the words that qualify a number; cells with another unit.
     ("src/fmka/quantity.py", 'rest = _GIVEN.sub(" ", question)', "rest = question"),
     ("src/fmka/quantity.py", "spans.append((start - len(before[0]) if before else start, end))", "spans.append((start, end))"),
-    ("src/fmka/quantity.py", "if kinds and not spans and find_quantities(cell, MEASURED):", "if False:"),
-    ("src/fmka/quantity.py", "if i and numbers and not set(numbers) & set(given):", "if i and numbers:"),
+    ("src/fmka/quantity.py", " and not find_quantities(cell, MEASURED):", ":"),
+    ("src/fmka/quantity.py", "if numbers and not set(numbers) & set(given):", "if numbers:"),
+    # How often, how long, what a term means, and which table cell holds the answer.
+    ("src/fmka/quantity.py", '    "frequency": _FREQUENCY,', '    "frequency": _FREQUENCY.replace("once|twice", "never"),'),
+    ("src/fmka/quantity.py", 'if "frequency" in kinds and _REPEATED.search(text):', 'if "frequency" in kinds:'),
+    ("src/fmka/quantity.py", 'if "frequency" in kinds and _REPEATED.search(text):', "if False:"),
+    ("src/fmka/quantity.py", 'r"(?:long|short)est(?! (?:\\w+ )?(?:time|period|duration|interval|wait)\\b))\\b", "length"),', 'r"(?:long|short)est)\\b", "length"),'),
+    ("src/fmka/quantity.py", "return set() if asked_meaning(question) else", "return"),
+    ("src/fmka/quantity.py", 'if not m or (m["d"] and asked_parts(question)):', "if not m:"),
+    ("src/fmka/quantity.py", 'named = _kinds_in_header(column) or ({"count"} if "count" in kinds else set())', "named = kinds"),
+    ("src/fmka/quantity.py", "if len(columns) != len(cells):", "if False:"),
+    ("src/fmka/quantity.py", 'if i and not named and kinds - {"frequency", "slope", "money", "standard"}:', "if i and not named:"),
+    ("src/fmka/quantity.py", "(marked if i else first).extend(", "marked.extend("),
+    ("src/fmka/quantity.py", 'if len(unknown) == 1 and _kinds_in_header(" ".join(header)) & kinds:', "if False:"),
     # Quotes: what counts as a match, when to show several, and when to show nothing.
     ("src/fmka/quote.py", "(MIN_COVER if scores.searched[top] else SURE_COVER)", "MIN_COVER"),
     ("src/fmka/quote.py", "(MIN_COVER if scores.searched[top] else SURE_COVER)", "0"),
-    ("src/fmka/quote.py", "if allowed[i] and answer_spans(table.rows[i], kinds, given) is not None:", "if allowed[i]:"),
+    ("src/fmka/quote.py", "ranked = best_statements(lambda i: answer_spans(table.rows[i], kinds, given) is not None", "ranked = best_statements(lambda i: True"),
     ("src/fmka/quote.py", "if scores.score[top] - scores.score[best] <= CLOSE:", "if True:"),
     ("src/fmka/quote.py", "if scores.score[top] - scores.score[best] <= CLOSE:", "if best == top:"),
     ("src/fmka/quote.py", "key=lambda found: -scores.score[found[0]])[:MAX_QUOTES]", "key=lambda found: -scores.score[found[0]])"),
     ("src/fmka/quote.py", "if sum(scores.rarity[t] for t in new) >= SECOND_PART * total:", "if False:"),
     ("src/fmka/quote.py", "if sum(scores.rarity[t] for t in new) >= SECOND_PART * total:", "if True:"),
-    ("src/fmka/quote.py", "if not any(scores.weight_in[t][i] for i in parts)]", "if False]"),
-    ("src/fmka/quote.py", "allowed = allowed & (scores.weight_in[action] > 0)", "pass"),
+    ("src/fmka/quote.py", "and (action is None or scores.weight_in[action][i] > 0))", ")"),
+    # No clear match: sentences shown as unsure, warnings that compare with the sentence itself, honest markers.
+    ("src/fmka/quote.py", "for t in missing if t not in around],", "for t in missing if False],"),
+    ("src/fmka/quote.py", "missing if any(scores.weight_in[t][i] for i in parts)]", "missing if scores.weight_in[t].any()]"),
+    ("src/fmka/quote.py", 'scores.weight_in[t][i] >= WEIGHTS["text"] for i in parts)', "scores.weight_in[t][i] > 0 for i in parts)"),
+    ("src/fmka/quote.py", "if (t not in MEASURE or t in NAMED_MEASURE) and not in_sentence(t)]", "if t not in MEASURE and not in_sentence(t)]"),
+    ("src/fmka/quote.py", "if all(answer_spans(table.rows[i], part, given) is None for i in parts)]", "if False]"),
+    ("src/fmka/quote.py", 'return {**result, "status": "unsure", "message": UNSURE} if ranked else result', "return result"),
+    ("src/fmka/quote.py", "        ranked += [(found[0], found[:1]) for found in best_statements(lambda i: True)", "        ranked += [(found[0], found[:1]) for found in []"),
+    ("src/fmka/quote.py", 's["mark"] if s["mark_printed"] or not s["mark"] else', 's["mark"] if True else'),
+    ("src/fmka/quote.py", '"mark": s["mark"] if s["mark_printed"] else "",', '"mark": s["mark"],'),
+    ("src/fmka/quote.py", "if not is_english_text(question):", "if False:"),
+    ("src/fmka/quote.py", "scores.score += table.defines(set(scores.written))", "pass"),
+    ("src/fmka/quote.py", "named <= title | agencies[doc]]", "named & title]"),
+    ("src/fmka/quote.py", "            return docs, m[2]", "            return docs, question"),
+    ("src/fmka/quote.py", 'if s["text"].endswith(":") and not number or re.match(r"(?:Figure|Diagram|Photo) \\d", s["text"]):', "if False:"),
+    ("src/fmka/quote.py", '(bool(title) and s["text"].startswith(title))', "False"),
+    ("src/fmka/quote.py", 'in introducing and not find_quantities(s["text"], MEASURED)))', "in introducing))"),
+    ("src/fmka/quote.py", 'or ((s["doc_id"], s["clause"], s["text"]) in introducing and', "or (False and"),
+    ("src/fmka/quote.py", 's["mark"] and s["lead"] == first["lead"]', 's["mark"]'),
+    ("src/fmka/quote.py", 'text = _HOW.sub(" ", text.lower().replace(",", ""))', 'text = text.lower().replace(",", "")'),
     ("src/fmka/quote.py", "if low <= float(t) <= high]] = WEIGHTS[\"text\"]", "if False]] = WEIGHTS[\"text\"]"),
     ("src/fmka/quote.py", 'if not s["printed"]:', "if False:"),
     ("src/fmka/quote.py", "if clause[0].isdigit() and not path[0].isdigit() else", "if True else"),
@@ -135,6 +177,16 @@ MUTANTS = [
     # Pages: the fictional code never falls back to the official one, only known PDFs are served, nothing comes from outside.
     ("src/fmka/api.py", 'if name == "demo":', 'if name == "none":'),
     ("src/fmka/api.py", "if source is None or not _pdf(corpus_name, source).is_file():", "if False:"),
+    ("src/fmka/api.py", 'for q in result["quotes"] + result["closest"]:', 'for q in result["quotes"]:'),
+    ("src/fmka/api.py", "#page={q['page']}", "#page={q['page'] + 1}"),
+    ("src/fmka/cli.py", "    except IOException as exc:", "    except ZeroDivisionError as exc:"),
+    ("src/fmka/web/app.js", "if (mine !== latest) return;", ""),
+    ("src/fmka/web/app.js", "latest += 1;  // an answer from", "// an answer from"),
+    ("src/fmka/web/app.js", "closest.map((q) => card(q, false))", "[]"),
+    ("src/fmka/web/app.js", "  if (inStudy) {", "  if (false) {"),
+    ("src/fmka/web/study.js", "&& draft.participant === state.participant", ""),
+    ("src/fmka/web/study.js", 'target: "study-tool"', 'target: "_blank"'),
+    ("src/fmka/web/study.js", "  const nodes = lastOutcome();", "  const nodes = [];"),
     ("src/fmka/api.py", "_PAGE_CSP = (\"default-src 'none'; script-src 'self';", "_PAGE_CSP = (\"default-src *; script-src *;"),
     # Timing study: balanced order, the server's clock, one answer per question, no answer key in the page.
     ("src/fmka/study.py", '(("tool", "A"), ("pdf", "B")),', '(("pdf", "A"), ("tool", "B")),'),
@@ -144,14 +196,28 @@ MUTANTS = [
     ("src/fmka/study.py", "            os.fsync(f.fileno())", "            pass"),
     ("src/fmka/study.py", '{k: step["question"][k] for k in ("id", "question_en", "question_zh")}', 'step["question"]'),
     ("src/fmka/study.py", 'if done and done[-1]["practice"] and not shown:', "if done and not shown:"),
-    ("src/fmka/study.py", 'if self.events and self.events[0]["questions"] != self._fingerprint():', "if False:"),
+    ("src/fmka/study.py", 'if self.events and self.events[0].get("questions") != fingerprint(steps):', "if False:"),
+    ("src/fmka/study.py", 'if k != "accepted_values"}', "}"),
+    ("src/fmka/study.py", 'f.write("\\n" * cut_off + ', "f.write("),
+    ("src/fmka/study.py", "            broken += 1", "            pass"),
+    ("src/fmka/study.py", '"elapsed": round(self.clock() - shown["t"], 1)}', '"elapsed": 0}'),
+    ("src/fmka/study.py", 'out["last"] = done[-1]["outcome"]', 'out["last"] = "answered"'),
+    ("src/fmka/study.py", 'return page == question["pdf_page"] and question["document"] in cited_by_page()', 'return page == question["pdf_page"]'),
+    ("src/fmka/study.py", 'return page == question["pdf_page"] and question["document"] in cited_by_page()', "return False"),
+    ("src/fmka/study.py", 'or (by_page and page is None and number == str(question["pdf_page"]))', ""),
+    ("src/fmka/study.py", "        text = words.sub(short, text)", "        pass"),
     ("src/fmka/study.py", 'elif plain_value(str(r["expected_value"])) not in [plain_value(v) for v in accepted]:', "elif False:"),
-    ("src/fmka/study.py", 'number(typed) == number(question["clause"])', 'number(question["clause"]).startswith(number(typed))'),
+    ("src/fmka/study.py", "return number == right_number or", "return right_number.startswith(number) or"),
     # Analysis: giving up is not fast, the test is two-sided, only finished people and real questions count.
     ("eval/analyse_study.py", '"seconds": event["seconds"] if answered else study.CAP_SECONDS,', '"seconds": event["seconds"],'),
     ("eval/analyse_study.py", "as_far = sum(abs(sum(s * d", "as_far = sum((sum(s * d"),
     ("eval/analyse_study.py", "if len(a) == len(questions)}", "if a}"),
     ("eval/analyse_study.py", 'if event["event"] != "answer" or event["practice"]:', 'if event["event"] != "answer":'),
+    ("eval/analyse_study.py", '"faster_with_tool": sum(d > 0 for d in differences)', '"faster_with_tool": sum(d >= 0 for d in differences)'),
+    ("eval/analyse_study.py", 'a["seconds"] if a["right"] else study.CAP_SECONDS)', 'a["seconds"])'),
+    ("eval/analyse_study.py", "    if other:", "    if False:"),
+    ("eval/analyse_study.py", 'if side(second["mean_difference"]) != side(time["mean_difference"]) else ""', 'if False else ""'),
+    ("eval/analyse_study.py", "'the tool' if first['pdf'] > first['tool'] else 'the PDFs'", "'the PDFs'"),
     # Scorer of the quotes: exact intervals, values with their unit, whole clause numbers, test questions once.
     ("eval/eval_quotes.py", "tail = (1 - level) / 2", "tail = 1 - level"),
     ("eval/eval_quotes.py", "wanted = {v for v in wanted if v[1]} or wanted", 'wanted = {(n, "") for n, _ in wanted}'),
@@ -159,7 +225,15 @@ MUTANTS = [
     ("eval/check_statements.py", "for clause, place in printed - places)", "for clause, place in set())"),
     ("eval/check_readme.py", "            if got != want:", "            if False:"),
     ("eval/check_readme.py", "for p in phrases if p not in flat]", "for p in phrases if False]"),
-    ("eval/eval_quotes.py", 'if args.split == "test" and (scored := sorted(RESULTS.glob("quotes_test*.json"))):', "if False:"),
+    ("eval/eval_quotes.py", "if (again if after_fixes else first).exists():", "if False:"),
+    ("eval/eval_quotes.py", 'if kept_apart & {q["q"] for q in load_questions(None, path)[0]}:', "if False:"),
+    ("eval/eval_quotes.py", 'sum(any(r["closest_right"]) for r in answerable)', 'sum(bool(r["closest_right"]) for r in answerable)'),
+    ("eval/eval_quotes.py", "            if words not in here and words not in run_on:", "            if False:"),
+    ("eval/eval_quotes.py", """if s["mark"] and not s["mark"].endswith("…") and re.sub""", """if False and re.sub"""),
+    ("eval/eval_quotes.py", 'return all(re.sub(r"\\s", "", cell) in before', "return all(True"),
+    ("eval/eval_quotes.py", 'if sources[question["document"]]["numbered"] else', "if True else"),
+    ("eval/eval_quotes.py", "in (0, 1) if page else", "in (-1, 0, 1) if page else"),
+    ("eval/check_statements.py", "if shown.get(n) != {plain(title)}),", "if n not in shown),"),
 ]
 # The tests most likely to catch a defect run first; the whole suite still decides whether a mutant survives.
 FIRST = {"src/fmka/statements.py": "test_statements.py", "src/fmka/parse.py": "test_statements.py",
@@ -170,7 +244,7 @@ FIRST = {"src/fmka/statements.py": "test_statements.py", "src/fmka/parse.py": "t
          "src/fmka/answer.py": "test_core.py", "src/fmka/extract.py": "test_core.py", "src/fmka/retrieval.py": "test_core.py",
          "src/fmka/numeric.py": "test_numeric_verification.py", "src/fmka/classify.py": "test_classification_features.py",
          "src/fmka/index.py": "test_index_publication.py", "src/fmka/search.py": "test_filtered_search.py",
-         "src/fmka/cli.py": "test_public_answers.py"}
+         "src/fmka/cli.py": "test_quote.py", "src/fmka/web/app.js": "test_pages.py", "src/fmka/web/study.js": "test_pages.py"}
 
 class HarnessError(RuntimeError):
     """The run supplies no valid evidence about a mutant."""
@@ -192,6 +266,8 @@ def replacement(root, mutant):
 
 def compile_source(raw, path):
     # Compile without importing the module or creating a .pyc next to product sources.
+    if path.suffix == ".js":  # a page script; only whole, valid statements are changed in the list above
+        return
     try:
         compile(raw, str(path), "exec")
     except (SyntaxError, ValueError) as exc:

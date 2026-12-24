@@ -65,7 +65,7 @@ def test_right_needs_both_the_clause_and_every_value():
 # ---------- counting ----------
 def test_counts_and_exact_intervals():
     rows = [{"answerable": True, "right": r, "highlighted": h, "closest_right": c} for r, h, c in
-            (([True, False], True, []), ([False, True], False, []), ([False], False, []), ([], False, [False, True]))]
+            (([True, False], True, []), ([False, True], False, []), ([False], False, [False]), ([], False, [False, True]))]
     rows += [{"answerable": False, "not_found": True}, {"answerable": False, "not_found": False}]
     counts = ev.count(rows)
     assert {k: (c["k"], c["n"]) for k, c in counts.items()} == {
