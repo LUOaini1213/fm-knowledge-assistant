@@ -54,7 +54,7 @@ class QuestionFileError(ValueError):
 def read_questions(path, documents, per_set=PER_SET, pages=None):
     """Read and check a question file. documents: known ids; pages: {document id: number of PDF pages}, if known."""
     try:
-        rows = json.loads(Path(path).read_text(encoding="utf-8"))
+        rows = json.loads(Path(path).read_text(encoding="utf-8-sig"))  # Windows editors may add a byte order mark
     except OSError as exc:
         raise QuestionFileError([f"{Path(path).parent.name}/{Path(path).name} is missing (format: study/README.md)"]) from exc
     except ValueError as exc:
@@ -79,10 +79,10 @@ def read_questions(path, documents, per_set=PER_SET, pages=None):
             problems.append(f"{name}: accepted_values must contain expected_value")
         if r["set"] not in ("A", "B"):
             problems.append(f"{name}: set must be A or B")
-        if r["document"] not in documents:
-            problems.append(f"{name}: unknown document {r['document']!r}")
-        page = r["pdf_page"]
-        last = (pages or {}).get(r["document"], page)
+        document, page = str(r["document"]), r["pdf_page"]
+        if document not in documents:
+            problems.append(f"{name}: unknown document {document!r}")
+        last = (pages or {}).get(document, page)
         if not isinstance(page, int) or isinstance(page, bool) or page < 1:
             problems.append(f"{name}: pdf_page must be a page number")
         elif page > last:

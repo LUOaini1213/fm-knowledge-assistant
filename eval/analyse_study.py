@@ -133,7 +133,7 @@ def main(argv=None):
     parser.add_argument("--questions", default=study.QUESTIONS)
     parser.add_argument("--out", default=RESULTS)
     args = parser.parse_args(argv)
-    questions = json.loads(Path(args.questions).read_text(encoding="utf-8"))
+    questions = json.loads(Path(args.questions).read_text(encoding="utf-8-sig"))
     result = analyse(args.answers, questions)
     print("\n".join(in_words(result)))
     if not result["finished"]:

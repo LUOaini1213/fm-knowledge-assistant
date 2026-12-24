@@ -35,11 +35,13 @@ def write(tmp_path):
 def test_a_good_file_is_read_in_the_order_of_the_pairs(write):
     rows = read_questions(write(list(reversed(ten()))), {CODE}, pages={CODE: 9})
     assert [r["id"] for r in rows] == ["A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3", "B4", "B5"]
+    assert read_questions(write("\ufeff" + json.dumps(ten())), {CODE}) == rows  # saved with a byte order mark
 
 
 @pytest.mark.parametrize("change, problem", [
     ({"set": "C"}, "set must be A or B"),
     ({"document": "unknown"}, "unknown document"),
+    ({"document": [CODE]}, "document must be text"),
     ({"pdf_page": 0}, "pdf_page must be a page number"),
     ({"pdf_page": "3"}, "pdf_page must be a page number"),
     ({"pdf_page": 99}, "after the last page (9)"),
