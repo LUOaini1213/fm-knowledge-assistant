@@ -48,5 +48,28 @@
   "m12": "n213"
  },
  "same_fact_note": "29 of the 65 questions ask for a fact that a development question asks for too, in other words. Most of these development questions (questions_dev2.jsonl) were written at the same time as the final ones, by another assistant. The reviewer listed the pairs before the scoring. The builder did not see the final questions, but faults that these facts showed were worked on. The other questions are the stricter test.",
- "since_the_scoring": "The answers have been seen, so these are development questions from now on."
+ "since_the_scoring": "The answers have been seen, so these are development questions from now on.",
+ "read_after_the_scoring": {
+  "by": "The assistant that scored the questions read every quote on its page. No engineer did.",
+  "wrong_first_quotes": {
+   "another number that would mislead": [
+    "k10",
+    "k23",
+    "k47"
+   ],
+   "the right number by chance, from a rule about something else": [
+    "k14",
+    "k16"
+   ],
+   "the right clause, but not the answer": [
+    "k05",
+    "k41"
+   ]
+  },
+  "counted_as_right_but_misleading": {
+   "k39": "the marked value belonged to another bullet",
+   "k07": "unsure list: a table row without the row that explains it",
+   "k22": "unsure list: the same numbers, for another type of door"
+  }
+ }
 }

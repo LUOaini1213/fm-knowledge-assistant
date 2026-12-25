@@ -40,13 +40,31 @@ def test_readme_and_docs_match_results():
     (cr.README, "0 of 40 answerable questions got a shown answer", "2 of 40 answerable questions got a shown answer"),
     (cr.README, "found 72% of them in 20 test passages", "found 82% of them in 20 test passages"),
     (cr.README, "and 94% of what it listed was right", "and 99% of what it listed was right"),
-    (cr.README, "The first version was right for 6 of 28", "The first version was right for 4 of 28"),
-    (cr.README, "All 460 passages", "All 469 passages"),
-    (cr.README, "the index is 25 MB", "the index is 12 MB"),
+    (cr.README, "**65 new questions** were", "**66 new questions** were"),
+    (cr.README, "50 have an answer in the documents and 15 do not", "51 have an answer in the documents and 14 do not"),
+    (cr.README, "on 2026-12-25, with the code of commit `afac50f`", "on 2026-12-25, with the code of commit `afac50e`"),
+    (cr.README, "29 of the 65 ask for a fact", "9 of the 65 ask for a fact"),
+    (cr.README, "5 of 16 were wrong", "3 of 16 were wrong"),
+    (cr.README, "sure and right for 5; now for 15 (better for 11, worse for 1)", "sure and right for 5; now for 15 (better for 11, worse for 0)"),
+    (cr.README, "right for 21 instead of 17", "right for 21 instead of 7"),
+    (cr.README, "now give 16 of 50 sure and right and 6 of 50 wrong", "now give 26 of 50 sure and right and 6 of 50 wrong"),
+    (cr.README, "全部 50 道题里，有 28 道", "全部 50 道题里，有 38 道"),
+    (cr.README, "All 455 passages", "All 469 passages"),
+    (cr.README, "The index is 25 MB", "The index is 12 MB"),
+    (cr.README, "the search model (bge-small, 133 MB,", "the search model (bge-small, 13 MB,"),
+    (cr.QUOTED, "**The wrong first quotes:** k05, k10,", "**The wrong first quotes:** k10,"),
+    (cr.QUOTED, "160 of 160 at the scoring and 164 of 164", "160 of 160 at the scoring and 163 of 164"),
+    (cr.QUOTED, "10 such places are left", "No such places are left"),
+    (cr.MATCHING, "missed it: 11 of 16", "just kept it: 11 of 16"),
+    (cr.MATCHING, "1 of 15 questions without an answer got one", "3 of 15 questions without an answer got one"),
+    (cr.MATCHING, "as many wrong ones (18 against 18)", "as many wrong ones (17 against 18)"),
+    (cr.MATCHING, "more than 8 seconds for 26 of the 237 questions", "more than 8 seconds for 6 of the 237 questions"),
+    (cr.STUDY_GUIDE, "for 10 of the 10 questions", "for 9 of the 10 questions"),
+    (cr.STUDY_GUIDE_ZH, "十道题里有 10 道", "十道题里有 9 道"),
     (cr.STUDY_TEXT, "for 10 of the 10 questions", "for 9 of the 10 questions"),
     (cr.README, "explain it in 1 of 8 cases, with six in 1 of 32", "explain it in 1 of 80 cases, with six in 1 of 32"),
     (cr.QUOTED, "11 of 11 in the Fire Code", "11 of 12 in the Fire Code"),
-    (cr.QUOTED, "460 of 460 passages", "459 of 460 passages"),
+    (cr.QUOTED, "455 of 455 passages", "454 of 455 passages"),
     (cr.MATCHING, "everyday answers and", "everyday replies and"),
     (cr.BY_WORDS, "after the fixes for h07.", "after the fixes for none."),
     (cr.BY_WORDS, "closest sentences: h01, h03,", "closest sentences: h01, h02,"),
@@ -93,52 +111,33 @@ def test_once_the_study_has_been_run_the_readme_must_give_its_result(tmp_path, m
 
 
 # ---------- the result of the final questions ----------
-def with_final(tmp_path):
-    """The result files of this project and a made-up result of the final questions."""
+def answers(*right):
+    """Rows of questions with an answer: True for a right first quote, None for a question that the tool was not sure about."""
+    return [{"answerable": True, "right": [] if r is None else [r], "closest_right": []} for r in right] + [{"answerable": False}]
+
+
+def test_versions_are_compared_question_by_question():
+    before, after = answers(True, False, None, None, None, None, True), answers(True, True, True, True, True, True, None)
+    assert cr.paired(before, after, cr.SURE_AND_RIGHT) == (5, 1, 2 * (1 + 6) / 2 ** 6)
+    assert cr.paired(before, before, cr.SURE_AND_RIGHT) == (0, 0, 1.0)
+
+
+def test_the_only_scoring_that_counts_is_not_the_one_after_the_fixes(tmp_path):
+    """The README must give the first scoring as the result, also when a later one is better."""
     results = tmp_path / "results"
     shutil.copytree(cr.RESULTS, results)
-    count = lambda k, n: {"k": k, "n": n, "low": 0.1, "high": 0.9}
-    counts = {m: count(3 + i, 9) for i, m in enumerate(cr.FINAL_TABLE)}
-    (results / "quotes_final.json").write_text(json.dumps({"date": "2026-12-31", "commit": "abcdef1234", "counts": counts, "rows": [{}] * 11}))
-    return results
+    later = json.loads((results / "quotes_final_after_fixes.json").read_text(encoding="utf-8"))
+    (results / "quotes_final.json").write_text(json.dumps(later), encoding="utf-8")
+    with pytest.raises(AssertionError, match="frozen version is not the one that was scored"):
+        cr.check(TEXTS, results)
 
 
-def filled(final):
-    """The README with every empty place filled in from a result."""
-    text = TEXTS[cr.README]
-    if cr.EMPTY not in text:
-        pytest.skip("the README holds the final result; the check itself compares it")
-    lines = text.splitlines()
-    table = [i for i, line in enumerate(lines) if line.startswith("|") and cr.EMPTY in line]
-    for i, measure in zip(table, cr.FINAL_TABLE):
-        k, n, low, high = cr.share(final["counts"][measure])
-        lines[i] = lines[i].replace(cr.EMPTY, f"{k} of {n} ({low}% to {high}%)")
-    rows, n = len(final["rows"]), final["counts"]["first_right"]["n"]
-    right, page = final["counts"]["first_right"]["k"], final["counts"]["right_on_page"]["k"]
-    text = "\n".join(lines)
-    for value in (n, right, page, rows, n, rows - n, final["date"], final["commit"][:7], right, n, page, n):  # in the order of the text
-        text = text.replace(cr.EMPTY, str(value), 1)
-    assert cr.EMPTY not in text
-    return {**TEXTS, cr.README: text}
-
-
-def test_nobody_can_publish_without_the_final_result(tmp_path, monkeypatch, capsys):
-    """The marker and the missing file are both refused; either of them alone is enough."""
-    if cr.final_result(cr.RESULTS) is None:
-        assert cr.main() == 1 and "quotes_final.json is missing" in capsys.readouterr().out
-    results = with_final(tmp_path)
-    marked = {**TEXTS, cr.README: TEXTS[cr.README] + f"\nRight for {cr.EMPTY}."}
-    assert any(cr.EMPTY in error for error in cr.unfinished(marked, results)) and cr.check(marked, results)
-    (results / "quotes_final.json").unlink()
-    assert cr.unfinished({name: "" for name in TEXTS}, results) == [
-        "eval/results/quotes_final.json is missing: the final questions have not been scored"]
-
-
-def test_the_filled_readme_passes_and_a_changed_final_number_does_not(tmp_path):
-    results = with_final(tmp_path)
-    texts = filled(json.loads((results / "quotes_final.json").read_text()))
-    assert cr.check(texts, results) == [] and cr.unfinished(texts, results) == []
-    for old, new in (("| 3 of 9 (10% to 90%) |", "| 4 of 9 (10% to 90%) |"), ("**11 new questions**", "**12 new questions**"), ("`abcdef1`", "`abcdef2`"),
-                     ("正确的原文出现在页面上", "正确的原文都出现在页面上")):
-        assert texts[cr.README].count(old) == 1
-        assert cr.check({**texts, cr.README: texts[cr.README].replace(old, new)}, results), old
+def test_a_changed_limit_after_the_scoring_is_reported(tmp_path):
+    results = tmp_path / "results"
+    shutil.copytree(cr.RESULTS, results)
+    for name in ("quotes_final_after_fixes.json", *(f"quotes_{s}.json" for s in cr.SETS)):
+        later = json.loads((results / name).read_text(encoding="utf-8"))
+        later["rules"]["meaning"]["SURE"] = 1.05
+        (results / name).write_text(json.dumps(later), encoding="utf-8")
+    with pytest.raises(AssertionError, match="changed after the final scoring"):
+        cr.check(TEXTS, results)

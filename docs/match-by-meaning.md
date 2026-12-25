@@ -1,5 +1,9 @@
 # Matching by meaning: plan and comparison
 
+**In short.** Comparing meanings, with a smaller weight for shared words and for the kind of quantity, puts the right sentence first for clearly more questions than words alone. The tool should be sure only when at least 8 of 10 "best matches" are right. The comparison just kept this aim; the final questions, which were scored once afterwards, missed it: 11 of 16. The results of that scoring are in [quoted-answers.md](quoted-answers.md).
+
+The numbers on this page belong to the program as it was before the final scoring (commit `24cf03b`). Faults in the reading of the documents were fixed later. No weight and no limit was changed.
+
 The first version of the quoted answers asked that a statement repeats at least 60% of the words of the question. Questions in everyday words fail that rule: of 28 such questions the first quote was right for 6, and 21 ended in "no clear match". This page plans, compares and reports a second way: compare the meaning of the question with the meaning of every statement.
 
 ## Plan, written on 2026-12-25 before the comparison
@@ -26,9 +30,9 @@ The aim is a tool for questions in everyday words. So every share below is taken
 
 ### Candidates
 
-- **Text that stands for a statement:** (T1) the sentence alone; (T2) title of the clause, lead-in, sentence; (T3) title of the document, titles of the chapter and the clause, lead-in, sentence; (T4) the better of T2 and T3, with every cell of a table row written behind the header of its column.
+- **Text that stands for a statement:** the sentence alone; title of the clause, lead-in and sentence; title of the document, titles of the chapter and the clause, lead-in and sentence; the better of the last two, with every cell of a table row written behind the header of its column.
 - **Text that stands for the question:** the whole question; or the better of the whole question and its last sentence, because people first describe their case and then ask.
-- **Ranking:** (R0) words only, as now; (R1) meaning only; (R2) rank fusion of meaning and words; (R3) a weighted sum of meaning, words, the kind of quantity asked for, and the rank of the clause in the present search.
+- **Ranking:** words only, as now; meaning only; rank fusion of meaning and words (only the two ranks count, not the scores); a weighted sum of meaning, words, the kind of quantity asked for, and the rank of the clause in the present search.
 
 All of them use bge-small-en-v1.5, the model that the project already has. Nothing is downloaded.
 
@@ -84,12 +88,12 @@ Shares in percent, on the questions that were left out when the numbers were cho
 | Rank fusion of meaning and words, with the kind | 15 | 72 | 63 | 80 | 83 | 85 |
 | Weighted sum of meaning, words and kind; without the rule for given quantities | 35 | 77 | 67 | 88 | 85 | 86 |
 | **Weighted sum of meaning, words and kind (chosen)** | 35 | 78 | 68 | 88 | 85 | 86 |
-| The same; vector of the sentence alone (T1) | 35 | 65 | 52 | 78 | 77 | 72 |
-| The same; clause title, lead-in, sentence (T2) | 35 | 78 | 67 | 89 | 84 | 85 |
-| The same; document, all titles, lead-in, sentence (T3) | 35 | 77 | 67 | 88 | 85 | 86 |
+| The same; meaning of the sentence alone | 35 | 65 | 52 | 78 | 77 | 72 |
+| The same; clause title, lead-in, sentence | 35 | 78 | 67 | 89 | 84 | 85 |
+| The same; document, all titles, lead-in, sentence | 35 | 77 | 67 | 88 | 85 | 86 |
 | The same; better of the whole question and its last sentence | 35 | 78 | 68 | 88 | 85 | 86 |
 
-**Chosen:** the weighted sum with 0.4 for the words and 0.1 for the kind. The same two weights came out best on every four sets. Rank fusion is weaker here, because it throws away how much closer one statement is than the next. Meaning alone and words alone miss different questions; together they find clearly more. For the text of a statement the three longer candidates differ by one or two questions. The fullest one was taken, because its table rows can be understood on their own. The last sentence of a question adds nothing. The rank of the clause in the older search (part of R3 in the plan) added nothing in a first run and was dropped, so the page no longer needs that search.
+**Chosen:** the weighted sum with 0.4 for the words and 0.1 for the kind. The same two weights came out best on every four sets. Rank fusion is weaker here, because it throws away how much closer one statement is than the next. Meaning alone and words alone miss different questions; together they find clearly more. For the text of a statement the three longer candidates differ by one or two questions. The fullest one was taken, because its table rows can be understood on their own. The last sentence of a question adds nothing. The rank of the clause in the older search (part of the weighted sum in the plan) added nothing in a first run and was dropped, so the page no longer needs that search.
 
 Items of one list that are nearly as good as the best one form one quote. How near?
 
@@ -139,20 +143,20 @@ By set, each scored with the limit from the other four:
 | Old hidden | 12 of 12 | 4 of 4 | 0 of 8 |
 | Second development | 13 of 19 | 4 of 5 | 3 of 15 |
 
+### What became of the aims
+
+The final questions were scored once, on commit `afac50f`:
+
+- (a) **Missed.** 11 of 16 answers shown as "best match" were right (95% interval 41% to 89%); the aim was at least 8 of 10. The cross-validated 25 of 31 on this page was too good, as feared below.
+- (b) **Met.** 1 of 15 questions without an answer got one; the aim was at most 1 of 5.
+
 ### The language model as chooser
 
-Left out. qwen3.5:4b was asked once for every development question and got the ten best places. This was done before the last corrections to the ranking; its picks are compared with the present ranking. The last way in the table meets the first two conditions, by the narrowest margin: 10 points more right first quotes, and 18 wrong ones against 18. With an earlier state of the ranking it had one wrong quote too many. The third condition does not hold reliably. The model took 6.9 seconds per question on average, but 16.4 seconds in a second run while other programs needed the memory, with no reply within a minute for 7 of 60 questions. It needs 3 to 4 GB of memory for itself. With that much memory to spare, this is the next thing to try. `python eval/try_chooser.py` holds the experiment.
-
-| With the model | Everyday: first quote right, of | Older: first quote right, of | Mean % | First quote wrong | No answer in the documents but one given, of |
-|---|---|---|---|---|---|
-| The ranking alone | 32 of 73 | 88 of 107 | 63 | 18 | 10 of 57 |
-| The model must pick the first place | 41 of 73 | 76 of 107 | 64 | 7 | 3 of 57 |
-| Either is sure, and the model does not say "none" | 47 of 73 | 91 of 107 | 75 | 22 | 8 of 57 |
-| The same, with a limit of its own where the model picks another place | 46 of 73 | 88 of 107 | 73 | 18 | 6 of 57 |
+Left out, and this was a judgement. qwen3.5:4b was asked once for each of the 237 development questions and got the ten best places. By the rule fixed in advance the chooser just qualifies: 10 points more right first quotes (73% against 63%), as many wrong ones (18 against 18), and 6.9 seconds per question on average. We left it out because it needs 3 to 4 GB of memory of its own, took more than 8 seconds for 26 of the 237 questions, and was much slower when other programs needed the memory. The model had been asked before the last corrections to the ranking. With enough memory, this is the next thing to try. The summary is in `eval/results/chooser.json`; the script and the single answers are in commit `afac50f`.
 
 ## What this does not show
 
-- All five sets were seen while the reading of the documents was improved. Leaving one set out protects the weights and the limit, not the changes to the reading. So the numbers on this page are too good. The final questions are the test.
+- All five sets were seen while the reading of the documents was improved. Leaving one set out protects the weights and the limit, not the changes to the reading. So the numbers on this page are too good. The final questions were the test.
 - The questions were written by an AI assistant and not checked by an engineer.
 - 73 everyday questions are few. One question more or less moves a share by more than one percentage point.
 - `python eval/compare_matching.py` repeats the comparison. It needs the index and the search model.
