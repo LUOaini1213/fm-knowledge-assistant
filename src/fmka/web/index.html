@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find the clause</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/web/style.css">
+</head>
+<body>
+<header>
+  <h1 data-t="title"></h1>
+  <button id="language" type="button"></button>
+</header>
+<main>
+  <p id="about" class="small" data-t="about"></p>
+  <form id="search" role="search">
+    <label for="question" data-t="label"></label>
+    <div class="bar">
+      <input id="question" type="search" maxlength="500" autocomplete="off" autofocus required minlength="3">
+      <button type="submit" data-t="find"></button>
+    </div>
+  </form>
+  <p id="corpus" class="small"></p>
+  <p id="asked" class="small"></p>
+  <p id="status" role="status" tabindex="-1"></p>
+  <ol id="quotes" class="cards"></ol>
+  <ol id="closest" class="cards"></ol>
+</main>
+<script src="/web/common.js"></script>
+<script src="/web/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+[
+ {
+  "id": "practice-A",
+  "set": "A",
+  "pair": 1,
+  "question_en": "How wide must the entrance door of a site office be at least?",
+  "question_zh": "工地办公室入口门的净宽至少是多少？",
+  "expected_value": "950 mm",
+  "accepted_values": ["950 mm", "950", "0.95 m", "95 cm"],
+  "clause": "2.2.1",
+  "document": "fictional_site_code",
+  "pdf_page": 3
+ },
+ {
+  "id": "practice-B",
+  "set": "B",
+  "pair": 1,
+  "question_en": "How often must portable electrical equipment in a site office be checked?",
+  "question_zh": "工地办公室里的移动式电气设备要多久检查一次？",
+  "expected_value": "4 months",
+  "accepted_values": ["4 months", "4 month", "four months", "4", "4个月", "每4个月", "四个月", "每四个月"],
+  "clause": "2.3.3",
+  "document": "fictional_site_code",
+  "pdf_page": 4
+ }
+]

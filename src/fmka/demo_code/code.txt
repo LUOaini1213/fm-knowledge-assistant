@@ -1,0 +1,108 @@
+# GENERAL
+1.1 Purpose
+This code is fictional. It was written to test a search tool. No authority has issued it, and it must not be used to design, build or check anything.
+1.2 Scope
+The code covers site offices, hoardings, scaffolds and shallow excavations on an imaginary building site.
+1.3 Terms
+a. "Site office" means a cabin or container that is used for desk work during construction.
+b. "Hoarding" means a fence of solid panels around the site.
+c. "Competent person" means a person whom the site manager has named in writing for the task.
+# SITE OFFICES
+2.1 PLANNING
+2.1.1 Location
+A site office shall stand at least 8 m away from the edge of an open excavation. The distance may be reduced to 5 m if the excavation is supported on all sides.
+2.1.2 Floor area
+The floor area of a site office shall be not less than 5 m2 for each person who works there.
+2.1.3 Room height
+The clear height from floor to ceiling shall be at least 2.5 m. Ducts and lamps may hang down to 2.2 m above the floor.
+2.2 ACCESS
+2.2.1 Entrance door
+The clear width of the entrance door of a site office shall be not less than 950 mm.
+Exception: the door of a store room that is used by one person may have a clear width of 750 mm.
+2.2.2 Steps
+Steps to a site office shall comply with all of the following:
+a. the rise of each step shall be not more than 180 mm;
+b. the tread shall be at least 260 mm deep;
+c. a handrail shall be provided where there are more than three steps; and
+d. the landing at the top shall be at least 1.2 m long.
+2.2.3 Exits
+The number of exits and the travel distance to an exit shall be as given in Table 2.2A.
+TABLE 2.2A : EXITS OF SITE OFFICES
+| People in the office | Number of exits | Travel distance
+| 1 - 20 | 1 | 15 m
+| 21 - 60 | 2 | 25 m
+| 61 - 120 | 3 | 30 m
+2.3 SERVICES
+2.3.1 Lighting
+Desks shall be lit to at least 400 lux. Corridors and stairs shall be lit to at least 80 lux.
+2.3.2 Fresh air
+Windows that open shall have a total area of at least 6% of the floor area. Where the windows cannot open, a fan shall supply at least 9 L/s of fresh air for each person.
+2.3.3 Electrical checks
+A competent person shall check portable electrical equipment every 4 months. Distribution boards shall be checked every month.
+2.3.4 Drinking water
+At least one drinking water point shall be provided for every 40 persons. It shall be within 50 m of the site office.
+# FIRE SAFETY
+3.1 SITE OFFICES
+3.1.1 Fire extinguishers
+At least one 6 kg dry powder extinguisher shall be provided for every 120 m2 of floor area. No person shall have to walk more than 18 m to reach an extinguisher.
+3.1.2 Stacked cabins
+a. Height
+  Cabins may be stacked up to three storeys high.
+b. Fire separation
+  The floor between two stacked cabins shall have a fire resistance of at least 45 minutes.
+c. Outside stairs
+  Each upper storey shall have two outside stairs, which shall:
+(1) stand at opposite ends of the building; and
+(2) have a clear width of at least 900 mm.
+3.1.3 Hot work
+Welding and cutting shall not take place within 12 m of a site office. A fire watch shall stay for 60 minutes after the work ends.
+3.2 STORAGE
+3.2.1 Gas cylinders
+Gas cylinders shall be stored upright in the open air, at least 6 m from any cabin. Not more than 10 cylinders shall be kept in one store.
+# HOARDINGS
+4.1 HOARDINGS ALONG ROADS
+4.1.1 Height
+A hoarding along a public road shall be at least 2.2 m high.
+4.1.2 Wind
+A hoarding shall be designed for a wind speed of 22 m/s. Its posts shall be not more than 2.4 m apart.
+4.1.3 Gates
+A vehicle gate in a hoarding shall be at least 4.5 m wide and shall open towards the site.
+4.1.4 Checks
+A competent person shall check every hoarding once every 2 weeks, and again after a wind faster than 17 m/s.
+# SCAFFOLDS
+5.1 WORKING PLATFORMS
+5.1.1 Platform width
+A working platform shall be at least 650 mm wide. Where materials are stored on the platform, it shall be at least 1.1 m wide.
+5.1.2 Guard rails
+Guard rails and toe boards shall comply with the following:
+a. the top guard rail shall be between 1.0 m and 1.15 m above the platform;
+b. the gap between the top guard rail and the middle rail shall be not more than 480 mm; and
+c. toe boards shall be at least 140 mm high.
+5.1.3 Loads
+Working platforms shall be designed for the loads in Table 5.1A.
+TABLE 5.1A : DESIGN LOADS OF WORKING PLATFORMS
+| Class | Use | Design load
+| Light | Inspection and painting | 1.5 kPa
+| Medium | Brickwork and plastering | 2.5 kPa
+| Heavy | Stone and masonry | 3.5 kPa
+5.1.4 Ties
+Scaffold ties shall be not more than 4 m apart in height and not more than 6 m apart along the scaffold.
+5.1.5 Checks
+A competent person shall check a scaffold:
+a. before it is used for the first time;
+b. every 7 days while it is in use; and
+c. after heavy rain or a strong wind.
+# EXCAVATIONS
+6.1 SHALLOW EXCAVATIONS
+6.1.1 Support
+The sides of an excavation deeper than 1.4 m shall be supported, or cut back to a slope not steeper than 1:1.5.
+6.1.2 Barriers
+A barrier at least 1 m high shall stand not less than 600 mm from the edge of the excavation.
+6.1.3 Ladders
+A ladder shall be provided within 8 m of every person in the excavation. It shall reach at least 1 m above the ground.
+6.1.4 Stored soil
+Soil shall be stored at least 1.2 m from the edge of the excavation. A heap of soil shall be not more than 2 m high.
+# AMENDMENTS
+| Clause | Date | Clause before amendment
+| 2.2.1 | 1 Mar 2026 | The clear width of the entrance door of a site office shall be not less than 800 mm.
+| 4.1.1 | 1 Mar 2026 | A hoarding along a public road shall be at least 1.8 m high.

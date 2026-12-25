@@ -1,0 +1,15 @@
+{
+ "date": "2026-12-25",
+ "commit": "7bb63e88ad891b73f49d80b6369ac79021d7d930",
+ "processor": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+ "threads": 8,
+ "minutes": 8.6,
+ "minutes_for_vectors": 7.3,
+ "megabytes": 25,
+ "most_memory_gb": 1.9,
+ "statements": 16543,
+ "start_seconds": 18,
+ "start_memory_gb": 1.0,
+ "model_megabytes": 133,
+ "pdf_megabytes": 38
+}

@@ -1,0 +1,1077 @@
+{
+ "date": "2026-12-25",
+ "commit": "7bb63e88ad891b73f49d80b6369ac79021d7d930",
+ "questions_sha256": "1b0c22eb667991e3d7490835099bff8908de3ff0fbdfdf81e5aacac5fc577223",
+ "search": "meaning",
+ "rules": {
+  "words": {
+   "WEIGHTS": {
+    "text": 1.0,
+    "lead": 0.8,
+    "heading": 0.6,
+    "title": 0.5
+   },
+   "SEARCH_BONUS": 0.15,
+   "QUANTITY_BONUS": 0.1,
+   "CLAUSES_SEARCHED": 8,
+   "MIN_COVER": 0.6,
+   "SURE_COVER": 0.85,
+   "CLOSE": 0.25,
+   "MAX_QUOTES": 3,
+   "SECOND_PART": 0.12
+  },
+  "meaning": {
+   "WORDS": 0.4,
+   "KIND": 0.1,
+   "CLOSE": 0.03,
+   "LEAD": 2.0,
+   "SURE": 0.97,
+   "MAX_ITEMS": 3
+  }
+ },
+ "counts": {
+  "first_right": {
+   "k": 16,
+   "n": 28,
+   "low": 0.372,
+   "high": 0.755
+  },
+  "first_three_right": {
+   "k": 16,
+   "n": 28,
+   "low": 0.372,
+   "high": 0.755
+  },
+  "first_clause_right": {
+   "k": 16,
+   "n": 28,
+   "low": 0.372,
+   "high": 0.755
+  },
+  "wrong_first": {
+   "k": 0,
+   "n": 28,
+   "low": 0.0,
+   "high": 0.123
+  },
+  "right_value_highlighted": {
+   "k": 8,
+   "n": 28,
+   "low": 0.132,
+   "high": 0.487
+  },
+  "nothing_shown": {
+   "k": 12,
+   "n": 28,
+   "low": 0.245,
+   "high": 0.628
+  },
+  "only_among_closest": {
+   "k": 7,
+   "n": 28,
+   "low": 0.107,
+   "high": 0.449
+  },
+  "top_sentence_right": {
+   "k": 22,
+   "n": 28,
+   "low": 0.59,
+   "high": 0.917
+  },
+  "top_clause_right": {
+   "k": 23,
+   "n": 28,
+   "low": 0.631,
+   "high": 0.939
+  },
+  "right_on_page": {
+   "k": 23,
+   "n": 28,
+   "low": 0.631,
+   "high": 0.939
+  },
+  "best_match_right": {
+   "k": 12,
+   "n": 12,
+   "low": 0.735,
+   "high": 1.0
+  },
+  "correct_not_found": {
+   "k": 7,
+   "n": 8,
+   "low": 0.473,
+   "high": 0.997
+  }
+ },
+ "word_for_word": {
+  "k": 80,
+  "n": 80
+ },
+ "rows": [
+  {
+   "id": "h01",
+   "status": "found",
+   "confidence": 1.306,
+   "cover": 0.521,
+   "shown": [
+    {
+     "document": "firecode2023",
+     "clause": "9.9.4d.(2)",
+     "page": 221
+    }
+   ],
+   "closest": [],
+   "answerable": true,
+   "right": [
+    true
+   ],
+   "closest_right": [],
+   "first_clause_right": true,
+   "highlighted": true
+  },
+  {
+   "id": "h02",
+   "status": "found",
+   "confidence": 1.378,
+   "cover": 0.66,
+   "shown": [
+    {
+     "document": "firecode2023",
+     "clause": "4.2.2i.(3)",
+     "page": 114
+    }
+   ],
+   "closest": [],
+   "answerable": true,
+   "right": [
+    true
+   ],
+   "closest_right": [],
+   "first_clause_right": true,
+   "highlighted": true
+  },
+  {
+   "id": "h03",
+   "status": "found",
+   "confidence": 1.19,
+   "cover": 0.361,
+   "shown": [
+    {
+     "document": "firecode2023",
+     "clause": "9.6.2s.(9)",
+     "page": 195
+    }
+   ],
+   "closest": [],
+   "answerable": true,
+   "right": [
+    true
+   ],
+   "closest_right": [],
+   "first_clause_right": true,
+   "highlighted": true
+  },
+  {
+   "id": "h04",
+   "status": "unsure",
+   "confidence": 0.9,
+   "cover": 0.464,
+   "shown": [],
+   "closest": [
+    {
+     "document": "firecode2023",
+     "clause": "9.9.7f.(5)",
+     "page": 222
+    },
+    {
+     "document": "firecode2023",
+     "clause": "9.9.7f.(5)",
+     "page": 222
+    },
+    {
+     "document": "firecode2023",
+     "clause": "9.3.2b.(6)(a)",
+     "page": 186
+    }
+   ],
+   "answerable": true,
+   "right": [],
+   "closest_right": [
+    false,
+    false,
+    false
+   ],
+   "first_clause_right": false,
+   "highlighted": false
+  },
+  {
+   "id": "h05",
+   "status": "found",
+   "confidence": 1.094,
+   "cover": 0.451,
+   "shown": [
+    {
+     "document": "firecode2023",
+     "clause": "6.7.1d.(3), (4)",
+     "page": 146
+    }
+   ],
+   "closest": [],
+   "answerable": true,
+   "right": [
+    true
+   ],
+   "closest_right": [],
+   "first_clause_right": true,
+   "highlighted": false
+  },
+  {
+   "id": "h06",
+   "status": "unsure",
+   "confidence": 0.787,
+   "cover": 0.228,
+   "shown": [],
+   "closest": [
+    {
+     "document": "firecode2023",
+     "clause": "2.3.9h.(2)(e)(ii)",
+     "page": 41
+    },
+    {
+     "document": "firecode2023",
+     "clause": "2.3.2c.(5)",
+     "page": 38
+    },
+    {
+     "document": "firecode2023",
+     "clause": "2.3.9h.(2)(b)",
+     "page": 41
+    }
+   ],
+   "answerable": true,
+   "right": [],
+   "closest_right": [
+    false,
+    false,
+    false
+   ],
+   "first_clause_right": false,
+   "highlighted": false
+  },
+  {
+   "id": "h07",
+   "status": "unsure",
+   "confidence": 0.836,
+   "cover": 0.478,
+   "shown": [],
+   "closest": [
+    {
+     "document": "accessibility2025",
+     "clause": "4.7.3.1(b)",
+     "page": 50
+    },
+    {
+     "document": "firecode2023",
+     "clause": "2.3.12b.(2)",
+     "page": 42
+    },
+    {
+     "document": "firecode2023",
+     "clause": "2.3.12c.",
+     "page": 42
+    }
+   ],
+   "answerable": true,
+   "right": [],
+   "closest_right": [
+    true,
+    false,
+    false
+   ],
+   "first_clause_right": true,
+   "highlighted": false
+  },
+  {
+   "id": "h08",
+   "status": "unsure",
+   "confidence": 0.922,
+   "cover": 0.344,
+   "shown": [],
+   "closest": [
+    {
+     "document": "accessibility2025",
+     "clause": "4.2.5.1",
+     "page": 35
+    },
+    {
+     "document": "accessibility2025",
+     "clause": "3.2.4(a)",
+     "page": 24
+    },
+    {
+     "document": "accessibility2025",
+     "clause": "4.2.4.2",
+     "page": 35
+    }
+   ],
+   "answerable": true,
+   "right": [],
+   "closest_right": [
+    false,
+    false,
+    false
+   ],
+   "first_clause_right": false,
+   "highlighted": false
+  },
+  {
+   "id": "h09",
+   "status": "unsure",
+   "confidence": 0.73,
+   "cover": 0.385,
+   "shown": [],
+   "closest": [
+    {
+     "document": "accessibility2025",
+     "clause": "4.7.3.1",
+     "page": 50
+    },
+    {
+     "document": "accessibility2025",
+     "clause": "4.7.1.1",
+     "page": 50
+    },
+    {
+     "document": "accessibility2025",
+     "clause": "4.7",
+     "page": 49
+    }
+   ],
+   "answerable": true,
+   "right": [],
+   "closest_right": [
+    false,
+    false,
+    false
+   ],
+   "first_clause_right": false,
+   "highlighted": false
+  },
+  {
+   "id": "h10",
+   "status": "found",
+   "confidence": 1.786,
+   "cover": 0.851,
+   "shown": [
+    {
+     "document": "copeh2024",
+     "clause": "1.9(a), (b)",
+     "page": 13
+    }
+   ],
+   "closest": [],
+   "answerable": true,
+   "right": [
+    true
+   ],
+   "closest_right": [],
+   "first_clause_right": true,
+   "highlighted": true
+  },
+  {
+   "id": "h11",
+   "status": "candidates",
+   "confidence": 1.129,
+   "cover": 0.571,
+   "shown": [
+    {
+     "document": "copeh2024",
+     "clause": "5.2.1(h)",
+     "page": 26
+    },
+    {
+     "document": "copeh2024",
+     "clause": "5.2.1(h)",
+     "page": 26
+    }
+   ],
+   "closest": [],
+   "answerable": true,
+   "right": [
+    true,
+    false
+   ],
+   "closest_right": [],
+   "first_clause_right": true,
+   "highlighted": true
+  },
+  {
+   "id": "h12",
+   "status": "found",
+   "confidence": 1.385,
+   "cover": 0.675,
+   "shown": [
+    {
+     "document": "copeh2024",
+     "clause": "1.6",
+     "page": 11
+    }
+   ],
+   "closest": [],
+   "answerable": true,
+   "right": [
+    true
+   ],
+   "closest_right": [],
+   "first_clause_right": true,
+   "highlighted": false
+  },
+  {
+   "id": "h13",
+   "status": "found",
+   "confidence": 1.316,
+   "cover": 0.772,
+   "shown": [
+    {
+     "document": "copeh2024",
+     "clause": "2.4.4(c)",
+     "page": 19
+    }
+   ],
+   "closest": [],
+   "answerable": true,
+   "right": [
+    true
+   ],
+   "closest_right": [],
+   "first_clause_right": true,
+   "highlighted": false
+  },
+  {
+   "id": "h14",
+   "status": "unsure",
+   "confidence": 0.901,
+   "cover": 0.279,
+   "shown": [],
+   "closest": [
+    {
+     "document": "psi_engineer2024",
+     "clause": "4.3.1(f)",
+     "page": 9
+    },
+    {
+     "document": "psi_engineer2024",
+     "clause": "4.3.1(d), (e)",
+     "page": 8
+    },
+    {
+     "document": "psi_engineer2024",
+     "clause": "4.3.2(e)",
+     "page": 9
+    }
+   ],
+   "answerable": true,
+   "right": [],
+   "closest_right": [
+    true,
+    false,
+    false
+   ],
+   "first_clause_right": true,
+   "highlighted": false
+  },
+  {
+   "id": "h15",
+   "status": "unsure",
+   "confidence": 0.841,
+   "cover": 0.343,
+   "shown": [],
+   "closest": [
+    {
+     "document": "psi_engineer2024",
+     "clause": "4.3.2(c)",
+     "page": 9
+    },
+    {
+     "document": "gm_maintainability_eb",
+     "clause": null,
+     "page": 80
+    },
+    {
+     "document": "psi_engineer2024",
+     "clause": "4.3.2(d)",
+     "page": 9
+    }
+   ],
+   "answerable": true,
+   "right": [],
+   "closest_right": [
+    false,
+    false,
+    false
+   ],
+   "first_clause_right": true,
+   "highlighted": false
+  },
+  {
+   "id": "h16",
+   "status": "found",
+   "confidence": 1.363,
+   "cover": 0.706,
+   "shown": [
+    {
+     "document": "psi_engineer2024",
+     "clause": "Annex C, item 4)",
+     "page": 23
+    }
+   ],
+   "closest": [],
+   "answerable": true,
+   "right": [
+    true
+   ],
+   "closest_right": [],
+   "first_clause_right": true,
+   "highlighted": true
+  },
+  {
+   "id": "h17",
+   "status": "found",
+   "confidence": 1.007,
+   "cover": 0.603,
+   "shown": [
+    {
+     "document": "psi_engineer2024",
+     "clause": "6.3",
+     "page": 16
+    }
+   ],
+   "closest": [],
+   "answerable": true,
+   "right": [
+    true
+   ],
+   "closest_right": [],
+   "first_clause_right": true,
+   "highlighted": false
+  },
+  {
+   "id": "h18",
+   "status": "unsure",
+   "confidence": 0.897,
+   "cover": 0.251,
+   "shown": [],
+   "closest": [
+    {
+     "document": "gm_maintainability_eb",
+     "clause": null,
+     "page": 102
+    },
+    {
+     "document": "gm_maintainability_eb",
+     "clause": null,
+     "page": 102
+    },
+    {
+     "document": "gm_maintainability_eb",
+     "clause": null,
+     "page": 103
+    }
+   ],
+   "answerable": true,
+   "right": [],
+   "closest_right": [
+    true,
+    false,
+    false
+   ],
+   "first_clause_right": true,
+   "highlighted": false
+  },
+  {
+   "id": "h19",
+   "status": "unsure",
+   "confidence": 0.695,
+   "cover": 0.247,
+   "shown": [],
+   "closest": [
+    {
+     "document": "psi_owner2024",
+     "clause": null,
+     "page": 2
+    },
+    {
+     "document": "psi_owner2024",
+     "clause": null,
+     "page": 2
+    },
+    {
+     "document": "gm_maintainability_eb",
+     "clause": null,
+     "page": 186
+    }
+   ],
+   "answerable": true,
+   "right": [],
+   "closest_right": [
+    false,
+    false,
+    true
+   ],
+   "first_clause_right": false,
+   "highlighted": false
+  },
+  {
+   "id": "h20",
+   "status": "found",
+   "confidence": 1.349,
+   "cover": 0.576,
+   "shown": [
+    {
+     "document": "gm_maintainability_eb",
+     "clause": null,
+     "page": 143
+    }
+   ],
+   "closest": [],
+   "answerable": true,
+   "right": [
+    true
+   ],
+   "closest_right": [],
+   "first_clause_right": true,
+   "highlighted": false
+  },
+  {
+   "id": "h21",
+   "status": "unsure",
+   "confidence": 0.937,
+   "cover": 0.316,
+   "shown": [],
+   "closest": [
+    {
+     "document": "gm_maintainability_eb",
+     "clause": null,
+     "page": 7
+    },
+    {
+     "document": "gm_maintainability_eb",
+     "clause": null,
+     "page": 169
+    },
+    {
+     "document": "gm_maintainability_eb",
+     "clause": null,
+     "page": 7
+    }
+   ],
+   "answerable": true,
+   "right": [],
+   "closest_right": [
+    true,
+    false,
+    false
+   ],
+   "first_clause_right": true,
+   "highlighted": false
+  },
+  {
+   "id": "h22",
+   "status": "found",
+   "confidence": 1.487,
+   "cover": 0.613,
+   "shown": [
+    {
+     "document": "gm_energy",
+     "clause": null,
+     "page": 17
+    }
+   ],
+   "closest": [],
+   "answerable": true,
+   "right": [
+    true
+   ],
+   "closest_right": [],
+   "first_clause_right": true,
+   "highlighted": true
+  },
+  {
+   "id": "h23",
+   "status": "found",
+   "confidence": 1.175,
+   "cover": 0.532,
+   "shown": [
+    {
+     "document": "gm_energy",
+     "clause": null,
+     "page": 15
+    }
+   ],
+   "closest": [],
+   "answerable": true,
+   "right": [
+    true
+   ],
+   "closest_right": [],
+   "first_clause_right": true,
+   "highlighted": false
+  },
+  {
+   "id": "h24",
+   "status": "candidates",
+   "confidence": 1.265,
+   "cover": 0.317,
+   "shown": [
+    {
+     "document": "gm_energy",
+     "clause": null,
+     "page": 48
+    },
+    {
+     "document": "gm_energy",
+     "clause": null,
+     "page": 48
+    },
+    {
+     "document": "gm_energy",
+     "clause": null,
+     "page": 48
+    }
+   ],
+   "closest": [],
+   "answerable": true,
+   "right": [
+    true,
+    false,
+    false
+   ],
+   "closest_right": [],
+   "first_clause_right": true,
+   "highlighted": false
+  },
+  {
+   "id": "h25",
+   "status": "candidates",
+   "confidence": 1.193,
+   "cover": 0.44,
+   "shown": [
+    {
+     "document": "lift_obc2024",
+     "clause": null,
+     "page": 8
+    },
+    {
+     "document": "lift_obc2024",
+     "clause": null,
+     "page": 8
+    }
+   ],
+   "closest": [],
+   "answerable": true,
+   "right": [
+    true,
+    true
+   ],
+   "closest_right": [],
+   "first_clause_right": true,
+   "highlighted": true
+  },
+  {
+   "id": "h26",
+   "status": "unsure",
+   "confidence": 0.952,
+   "cover": 0.22,
+   "shown": [],
+   "closest": [
+    {
+     "document": "lift_obc2024",
+     "clause": null,
+     "page": 16
+    },
+    {
+     "document": "lift_obc2024",
+     "clause": null,
+     "page": 7
+    },
+    {
+     "document": "lift_obc2024",
+     "clause": null,
+     "page": 16
+    }
+   ],
+   "answerable": true,
+   "right": [],
+   "closest_right": [
+    true,
+    false,
+    true
+   ],
+   "first_clause_right": true,
+   "highlighted": false
+  },
+  {
+   "id": "h27",
+   "status": "candidates",
+   "confidence": 1.082,
+   "cover": 0.297,
+   "shown": [
+    {
+     "document": "lift_obc2024",
+     "clause": null,
+     "page": 17
+    },
+    {
+     "document": "lift_obc2024",
+     "clause": null,
+     "page": 17
+    }
+   ],
+   "closest": [],
+   "answerable": true,
+   "right": [
+    true,
+    false
+   ],
+   "closest_right": [],
+   "first_clause_right": true,
+   "highlighted": false
+  },
+  {
+   "id": "h28",
+   "status": "unsure",
+   "confidence": 0.786,
+   "cover": 0.443,
+   "shown": [],
+   "closest": [
+    {
+     "document": "psi_owner2024",
+     "clause": null,
+     "page": 9
+    },
+    {
+     "document": "psi_owner2024",
+     "clause": null,
+     "page": 9
+    },
+    {
+     "document": "psi_owner2024",
+     "clause": null,
+     "page": 9
+    }
+   ],
+   "answerable": true,
+   "right": [],
+   "closest_right": [
+    true,
+    false,
+    false
+   ],
+   "first_clause_right": true,
+   "highlighted": false
+  },
+  {
+   "id": "h29",
+   "status": "unsure",
+   "confidence": 0.983,
+   "cover": 0.792,
+   "shown": [],
+   "closest": [
+    {
+     "document": "firecode2023",
+     "clause": "Table 11A",
+     "page": 270
+    },
+    {
+     "document": "firecode2023",
+     "clause": "6.1.1a., b.",
+     "page": 132
+    },
+    {
+     "document": "firecode2023",
+     "clause": "6.1.3",
+     "page": 132
+    }
+   ],
+   "answerable": false,
+   "not_found": true
+  },
+  {
+   "id": "h30",
+   "status": "unsure",
+   "confidence": 0.904,
+   "cover": 0.296,
+   "shown": [],
+   "closest": [
+    {
+     "document": "firecode2023",
+     "clause": "8.1.1c.",
+     "page": 175
+    },
+    {
+     "document": "firecode2023",
+     "clause": "8.1.3e.",
+     "page": 175
+    },
+    {
+     "document": "firecode2023",
+     "clause": "8.1.4c.",
+     "page": 175
+    }
+   ],
+   "answerable": false,
+   "not_found": true
+  },
+  {
+   "id": "h31",
+   "status": "unsure",
+   "confidence": 0.769,
+   "cover": 0.098,
+   "shown": [],
+   "closest": [
+    {
+     "document": "accessibility2025",
+     "clause": "4.9.3.1",
+     "page": 56
+    },
+    {
+     "document": "lift_obc2024",
+     "clause": null,
+     "page": 8
+    },
+    {
+     "document": "lift_obc2024",
+     "clause": null,
+     "page": 8
+    }
+   ],
+   "answerable": false,
+   "not_found": true
+  },
+  {
+   "id": "h32",
+   "status": "candidates",
+   "confidence": 0.983,
+   "cover": 0.5,
+   "shown": [
+    {
+     "document": "psi_owner2024",
+     "clause": null,
+     "page": 2
+    },
+    {
+     "document": "psi_owner2024",
+     "clause": null,
+     "page": 2
+    }
+   ],
+   "closest": [],
+   "answerable": false,
+   "not_found": false
+  },
+  {
+   "id": "h33",
+   "status": "unsure",
+   "confidence": 1.282,
+   "cover": 0.673,
+   "shown": [],
+   "closest": [
+    {
+     "document": "copeh2024",
+     "clause": "1.3(d)",
+     "page": 8
+    },
+    {
+     "document": "copeh2024",
+     "clause": "1.3",
+     "page": 7
+    },
+    {
+     "document": "copeh2024",
+     "clause": "1.4(a)",
+     "page": 8
+    }
+   ],
+   "answerable": false,
+   "not_found": true
+  },
+  {
+   "id": "h34",
+   "status": "unsure",
+   "confidence": 0.925,
+   "cover": 0.466,
+   "shown": [],
+   "closest": [
+    {
+     "document": "accessibility2025",
+     "clause": "1.2.1",
+     "page": 10
+    },
+    {
+     "document": "accessibility2025",
+     "clause": "4.6.4.1",
+     "page": 46
+    },
+    {
+     "document": "gm_maintainability_eb",
+     "clause": null,
+     "page": 75
+    }
+   ],
+   "answerable": false,
+   "not_found": true
+  },
+  {
+   "id": "h35",
+   "status": "unsure",
+   "confidence": 0.796,
+   "cover": 0.231,
+   "shown": [],
+   "closest": [
+    {
+     "document": "firecode2023",
+     "clause": "Annex 3A",
+     "page": 97
+    },
+    {
+     "document": "firecode2023",
+     "clause": "Annex 3A",
+     "page": 97
+    },
+    {
+     "document": "firecode2023",
+     "clause": "Annex 3A, item 2",
+     "page": 92
+    }
+   ],
+   "answerable": false,
+   "not_found": true
+  },
+  {
+   "id": "h36",
+   "status": "unsure",
+   "confidence": 0.7,
+   "cover": 0.213,
+   "shown": [],
+   "closest": [
+    {
+     "document": "psi_owner2024",
+     "clause": null,
+     "page": 2
+    },
+    {
+     "document": "psi_engineer2024",
+     "clause": "4.7",
+     "page": 10
+    },
+    {
+     "document": "psi_owner2024",
+     "clause": null,
+     "page": 2
+    }
+   ],
+   "answerable": false,
+   "not_found": true
+  }
+ ]
+}

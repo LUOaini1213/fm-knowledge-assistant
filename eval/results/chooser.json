@@ -1,0 +1,39 @@
+{
+ "note": "A part of the file that eval/try_chooser.py wrote at commit afac50f. The script and the single answers were removed afterwards; that commit still holds both. The model was asked before the last corrections to the ranking. Its picks were then compared with the first place of the ranking of that commit.",
+ "date": "2026-12-25",
+ "model": "qwen3.5:4b",
+ "seconds": {
+  "mean": 6.91,
+  "over_8": 26,
+  "questions": 237
+ },
+ "comparison": {
+  "ranking alone": {
+   "first_right_everyday": 32,
+   "everyday": 73,
+   "first_right_older": 88,
+   "older": 107,
+   "first_right_share": 0.6304,
+   "wrong_first": 18,
+   "no_answer_shown": 10,
+   "no_answer": 57
+  },
+  "the same, with a limit of its own where the model picks another place": {
+   "first_right_everyday": 46,
+   "everyday": 73,
+   "first_right_older": 88,
+   "older": 107,
+   "first_right_share": 0.7263,
+   "wrong_first": 18,
+   "no_answer_shown": 6,
+   "no_answer": 57,
+   "limits": {
+    "dev": 1.02,
+    "tuning": 1.28,
+    "test": 1.02,
+    "hidden": 1.02,
+    "dev2": 1.0
+   }
+  }
+ }
+}

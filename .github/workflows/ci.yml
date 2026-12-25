@@ -14,9 +14,11 @@ jobs:
           python-version: "3.11"
       - run: pip install -r requirements-ci.txt
       - name: Install the package as the README does, then run the CLI from outside the checkout
-        run: pip install -e . --no-deps && cd "$RUNNER_TEMP" && python -m fmka.cli help
+        run: >
+          pip install -e . --no-deps && cd "$RUNNER_TEMP" && python -m fmka.cli help
+          && python -m fmka.cli quote --demo "How wide must the entrance door be?"
       - run: python -m pytest -q tests
-      - name: README numbers match eval/results
+      - name: Numbers in the README and docs match the result files
         run: python eval/check_readme.py
       - name: Reproduce the synthetic citation-binding report without a model
         run: python eval/eval_claim_guard.py --check
@@ -38,7 +40,9 @@ jobs:
           python-version: "3.11"
       - run: pip install -r requirements-ci.txt
       - name: Install the package as the README does, then run the CLI from outside the checkout
-        run: pip install -e . --no-deps && cd "$RUNNER_TEMP" && python -m fmka.cli help
+        run: >
+          pip install -e . --no-deps && cd "$RUNNER_TEMP" && python -m fmka.cli help
+          && python -m fmka.cli quote --demo "How wide must the entrance door be?"
       - name: Tests (the container-startup cases use Git for Windows sh, never WSL)
         run: python -m pytest -q tests -rs
       - run: python eval/check_readme.py
