@@ -117,6 +117,18 @@ def test_a_coloured_background_behind_every_line_does_not_cut_a_cell(tmp_path):
     assert rows(levels) == [("Shops | 1.2 m", "Use | Smallest width of › the main path")], "a drawn line does cut it"
 
 
+def test_a_line_of_text_through_two_backgrounds_is_one_header_cell(tmp_path):
+    """Table 5 of the Accessibility Code: the header read "Maximum run ramp (mm) | of", so no row had a header."""
+    texts = TITLE + [(105, 114, "Gradient"), (205, 114, "Maximum run of the"), (205, 132, "ramp (mm)"), (355, 114, "Handrails"), (105, 154, "1:12"), (205, 154, "6000"), (355, 154, "Yes"),
+                     (105, 174, "1:14"), (205, 174, "9000"), (355, 174, "Yes")]
+    whole = grid((100, 200, 350, 480), (100, 140, 160, 180))
+    found = shaded(tmp_path, texts, whole + [(260, 100, 260, 140)], [])
+    assert rows(found)[0] == ("1:12 | 6000 | Yes", "Gradient | Maximum run of the ramp (mm) | Handrails")
+    apart = [t for t in texts if t[1] != 132 and t[0] != 205 or t[1] > 140] + [(205, 114, "Run"), (265, 114, "Rise")]
+    found = shaded(tmp_path, apart, whole + [(260, 100, 260, 140)], [])
+    assert rows(found)[0][1] == "Gradient | Run › Rise | Handrails", "two columns over one wide cell stay two"
+
+
 def test_a_first_row_of_values_only_names_the_columns(tmp_path):
     """"60 mm | 90 mm | ..." says nothing without the viewing distances above it."""
     xs, first, second = (100, 200, 270, 340, 410, 480), ("Distance", "to 6 m", "6 to 9 m", "9 to 12 m", "12 m or more"), ("Height", "60 mm", "90 mm", "120 mm", "150 mm")

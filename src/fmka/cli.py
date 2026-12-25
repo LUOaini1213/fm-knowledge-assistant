@@ -56,7 +56,7 @@ def main(argv=None):
         fetch()
     elif cmd == "build":
         from .index import build
-        print("chunks indexed:", build())
+        build()
     elif cmd == "quote":
         from .quote import as_text, quote
         if "--demo" in argv:

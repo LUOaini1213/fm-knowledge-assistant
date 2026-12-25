@@ -106,7 +106,7 @@ def _bands(boxes, cells):
     return [(top, filled) for top, filled in out if filled]
 
 
-def _without_backgrounds(boxes, words):
+def _without_backgrounds(boxes, pieces, words):
     """Give a cell back its lines. A coloured background behind each line looks like a cell of its own.
 
     Such "cells" stand on each other beside an empty sliver that is as high as all of them. A real line would cut it too.
@@ -120,7 +120,14 @@ def _without_backgrounds(boxes, words):
             if len(stack) > 1:
                 whole = (first[0], s[1], first[2], s[3])
                 boxes = [[whole if b == first else b for b in row if b == first or b not in stack] for row in boxes]
-    return [row for row in boxes if row]
+    boxes = [row for row in boxes if row]
+    top, below = boxes[0], [b for row in boxes[1:] for b in row]
+    for a, b in zip(top, top[1:]):  # backgrounds that overlap cut a header cell in two: a line of text runs through this border
+        crosses = any(p["x0"] < b[0] - 3 and p["x1"] > b[0] + 3 and a[1] <= _middle(p) <= a[3] for p in pieces)  # and no row below has it
+        if crosses and a[1::2] == b[1::2] and any(abs(c[0] - a[0]) < 1 and abs(c[2] - b[2]) < 1 for c in below) and not any(
+                abs(x - b[0]) < 1 for c in below for x in (c[0], c[2])):
+            boxes[0] = [(a[0], a[1], b[2], b[3]) if c == a else c for c in boxes[0] if c != b]
+    return boxes
 
 
 def _same_columns(a, b):
@@ -151,7 +158,7 @@ def read_table(boxes, pieces, words, before=None):
     boxes: for every row its cells as (x0, y0, x1, y1). pieces: lines of text; words: (x0, y0, x1, y1, word).
     before: (columns, header) of the last table on the page before. A table that goes on from there has no header of its own.
     """
-    boxes = _without_backgrounds([[b for b in row if b] for row in boxes], words)
+    boxes = _without_backgrounds([[b for b in row if b] for row in boxes], pieces, words)
     cells = [Cell(*b, []) for row in boxes for b in row]
     _cut_at_cells(pieces, words, cells)
     bands = _bands(boxes, cells)

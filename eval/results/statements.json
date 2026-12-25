@@ -11,6 +11,25 @@
    "missing": []
   }
  },
+ "impossible_places": {
+  "firecode2023": [
+   "9.2.2 (b)(2)(a), p184",
+   "9.2.2 (b)(2)(b), p184",
+   "9.2.2 (b)(2)(c), p184"
+  ],
+  "accessibility2025": [
+   "4.4.9.1 (c)(a), p40",
+   "4.4.9.1 (c)(b), p40",
+   "4.8.2.6 (c)(a)(a), p54",
+   "4.8.2.6 (c)(a)(b), p54",
+   "4.8.2.6 (c)(a), p54"
+  ],
+  "copeh2024": [
+   "Appendix 2 (e)(8)(a), p37",
+   "Appendix 2 (e)(8)(b), p37"
+  ],
+  "psi_engineer2024": []
+ },
  "chapter_titles": {
   "firecode2023": {
    "chapters": 11,
@@ -25,19 +44,19 @@
  },
  "statements": {
   "firecode2023": {
-   "read": 8269,
+   "read": 8261,
    "never_quoted": 4
   },
   "accessibility2025": {
    "read": 1882,
-   "never_quoted": 13
+   "never_quoted": 14
   },
   "copeh2024": {
-   "read": 648,
+   "read": 651,
    "never_quoted": 13
   },
   "lift_obc2024": {
-   "read": 259,
+   "read": 272,
    "never_quoted": 3
   },
   "psi_owner2024": {
@@ -45,16 +64,16 @@
    "never_quoted": 9
   },
   "psi_engineer2024": {
-   "read": 345,
+   "read": 384,
    "never_quoted": 10
   },
   "gm_maintainability_eb": {
-   "read": 3450,
-   "never_quoted": 20
+   "read": 3451,
+   "never_quoted": 22
   },
   "gm_energy": {
-   "read": 1511,
-   "never_quoted": 62
+   "read": 1481,
+   "never_quoted": 59
   }
  }
 }

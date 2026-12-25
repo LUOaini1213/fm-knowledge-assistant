@@ -351,6 +351,8 @@ def test_printed_cross_references_are_compared_with_the_places_that_were_read():
         ("2.2.13", "b.(7)(c)", "Doors shall be shut."), ("3.1", "", "See Cl.2.2.13b.(7)(c) and Cl. 2.2.13b.(8)."),
         ("3.2", "", "Cl.2.2.13b.(7)(c) applies. Cl.4.1 has no part to compare."))]
     assert check.compare(read, check.PRINTED["firecode2023"]) == {"references": 2, "found": 1, "missing": ["2.2.13 b8"]}
+    for place, wrong in (("b.(7)(c)", False), ("(h)(i)", False), ("(i)(ii)", False), ("(j)i.", False), ("f.(l)(b)", True), ("d.(ii)(b)(a)", True), ("(1)(2)", True), ("", False)):
+        assert check.impossible(place) == wrong, place
     shown = [SimpleNamespace(heading=h) for h in ("1 Doors & walls > 1.1 General", "1 Doors & walls", "2 Clear of obstruction > 2.1 Gas", "Annex 1A")]
     assert check.compare_chapters(shown, {"1": "Doors &  Walls", "2": "Special installations", "3": "Lifts"}) == {
         "chapters": 3, "same_title": 1, "different": ["2", "3"]}

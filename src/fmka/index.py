@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DB = ROOT / "data" / "processed" / "fmka.duckdb"
 MODEL = "BAAI/bge-small-en-v1.5"
 DIM = 384
+PROGRESS = 2000  # sentences between two lines of progress
 QUERY_PREFIX = "Represent this sentence for searching relevant passages: "  # bge retrieval instruction
 
 
@@ -42,16 +43,22 @@ def passage_text(row, titles):
 
 
 def build(sources=ROOT / "sources.json", raw=ROOT / "data" / "raw", db=DB, model=None):
-    db = Path(db)
+    db, say = Path(db), lambda text: print(text, flush=True)  # it takes minutes, so say what is going on
+    say("Reading the PDFs (1 to 2 minutes) ...")
     chunks = pd.DataFrame(parse_all(sources, raw))
     chunks.insert(0, "chunk_id", range(len(chunks)))
     titles = {s["id"]: s["title"] for s in json.loads(Path(sources).read_text(encoding="utf-8"))}
     statements = pd.DataFrame(all_statements(sources, raw), columns=COLUMNS)
+    say("Loading the search model ...")
     model = model or embedder()
     encode = lambda texts: model.encode(texts, batch_size=64, normalize_embeddings=True, show_progress_bar=False)
     vecs = encode([passage_text(r, titles) for r in chunks.to_dict("records")])
     texts = [statement_text({**s, "lead": json.loads(s["lead"])}, titles.get(s["doc_id"], s["doc_id"])) for s in statements.to_dict("records")]
-    statement_vectors = pd.DataFrame({"position": range(len(texts)), "v": pack(encode(texts)) if texts else []})
+    vectors = []
+    for at in range(0, len(texts), PROGRESS):
+        say(f"Working out the meaning of sentence {at + 1:,} to {min(at + PROGRESS, len(texts)):,} of {len(texts):,} ...")
+        vectors += pack(encode(texts[at:at + PROGRESS]))
+    statement_vectors = pd.DataFrame({"position": range(len(texts)), "v": vectors})
     db.parent.mkdir(parents=True, exist_ok=True)
     # Build beside the destination, then publish only the fully closed database.
     # An extension/vector/write failure must leave the previous index usable.
@@ -72,6 +79,7 @@ def build(sources=ROOT / "sources.json", raw=ROOT / "data" / "raw", db=DB, model
         finally:
             con.close()
         os.replace(staged, db)
+    say(f"Index ready: {len(texts):,} sentences, list items and table rows. Start the page with: uvicorn fmka.api:app --port 8000")
     return len(chunks)
 
 

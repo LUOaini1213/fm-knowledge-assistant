@@ -1,10 +1,11 @@
-"""Three checks of statements.py on the official documents; the result file holds counts and clause numbers only.
+"""Four checks of statements.py on the official documents; the result file holds counts and clause numbers only.
 
 1. Places inside a clause ("9.7.2a.(3)") against the cross-references that the codes print themselves. The Fire Code and
    the Accessibility Code often point to a part of a clause: "Cl.2.2.13b.(7)(c)", "clause 6.5.3(a)". If the lists of a
    clause are read rightly, every such part exists under the same name.
-2. How many statements do not stand word for word in the plain text of their page. These are never quoted.
-3. The chapter title above every clause against the table of contents of the same document.
+2. Places that no code can have, such as "9.8.5f.(l)(b)": one place never has two list markers of the same style.
+3. How many statements do not stand word for word in the plain text of their page. These are never quoted.
+4. The chapter title above every clause against the table of contents of the same document.
 
 python eval/check_statements.py     needs the official PDFs; writes eval/results/statements.json
 """
@@ -15,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from fmka.statements import CHAPTER, document_statements  # noqa: E402
+from fmka.statements import CHAPTER, ROMAN, document_statements  # noqa: E402
 
 PRINTED = {"firecode2023": re.compile(r"Cl\.\s?(\d+(?:\.\d+)+)([a-z]\.(?:\(\w{1,3}\)){0,4}|(?:\(\w{1,3}\)){1,4})"),
            "accessibility2025": re.compile(r"[Cc]lauses?\s(\d+(?:\.\d+)+)((?:\(\w{1,3}\)){1,3})")}
@@ -28,6 +29,14 @@ def compare(statements, pattern):
     printed = {(m[1], bare(m[2])) for s in statements for m in pattern.finditer(s.text)}
     missing = sorted(f"{clause} {place}" for clause, place in printed - places)
     return {"references": len(printed), "found": len(printed) - len(missing), "missing": missing}
+
+
+def impossible(path):
+    """Does the place have two markers of one style? "(h)(i)" is a roman number inside a letter, "(b)(a)" are two letters."""
+    markers = [(re.sub(r"\w+", "1" if m[0].strip("().").isdigit() else "a", m[0]), m[0].strip("().")) for m in re.finditer(r"\(\w+\)|\w+[.)]", path)]
+    letter, roman = (lambda t: len(t) == 1), ROMAN.__contains__
+    return any(a == b and (a.strip("().") == "1" or not (letter(x) and roman(y) or roman(x) and letter(y)))
+               for n, (b, y) in enumerate(markers) for a, x in markers[:n])
 
 
 def contents_titles(path, last_page):
@@ -52,6 +61,8 @@ def main():
     sources = json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))
     statements = {s["id"]: document_statements(s, ROOT / "data" / "raw") for s in sources}
     result = {"places": {doc: compare(statements[doc], pattern) for doc, pattern in PRINTED.items()},
+              "impossible_places": {s["id"]: sorted({f"{r.clause} {r.path}, p{r.page}" for r in statements[s["id"]]
+                                                     if r.kind in ("sentence", "row") and impossible(r.path)}) for s in sources if s["numbered"]},
               "chapter_titles": {s["id"]: compare_chapters(statements[s["id"]], contents) for s in sources
                                  if (contents := contents_titles(ROOT / "data" / "raw" / s["file"], s.get("skip_pages", 0)))},
               "statements": {doc: {"read": len(rows), "never_quoted": sum(not s.printed for s in rows)}
