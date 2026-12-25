@@ -1,6 +1,6 @@
 # Matching by meaning: plan and comparison
 
-**In short.** Comparing meanings, with a smaller weight for shared words and for the kind of quantity, puts the right sentence first for clearly more questions than words alone. The tool should be sure only when at least 8 of 10 "best matches" are right. The comparison just kept this aim; the final questions, which were scored once afterwards, missed it: 11 of 16. The results of that scoring are in [quoted-answers.md](quoted-answers.md).
+**In short.** On the development questions, comparing meanings, with a smaller weight for shared words and for the kind of quantity, puts the right sentence first for clearly more questions than words alone. At least 8 of 10 "best matches" should be right. The comparison just kept this aim; the final questions, which were scored once afterwards, missed it: 11 of 16. There the tool was sure and right more often than the first version, but it is not proven that the first place got better. All results of that scoring are in [quoted-answers.md](quoted-answers.md).
 
 The numbers on this page belong to the program as it was before the final scoring (commit `24cf03b`). Faults in the reading of the documents were fixed later. No weight and no limit was changed.
 
@@ -34,7 +34,7 @@ The aim is a tool for questions in everyday words. So every share below is taken
 - **Text that stands for the question:** the whole question; or the better of the whole question and its last sentence, because people first describe their case and then ask.
 - **Ranking:** words only, as now; meaning only; rank fusion of meaning and words (only the two ranks count, not the scores); a weighted sum of meaning, words, the kind of quantity asked for, and the rank of the clause in the present search.
 
-All of them use bge-small-en-v1.5, the model that the project already has. Nothing is downloaded.
+All of them use bge-small-en-v1.5, the model that the project already has. Nothing is downloaded. (Short labels such as "T4" in this plan were later replaced by the names.)
 
 ### When the tool is sure
 
@@ -147,7 +147,7 @@ By set, each scored with the limit from the other four:
 
 The final questions were scored once, on commit `afac50f`:
 
-- (a) **Missed.** 11 of 16 answers shown as "best match" were right (95% interval 41% to 89%); the aim was at least 8 of 10. The cross-validated 25 of 31 on this page was too good, as feared below.
+- (a) **Missed.** 11 of 16 answers shown as "best match" were right (95% interval 41% to 89%); the aim was at least 8 of 10. The cross-validated 25 of 31 on this page was too good, as the last section of this page expected.
 - (b) **Met.** 1 of 15 questions without an answer got one; the aim was at most 1 of 5.
 
 ### The language model as chooser
@@ -159,4 +159,4 @@ Left out, and this was a judgement. qwen3.5:4b was asked once for each of the 23
 - All five sets were seen while the reading of the documents was improved. Leaving one set out protects the weights and the limit, not the changes to the reading. So the numbers on this page are too good. The final questions were the test.
 - The questions were written by an AI assistant and not checked by an engineer.
 - 73 everyday questions are few. One question more or less moves a share by more than one percentage point.
-- `python eval/compare_matching.py` repeats the comparison. It needs the index and the search model.
+- `python eval/compare_matching.py` repeats the comparison. It needs the index and the search model. With the present reading of the documents the numbers differ a little from this page.

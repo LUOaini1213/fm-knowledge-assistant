@@ -82,7 +82,7 @@ def test_changed_number_is_reported(name, old, new):
 def test_every_number_in_every_checked_table_is_pinned():
     """Change each number in turn, one digit at a time."""
     tried = 0
-    for name, (specs, _) in cr.expected(cr.RESULTS).items():
+    for name, (specs, phrases) in cr.expected(cr.RESULTS).items():
         for key, _, _, *first in specs:
             _, body = cr.find_table(cr.tables(TEXTS[name]), key)[0]
             for cells in body:
@@ -91,7 +91,8 @@ def test_every_number_in_every_checked_table_is_pinned():
                         other = str((int(number[0][-1]) + 1) % 10)
                         cell = cells[column][:number.end() - 1] + other + cells[column][number.end():]
                         line = "| " + " | ".join(cells) + " |"
-                        assert cr.check(changed(name, line, line.replace(cells[column], cell))), (name, key, cells, number[0])
+                        text = changed(name, line, line.replace(cells[column], cell))[name]
+                        assert cr.check_text(text, specs, phrases), (name, key, cells, number[0])
                         tried += 1
     assert tried > 200
 

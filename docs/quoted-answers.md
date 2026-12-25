@@ -71,7 +71,7 @@ The scoring and two reviews by AI assistants showed faults. They were fixed on t
 - **Reading.**
   - Advice in the Accessibility Code stood under the words of the rule above it. A recommended 22 N for sliding doors was shown under "swing doors must not be more than:". Now it stands under "Advisory to clause 4.4.10", as printed.
   - Table 11A of the Fire Code lost its name after two pages, and list markers inside its cells became parts of a clause. Its rows were cited with clause numbers that do not exist.
-  - Some items of the Fire Code were cited with a wrong place because a note had interrupted their list, for example in clauses 6.4.7, 7.4.5 and 9.8.5.
+  - Some items of the Fire Code were cited with a wrong place, for example in clauses 6.4.7, 7.4.5 and 9.8.5: a note had interrupted their list, or "(i)" was read as the ninth letter.
   - In many tables the lines of one cell were read as separate cells, because a coloured background stands behind each line.
   - Bullets that are dashes ran together.
 - **Quoting.** Example tables and worked examples were quoted like requirements. "How often do we have to wash the chute?" was not read as "how often must it be washed?". "Between what heights ...?" was not read as a question for a length.
