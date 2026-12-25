@@ -17,9 +17,13 @@ class Node {
   get children() { return this.kids.filter((kid) => kid instanceof Node); }
   get isConnected() { return true; }
   all() { return this.children.flatMap((kid) => [kid, ...kid.all()]); }
-  scrollIntoView() {} select() {} blur() {}
+  scrollIntoView(how) { Node.moved.push([this.textContent, how.block]); }
+  querySelector(selector) { return this.all().find((node) => (node.attributes.class || "").split(" ").includes(selector.slice(1))) || null; }
+  select() {} blur() {}
   focus() { Node.focused = this; }
 }
+
+Node.moved = [];
 
 /** A page with its two scripts. answer(path, body) returns the made-up reply of the server, or a promise of it. */
 function open(script, address, storage, answer) {
@@ -61,6 +65,7 @@ const clause = (text) => ({ document: "d", title: "T", agency: "A", edition: "E"
 async function searchPage(address = "") {
   const pending = [];
   const page = open("app.js", address, {}, (where, body) => (where.startsWith("/corpora/") ? documents(where.slice(9))
+    : where.startsWith("/clause?") ? [{ mark: "", text: "Other words.", depth: 0 }, { mark: "", text: "answer to <first> from official", depth: 0 }]
     : new Promise((resolve) => pending.push((reply) => resolve({ question: body.question, only_in: [], closest: [], quotes: [], search: "hybrid",
       ...reply(`<${body.question}> from ${body.corpus}`) })))));
   await settle();
@@ -69,7 +74,7 @@ async function searchPage(address = "") {
   return page;
 }
 const found = (text) => ({ status: "found", quotes: [clause(`answer to ${text}`)] });
-const view = (page) => ({ status: page.texts("#status"), asked: page.texts("#asked"), quotes: page.texts("#quotes"), closest: page.texts("#closest ol"),
+const view = (page) => ({ status: page.texts("#status"), asked: page.texts("#asked"), quotes: page.texts("#quotes"), closest: page.texts("#closest"),
   closestHidden: page.find("#closest").hidden, banner: page.texts("#corpus") });
 
 const step = (changes) => ({ participant: "P2", done: false, cap: 240, open: false, half: 1, condition: "tool", practice: false, number: 1, of: 5, ...changes });
@@ -133,6 +138,30 @@ const scenarios = {
     page.document.activeElement = new Node("input");
     page.press("c");  // a letter of a question
     return { focused, states: [...states, whole.open] };
+  },
+  async the_whole_clause() {
+    const page = await searchPage();
+    await page.ask("first");
+    await page.reply(0, found);
+    const whole = page.find(".cards .whole"), before = [...Node.moved];
+    page.press("c");
+    await whole.on.toggle();
+    const after = [...Node.moved];
+    whole.open = false;
+    await whole.on.toggle();
+    whole.open = true;
+    await whole.on.toggle();  // opened again, already loaded
+    return { before, after, again: Node.moved };
+  },
+  async advice_and_neighbours() {
+    const page = await searchPage();
+    await page.ask("first");
+    const row = { mark: "", text: "Shops | 4 m", kind: "row", page: 1, highlights: [] };
+    await page.reply(0, () => ({ status: "candidates", quotes: [
+      { ...clause("Put it at 1100 mm."), standing: "advice", beside: [{ mark: "(b)", text: "900 mm.", page: 1 }] },
+      { ...clause("An access road 1:8."), standing: null, beside: [{ mark: "", text: "An accessway 1:15.", page: 1 }] },
+      { ...clause("x"), standing: null, beside: [], lead: [["", "Use | Height (m) › up to 10"]], sentences: [row] }] }));
+    return view(page);
   },
   async opened_from_the_study() { return view(await searchPage("?study=1")); },
   async loading() { return (await studyPage({}, [], false)).view(); },

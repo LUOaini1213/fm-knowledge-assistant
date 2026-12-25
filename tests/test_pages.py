@@ -77,14 +77,14 @@ def test_the_page_names_what_the_quote_does_not_have():
 @needs_node
 def test_without_a_clear_match_the_page_shows_sentences_but_not_as_an_answer():
     page = shown("no_clear_match")
-    assert page["status"].startswith("No clear match. The documents may still cover this") and page["quotes"] == ""
+    assert page["status"].startswith("Not sure. These are the closest sentences") and page["quotes"] == ""
     assert page["closestHidden"] is False and "closest to <first>" in page["closest"] and "Not found" not in page["status"]
 
 
 @needs_node
 def test_a_guide_without_clause_numbers_is_cited_by_section_or_question_and_page():
     page = shown("a_guide_without_clause_numbers")
-    assert page["status"] == "3 places fit. Compare them."
+    assert page["status"] == "3 places may fit. Compare them."
     for place in ("Section 3.3.3, PDF page 7", "Q5, PDF page 7", "PDF page 7 (no clause number)"):
         assert place in page["quotes"]
     assert page["buttons"] == ["Copy 3.3.3, PDF page 7", "Copy Q5, PDF page 7", "Copy PDF page 7"]
@@ -94,6 +94,21 @@ def test_a_guide_without_clause_numbers_is_cited_by_section_or_question_and_page
 @needs_node
 def test_after_a_search_the_key_c_opens_and_closes_the_clause_around_the_first_sentence():
     assert shown("keys") == {"focused": True, "states": [False, True, False, False]}
+
+
+@needs_node
+def test_the_window_moves_to_the_quoted_sentence_after_the_clause_has_been_loaded():
+    """The text of the clause arrives later than the key. Before, the sentence stood below the edge of the window."""
+    page = shown("the_whole_clause")
+    assert page["before"] == [] and page["after"] == [["answer to <first> from official", "center"]] and page["again"] == page["after"] * 2
+
+
+@needs_node
+def test_advice_is_marked_and_the_requirement_stands_beside_it():
+    quotes = shown("advice_and_neighbours")["quotes"]
+    assert "Advice in the code, not a requirement." in quotes and "The clause itself requires: (b) 900 mm." in quotes
+    assert "The same item also says: An accessway 1:15." in quotes
+    assert "Height (m): up to 10" in quotes and "›" not in quotes, "the sign between two levels of a header is not printed in the document"
 
 
 @needs_node

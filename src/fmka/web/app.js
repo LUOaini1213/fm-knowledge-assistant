@@ -4,7 +4,7 @@
 const TEXTS = {
   en: {
     title: "Find the clause",
-    about: "Type a question about a building code. You get the sentence that answers it, with its clause number and page.",
+    about: "Type a question about a building code. The page looks for the sentence that answers it and shows it with its clause number and page.",
     label: "Your question",
     find: "Find",
     example: "How wide must an exit door be?",
@@ -21,12 +21,15 @@ const TEXTS = {
     use_demo: "Try the fictional code",
     use_official: "Use the official documents",
     no_official: "The official documents are not on this computer yet; the README says how to add them.",
-    keywords: "Keyword search only: the search model is not installed.",
+    keywords: "Keyword search only, because the search model is not installed. Use the words of the code, for example \"refuse\" for rubbish.",
     found: "Best match. Read the clause before you use the value.",
-    candidates: "{n} places fit. Compare them.",
-    unsure: "No clear match. The documents may still cover this. Look at these clauses first, or try other words.",
+    candidates: "{n} places may fit. Compare them.",
+    unsure: "Not sure. These are the closest sentences; the answer may be among them.",
     not_found: "Not found in these documents. Try other words.",
-    closest: "The closest sentences. They may not answer your question.",
+    advice: "Advice in the code, not a requirement.",
+    example: "An example in the guide, not a requirement.",
+    beside: "The same item also says:",
+    beside_advice: "The clause itself requires:",
     clause: "Clause {ref}",
     section: "Section {ref}, PDF page {page}",
     asked_there: "{ref}, PDF page {page}",
@@ -68,7 +71,7 @@ const TEXTS = {
   },
   zh: {
     title: "查条文",
-    about: "输入一个关于建筑规范的问题，页面会给出相关原文、条文编号和页码。",
+    about: "输入一个关于建筑规范的问题，页面会查找能回答它的原文，并给出条文编号和页码。",
     label: "你的问题",
     find: "查找",
     example: "How wide must an exit door be?（请用英文提问）",
@@ -85,12 +88,15 @@ const TEXTS = {
     use_demo: "试用虚构规范",
     use_official: "使用官方文件",
     no_official: "这台电脑上还没有官方文件；添加方法见 README。",
-    keywords: "目前只做关键词查找：没有安装检索模型。",
-    found: "最接近的一条。使用数值前请先读条文。",
-    candidates: "有 {n} 处符合，请比较。",
-    unsure: "没有找到明确符合的条文，但文件里可能仍有相关规定。请先看下面几条，或换个说法再查。",
+    keywords: "目前只做关键词查找，因为没有安装检索模型。请用规范里的词提问，例如垃圾用 refuse，不用 rubbish。",
+    found: "最符合的一条。使用数值前请先读条文。",
+    candidates: "有 {n} 处可能符合，请比较。",
+    unsure: "没有把握。下面是最接近的几句，答案可能在其中。",
     not_found: "这些文件里没有找到。请换个说法再查。",
-    closest: "最接近的几句原文，不一定能回答你的问题。",
+    advice: "这是规范里的建议，不是强制要求。",
+    example: "这是指南里的示例，不是要求。",
+    beside: "同一条目里还有：",
+    beside_advice: "本条的强制要求是：",
     clause: "条文 {ref}",
     section: "第 {ref} 节，PDF 第 {page} 页",
     asked_there: "{ref}，PDF 第 {page} 页",
@@ -183,6 +189,9 @@ function marked(text, spans, from = 0, to = text.length) {
   return [...nodes, text.slice(at, to)];
 }
 
+/** " › " stands between the levels of a table header. It is not printed in the document, so the page writes a colon. */
+const levels = (words) => words.replaceAll(" › ", ": ");
+
 /** A table row under its header, if the two have the same number of cells. */
 function tableRow(header, sentence) {
   let at = 0;
@@ -192,7 +201,7 @@ function tableRow(header, sentence) {
     return td;
   });
   return element("div", { class: "scroll" }, element("table", { class: "answer" },
-    element("thead", {}, element("tr", {}, ...header.split(" | ").map((cell) => element("th", { scope: "col" }, cell)))),
+    element("thead", {}, element("tr", {}, ...header.split(" | ").map((cell) => element("th", { scope: "col" }, levels(cell))))),
     element("tbody", {}, element("tr", {}, ...cells))));
 }
 
@@ -202,10 +211,15 @@ function quotation(q) {
   const header = lead.length ? lead[lead.length - 1][1] : "";
   const asTable = sentence.kind === "row" && header.split(" | ").length === sentence.text.split(" | ").length;
   if (asTable) lead.pop();
-  return element("blockquote", { lang: "en" },
-    ...lead.map(([mark, words]) => element("p", { class: "lead" }, `${mark} ${words}`.trim())),
-    ...(asTable ? [tableRow(header, sentence)] : q.sentences.map((s) =>
-      element("p", { class: "answer" }, s.mark ? `${s.mark} ` : "", ...marked(s.text, s.highlights)))));
+  const beside = q.beside || [];
+  return element("div", {},
+    q.standing ? element("p", { class: "check" }, t(q.standing)) : null,
+    element("blockquote", { lang: "en" },
+      ...lead.map(([mark, words]) => element("p", { class: "lead" }, `${mark} ${levels(words)}`.trim())),
+      ...(asTable ? [tableRow(header, sentence)] : q.sentences.map((s) =>
+        element("p", { class: "answer" }, s.mark ? `${s.mark} ` : "", ...marked(s.text, s.highlights))))),
+    beside.length ? element("p", { class: "note" }, t(q.standing === "advice" ? "beside_advice" : "beside")) : null,
+    beside.length ? element("blockquote", { lang: "en", class: "beside" }, ...beside.map((s) => element("p", {}, `${s.mark} ${s.text}`.trim()))) : null);
 }
 
 function copyButton(text) {
@@ -232,8 +246,7 @@ function pdfLink(q) {
 function wholeClause(q) {
   const kind = q.table ? "whole_table" : q.clause ? "whole_clause" : "whole_page";
   const details = element("details", { class: "whole" }, element("summary", {}, t(kind)));
-  details.addEventListener("toggle", async () => {
-    if (!details.open || details.children.length > 1) return;
+  const fill = async () => {
     const where = new URLSearchParams({ corpus_name: corpus, document: q.document });
     if (q.table) where.set("table", q.table);
     else if (q.clause) where.set("clause", q.clause);
@@ -241,15 +254,19 @@ function wholeClause(q) {
     try {
       const lines = await request(`/clause?${where}`);
       const quoted = new Set(q.sentences.map((s) => s.text));
-      const text = element("div", { lang: "en", class: "text", tabindex: "0" }, ...lines.map((line) =>
+      details.append(element("div", { lang: "en", class: "text", tabindex: "0" }, ...lines.map((line) =>
         element("p", { class: `depth-${Math.min(line.depth, 4)}${quoted.has(line.text) ? " quoted" : ""}` },
-          `${line.mark} ${line.text}`.trim())));
-      details.append(text);
-      const first = text.querySelector(".quoted");  // a long clause opens at the quoted sentence, not at its start
-      if (first) text.scrollTop = first.offsetTop - text.clientHeight / 3;
+          `${line.mark} ${line.text}`.trim()))));
     } catch (error) {
       details.append(element("p", {}, t("failed", { why: error.message })));
     }
+  };
+  details.addEventListener("toggle", async () => {
+    if (!details.open) return;
+    if (details.children.length < 2) await fill();
+    // A clause can be long. The box and the page move, so that the quoted sentence stands in the middle of the window.
+    const first = details.querySelector(".quoted");
+    if (first) first.scrollIntoView({ block: "center" });
   });
   return details;
 }
@@ -265,7 +282,7 @@ function placeName(q) {
 function checks(q) {
   const kinds = q.also_asked.map((part) => part.map((kind) => t(kind)).join(` ${t("or")} `)).join("; ");
   const words = (key, list) => (list.length ? t(key, { words: list.join(", ") }) : "");
-  return [["check", kinds ? t("also", { kinds }) : ""], ["check", q.other_words ? t("by_meaning") : ""], ["check", words("missing", q.not_in_quote)], ["note", words("around", q.only_around)]]
+  return [["check", kinds ? t("also", { kinds }) : ""], ["check", q.other_words ? t("by_meaning") : ""], ["check", words("missing", q.not_in_quote)], ["check", words("around", q.only_around)]]
     .filter(([, text]) => text).map(([style, text]) => element("p", { class: style }, text));
 }
 
@@ -294,7 +311,7 @@ function showResult() {
   $("#quotes").replaceChildren(...(result ? result.quotes.map((q) => card(q, true)) : []));
   const closest = result ? result.closest : [];
   $("#closest").hidden = !closest.length;
-  $("#closest ol").replaceChildren(...closest.map((q) => card(q, false)));
+  $("#closest").replaceChildren(...closest.map((q) => card(q, false)));
   if (result && corpus === "official" && result.search === "keywords") status.append(" ", t("keywords"));
 }
 
@@ -330,7 +347,6 @@ document.addEventListener("keydown", (event) => {
   const first = document.querySelector(".cards .whole");
   if (event.key === "c" && first && !event.ctrlKey && !event.metaKey && !event.altKey && !typing()) {
     first.open = !first.open;
-    first.scrollIntoView({ block: "nearest" });
   }
 });
 
