@@ -1,5 +1,6 @@
 """Quotes found by meaning, on made-up statements and with a made-up model: every word stands for one direction."""
 import json
+from types import SimpleNamespace
 
 import duckdb
 import numpy as np
@@ -8,7 +9,7 @@ import pytest
 
 from fmka import index as index_module, meaning
 from fmka.index import Corpus
-from fmka.quote import as_text, quote
+from fmka.quote import as_text, quote, standing
 
 # What the made-up model knows: these words mean the same.
 SAME = {"rubbish": "refuse", "trash": "refuse", "pipes": "pipe", "loo": "toilet", "lavatory": "toilet", "nappy": "diaper", "gap": "clearance", "wide": "width",
@@ -26,7 +27,7 @@ def library(*statements, encode=vector):
     """A corpus with vectors. A statement: (document, clause, text) and what differs from a plain sentence."""
     rows = []
     for n, (doc, clause, text, *more) in enumerate(statements):
-        changes = more[0] if more else {}
+        changes = dict(more[0]) if more else {}
         lead = changes.pop("lead", [])
         rows.append({"doc_id": doc, "clause": clause, "path": "", "table": "", "heading": "", "page": 1, "kind": "sentence", "lead": json.dumps(lead),
                      "mark": "", "mark_printed": True, "text": text, "printed": True, "line_from": n, "line_to": n + 1, **changes})
@@ -104,6 +105,14 @@ def test_near_misses_in_several_documents_make_it_unsure():
     assert sure["status"] == "found" and sure["confidence"] >= meaning.SURE
 
 
+def test_the_lead_is_taken_over_other_documents_and_not_over_the_same_one():
+    """Two equally good sentences in one document keep the tool sure. The same two in two documents do not."""
+    question, texts = "Does the rubbish room need a lamp?", ("Every refuse room shall have a tap.", "Every refuse room shall have a hook.")
+    one = quote(library(("a", "1.1", texts[0]), ("a", "2.1", texts[1]), FAR), question)
+    two = quote(library(("a", "1.1", texts[0]), ("b", "2.1", texts[1]), FAR), question)
+    assert (one["status"], two["status"]) == ("candidates", "unsure") and one["confidence"] > meaning.SURE > two["confidence"]
+
+
 def test_the_distance_counts_every_document_also_when_one_fills_the_whole_list(monkeypatch):
     """All of the best statements can come from one document. The next document is then looked up, not taken as absent."""
     monkeypatch.setattr(meaning, "POOL", 2)
@@ -117,7 +126,7 @@ def test_places_that_are_as_good_are_shown_together_also_from_one_clause():
     code = library(("a", "1.1", "Inside, a door shall have a width of 850 mm."), ("a", "1.1", "Outside, a door shall have a width of 950 mm."),
                    ("a", "2.1", "The roof shall be flat."), FAR)
     result = quote(code, "How wide must a door be?")
-    assert result["status"] == "candidates" and result["message"] == "2 places fit. Compare them."
+    assert result["status"] == "candidates" and result["message"] == "2 places may fit. Compare them."
     assert [q["sentences"][0]["text"][:6] for q in result["quotes"]] == ["Inside", "Outsid"]
 
 
@@ -138,6 +147,77 @@ def test_an_interval_for_another_action_is_never_a_best_match():
     code = library(("a", "1.1", "The pool shall be painted once a year."), FAR)
     assert quote(code, "How often must the pool be cleaned?")["status"] == "unsure"
     assert quote(code, "How often must the pool be painted?")["status"] == "found"
+
+
+@pytest.mark.parametrize("question", [
+    "How often do we have to clean the pool?", "How often should we clean the pool?", "How often must we regularly clean the pool?", "How often do you clean the pool?",
+    "How often is the pool cleaned?", "How often must the pool be cleaned?", "How many times a year must the pool be cleaned?"])
+def test_an_interval_for_another_action_is_no_answer_however_the_question_is_put(question):
+    painted = library(("a", "1.1", "The pool shall be painted once a year."), FAR)
+    assert quote(painted, question)["status"] == "unsure"
+    assert quote(painted, question.replace("clean the", "paint the").replace("cleaned", "painted"))["status"] == "found"
+
+
+def test_how_often_needs_an_interval_beside_the_action():
+    code = library(("a", "1.1", "The pool shall have a tap to clean the refuse room."), ("a", "2.1", "The total daily refuse of a room is 1,980 L."), FAR)
+    result = quote(code, "How often do we have to clean the refuse room?")
+    assert result["status"] == "unsure" and result["quotes"] == []
+
+
+# ---------- text that is no requirement ----------
+ADVICE, EXAMPLE = [["", "Advisory to clause 1.1"]], [["", "Example of a door list (for illustration only)"]]
+
+
+def test_advice_is_marked_and_the_rule_of_the_clause_stands_beside_it():
+    code = library(("a", "1.1", "Every door shall have a width of 900 mm to 1200 mm.", {"path": "(b)"}), ("a", "1.1", "A door should have a width of 1100 mm.", {"lead": ADVICE}),
+                   ("a", "1.1", "Doors should have some width above 1000 mm.", {"lead": ADVICE}), ("a", "1.1", "Every door shall be dry."), FAR)
+    q = next(q for q in quote(code, "How wide should a door be?")["quotes"] if q["standing"])
+    assert q["standing"] == "advice" and [s["text"] for s in q["beside"]] == ["Every door shall have a width of 900 mm to 1200 mm."]
+    text = as_text({**quote(code, "How wide should a door be?"), "quotes": [q]})
+    assert "Advice in the code, not a requirement." in text and "The clause itself requires:" in text
+
+
+def test_an_example_is_shown_as_such_but_never_as_the_answer():
+    example = ("a", "1.1", "Every door of the pool has a width of 700 mm.", {"lead": EXAMPLE})
+    alone = quote(library(example, FAR), "How wide must the door of the pool be?")
+    assert alone["status"] == "unsure" and alone["quotes"] == [] and alone["closest"][0]["standing"] == "example"
+    assert "An example in the guide, not a requirement." in as_text(alone)
+    rule = ("a", "2.1", "Every door of the pool has a width of 900 mm.")
+    both = quote(library(example, rule, FAR), "How wide must the door of the pool be?")
+    assert both["status"] == "found" and clauses(both["quotes"]) == ["2.1"]
+    words = library(example, rule, FAR)
+    words.search_mode = "bm25"
+    assert clauses(quote(words, "How wide must the door of the pool be?")["quotes"]) == ["2.1"]
+
+
+@pytest.mark.parametrize("lead, heading, stands", [
+    ("Worked Example 2a:", "", "example"), ("Example 5: Pressure drop", "", "example"), ("", "10 LCC Example", "example"), ("Sample clause for repairs (for illustration only)", "", "example"),
+    ("Advisory to clauses 7.5.2 and 7.5.3", "", "advice"), ("Advisory to clause 3.2.1(c)", "", "advice"),
+    ("Examples of applicable standards", "", None), ("Poor examples of statements:", "", None), ("Advisory notes shall be read.", "", None)])
+def test_what_counts_as_advice_or_example(lead, heading, stands):
+    assert standing({"lead": [["", lead]] if lead else [], "heading": heading}) == stands
+
+
+# ---------- the same item ----------
+def test_other_values_of_the_same_kind_in_the_same_item_are_shown_beside_the_quote():
+    """Fire Code 4.2.2d.: 1:8.3 is the limit of an access road; the accessway in the same item may only have 1:15."""
+    item = {"path": "d."}
+    code = library(("a", "1.1", "A fire ramp lies flat.", {**item}), ("a", "1.1", "If not, its slope is at most 1:15.", {**item}), ("a", "1.1", "A fire path has a slope of at most 1:8.", {**item}),
+                   ("a", "1.1", "It is 4 m wide.", {**item}), ("a", "1.1", "Another item has a slope of 1:20.", {"path": "e."}), FAR)
+    q = quote(code, "What slope may the fire path have?")["quotes"][0]
+    assert q["sentences"][0]["text"].endswith("1:8.") and [s["text"] for s in q["beside"]] == ["A fire ramp lies flat.", "If not, its slope is at most 1:15."]
+    assert "The same item also says:" in as_text({**quote(code, "What slope may the fire path have?"), "quotes": [q]})
+    assert quote(code, "Who builds the fire path?")["quotes"][0]["beside"] == [], "nothing when no value is asked for"
+
+
+def test_every_quoted_item_stands_in_the_reference_and_words_without_a_subject_are_not_missing():
+    lead = [["", "A platform must have:"]]
+    code = library(("a", "1.1", "a door width of 900 mm;", {"lead": lead, "mark": "(a)", "path": "(a)"}), ("a", "1.1", "a door width of 800 mm inside;", {"lead": lead, "mark": "(b)", "path": "(b)"}), FAR)
+    q = quote(code, "Can we tell somebody how wide our door on the platform must be able to open?")["quotes"][0]
+    assert q["clause_ref"] == "1.1(a), (b)" and q["reference"].endswith("clause 1.1(a), (b), PDF page 1")
+    code = library(("a", "1.1", "The door of the lamp room on the pool roof beside the fire ramp shall have a width of 900 mm."), FAR)
+    named = quote(code, "What door width do we need for our lorry at the lamp room on the pool roof beside the fire ramp?")["quotes"][0]
+    assert "lorry" in named["not_in_quote"] and not {"we", "our"} & set(named["not_in_quote"])
 
 
 def test_nothing_is_found_only_when_no_word_of_the_question_is_known():
@@ -205,6 +285,13 @@ class Model:
         for i, t in enumerate(texts):
             out[i, len(t) % index_module.DIM] = 1.0
         return out
+
+
+def test_a_question_is_encoded_with_the_instruction_of_the_model():
+    """bge was trained with it. Without it, other sentences come first."""
+    model = Model()
+    index_module.Index.embed_query(SimpleNamespace(model=model), "How wide must a door be?")
+    assert model.texts == ["Represent this sentence for searching relevant passages: How wide must a door be?"]
 
 
 def test_the_built_index_holds_one_vector_for_every_statement_in_the_same_order(tmp_path, monkeypatch):

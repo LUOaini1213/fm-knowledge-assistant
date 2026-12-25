@@ -13,9 +13,13 @@ _PERIOD = r"(?:hour|day|week|fortnight|month|quarter|year|annum)\b"
 # A frequency without a number of its own: "once a year", "two times per month", "every week", "twice daily". It can answer
 # "how often" but not "how many minutes". A duration ("every 2 weeks", "at intervals of 3 years") answers "how often" only in
 # a sentence about something that is repeated; "closes within 90 seconds" does not.
+# In front of a noun, "daily" says how large something is ("the total daily refuse output"), unless the noun is something
+# that people do: "monthly maintenance", "a quarterly review", "at yearly intervals".
+_NO_AMOUNT = (r"(?! (?!(?:and|or|to|at|by|for|in|on|if|as|with|unless|until|based|according|depending|basis|intervals?|\w+ing|inspections?|"
+              r"examinations?|maintenance|reviews?|tests?|checks?|audits?|surveys?|drills?|visits?|servic\w+)\b)[a-z])")
 _FREQUENCY = (rf"(?:\b(?:once|twice)|(?:{_WORDS}|(?<![\w.])\d+) times?)(?: (?:(?:in )?an?|per|each|every) {_PERIOD}"
               rf"| (?:daily|weekly|monthly|quarterly|annually|yearly)\b)|\b(?:every|each) {_PERIOD}"
-              r"|\b(?:annually|yearly|half-yearly|quarterly|monthly|fortnightly|weekly|daily|hourly)\b")
+              rf"|\b(?:annually\b|(?:yearly|half-yearly|quarterly|monthly|fortnightly|weekly|daily|hourly)\b{_NO_AMOUNT})")
 # "Table 4", "Cl.4.2", "Class 1" and "SS 578" are names, not quantities.
 _NOT_A_NAME = "".join(rf"(?<!{w})" for w in ("Table ", "Figure ", "Diagram ", "Class ", "Chapter ", "Part ", "lause ", "lauses ",
                                              "Section ", r"[Cc]l\.", r"[Cc]l\. ", "[A-Z] "))
@@ -52,24 +56,24 @@ _BEFORE = re.compile(
     r"|between|above|below|[≥≤><±]=?)\s*$", re.I)
 
 ASKS = [(re.compile(pattern, re.I), set(kinds.split())) for pattern, kinds in (
-    (r"\bhow (?:often|frequently)|\bhow many times\b|\bfrequency\b", "frequency"),
-    (r"\bhow (?:soon|quickly)|\bhow many (?:years|months|weeks|days|hours|minutes)|\b(?:duration|validity|valid)\b|"
+    (r"\bhow (?:often|frequently)|\bhow many times\b|\bfrequenc(?:y|ies)\b", "frequency"),
+    (r"\bhow (?:soon|quickly)|\bhow many (?:years|months|weeks|days|hours|minutes)|\b(?:durations?|validity|valid)\b|"
      r"\bfire[- ](?:resist|rat)|resistance rating|\bhow much time\b|"
      r"\b(?:long|short)est (?:\w+ )?(?:time|period|duration|interval|wait)\b", "time"),
-    (r"\bintervals?\b|\b(?:how soon|when)\b.*\b(?:again|repeated|next)\b", "time frequency length"), (r"\bhow long\b|\b(?:period|length)\b", "time length"),
-    (r"\bhow (?:wide|high|tall|deep|far|thick|close|near)|\b(?:width|height|depth|distance|clearance|headroom|thickness|"
-     r"spacing|gap|radius|diameter|circle|dimensions?|offset|setback|apart|(?:wid|high|tall|deep|thick)est|"
+    (r"\bintervals?\b|\b(?:how soon|when)\b.*\b(?:again|repeated|next)\b", "time frequency length"), (r"\bhow long\b|\b(?:period|length)s?\b", "time length"),
+    (r"\bhow (?:wide|high|tall|deep|far|thick|close|near)|\b(?:(?:width|height|depth|distance|clearance|"
+     r"spacing|gap|diameter|circle|dimension|offset|setback)s?|headroom|thickness(?:es)?|radi(?:us|i)|apart|(?:wid|high|tall|deep|thick)est|"
      r"(?:long|short)est(?! (?:\w+ )?(?:time|period|duration|interval|wait)\b))\b", "length"),
     (r"\bhow (?:large|big)|\bhow much (?:floor |clear )?(?:space|area|room)|"
-     r"\b(?:what|which|minimum|maximum) (?:\w+ ){0,5}(?:area|size|space)\b", "area length percent"),
-    (r"\b(?:percentage|per ?cent|proportion|share|fraction)\b|\bhow much of\b|\bby how much\b", "percent"),
-    (r"\bhow many (?!years|months|weeks|days|hours|minutes|times)|\bnumber of\b|\boccupant load\b", "count"),
+     r"\b(?:what|which|minimum|maximum) (?:\w+ ){0,5}(?:area|size|space)s?\b", "area length percent"),
+    (r"\b(?:percentages?|per ?cent|proportions?|shares?|fractions?)\b|\bhow much of\b|\bby how much\b", "percent"),
+    (r"\bhow many (?!years|months|weeks|days|hours|minutes|times)|\bnumbers? of\b|\boccupant loads?\b", "count"),
     (r"\btemperature|\bhow (?:warm|hot|cold)", "temperature"),
     (r"\bpressure", "pressure"), (r"\bflow|\bair changes?\b", "flow"), (r"\billuminance|\blux\b|\bhow bright|\blighting level", "light"),
-    (r"\bhow loud|\bnoise|\bsound level", "sound"), (r"\b(?:gradient|slope|steep(?:est)?|(?:what|how much) fall)\b", "slope"),
-    (r"\bvolume\b|\bhow much water", "volume"), (r"\bforce\b|\bhow (?:heavy|strong|hard)|(?<!occupant )\bload\b|\bweight", "force pressure"),
-    (r"\bspeed\b|\bhow fast", "speed"), (r"\bpower\b|\benergy use", "power"),
-    (r"\b(?:cost|price|fee|fine|penalty)\b", "money percent"), (r"\b(?:factor|ratio|coefficient)\b", "number percent slope power"),
+    (r"\bhow loud|\bnoise|\bsound level", "sound"), (r"\b(?:gradients?|slopes?|steep(?:est)?|(?:what|how much) fall)\b", "slope"),
+    (r"\bvolumes?\b|\bhow much water", "volume"), (r"\bforces?\b|\bhow (?:heavy|strong|hard)|(?<!occupant )\bloads?\b|\bweight", "force pressure"),
+    (r"\bspeeds?\b|\bhow fast", "speed"), (r"\bpower\b|\benergy use", "power"),
+    (r"\b(?:costs?|prices?|fees?|fines?|penalt(?:y|ies))\b", "money percent"), (r"\b(?:factor|ratio|coefficient)s?\b", "number percent slope power"),
     (r"\b(?:which|what)(?: \w+)? standards?\b", "standard"))]
 _SOME_LIMIT = re.compile(r"\b(?:minimum|maximum|least|most|lowest|highest|smallest|largest|shortest|longest|limit|how much)\b", re.I)
 _GIVEN = re.compile(r"\w+ (?:(?:of|is|to|at|over|above|exceeding|more than|up to|a) )*(?:"

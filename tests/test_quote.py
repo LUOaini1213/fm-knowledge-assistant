@@ -56,7 +56,7 @@ def test_without_a_clear_match_the_closest_sentences_are_shown_as_unsure(code, q
     """Never "not found": the tool cannot tell a question that it misses from one that the documents do not answer."""
     result = quote(code, question)
     assert result["status"] == "unsure" and result["quotes"] == [] and result["closest"]
-    assert result["message"] == rules.UNSURE and "may still cover this" in rules.UNSURE
+    assert result["message"] == rules.UNSURE and rules.UNSURE.startswith("Not sure.")
     assert all(q["reference"] and q["page"] and q["sentences"][0]["text"] and not marked(q) for q in result["closest"])
 
 

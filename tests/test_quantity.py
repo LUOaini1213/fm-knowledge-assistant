@@ -148,3 +148,19 @@ def test_what_kind_of_quantity_the_question_gives(question, kinds):
     ("What air change must the fan give?", "flow")])
 def test_everyday_ways_to_ask_for_a_quantity(question, kind):
     assert kind in asked_kinds(question)
+
+
+@pytest.mark.parametrize("one, several", [
+    ("Between what height do the lamps hang?", "Between what heights do the lamps hang?"), ("What width is allowed?", "What widths are allowed?"),
+    ("What clearance applies?", "What clearances apply?"), ("What radius fits?", "What radii fit?"), ("What slope is safe?", "What slopes are safe?"),
+    ("What load is safe?", "What loads are safe?"), ("What fee is due?", "What fees are due?"), ("What percentage counts?", "What percentages count?")])
+def test_a_measure_can_stand_in_the_plural(one, several):
+    assert asked_kinds(one) == asked_kinds(several) != set()
+
+
+@pytest.mark.parametrize("text, found", [
+    ("the total daily refuse output of the block", []), ("yearly labour savings", []), ("a monthly wage", []),  # how large, not how often
+    ("Bins are washed daily.", ["daily"]), ("inspected yearly or earlier", ["yearly"]), ("cleaned daily to prevent smells", ["daily"]),
+    ("a quarterly review", ["quarterly"]), ("monthly maintenance", ["monthly"]), ("weekly cleaning", ["weekly"]), ("once annually and", ["once annually"])])
+def test_daily_in_front_of_an_amount_is_no_answer_to_how_often(text, found):
+    assert [text[a:b] for a, b in find_quantities(text, {"frequency"})] == found
