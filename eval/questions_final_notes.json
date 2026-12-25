@@ -1,0 +1,52 @@
+{
+ "file": "questions_final.jsonl",
+ "written_by": "An AI assistant wrote the 65 questions in everyday words on 2026-12-25 and looked up the answers in the PDFs. It did not build the tool.",
+ "kept_apart": "The assistant that built the tool did not open the questions before the code was frozen (commit afac50f).",
+ "checked_by": "A second AI assistant compared every value, clause and page with the PDFs before it saw any output of the tool. It then scored the questions once.",
+ "checked_by_an_engineer": false,
+ "corrections_before_the_scoring": [
+  {
+   "id": "k07",
+   "added_place": [
+    "firecode2023",
+    "6.7.3 (the same table, printed as a picture), p146"
+   ],
+   "why": "Clause 6.7.3 prints the same table again, as a picture. The key named only 6.2.9. No count changes by this."
+  }
+ ],
+ "changes_of_form_before_the_scoring": "In 17 questions the further right places were objects. The scorer of that commit read only pairs, so they were rewritten as pairs. Old text in amendment tables is named by its page.",
+ "found_unchanged": "All 50 values, clauses and pages, and all 15 questions without an answer. Text inside pictures was not searched.",
+ "same_fact_as_a_development_question": {
+  "k03": "d210",
+  "k08": "d212",
+  "k11": "d204",
+  "k14": "d213 (same table row, other column)",
+  "k15": "d218",
+  "k18": "d215",
+  "k22": "d214",
+  "k23": "d222",
+  "k25": "d221",
+  "k28": "d224",
+  "k31": "d230",
+  "k34": "d233",
+  "k35": "d226",
+  "k37": "d227",
+  "k39": "d242",
+  "k40": "d243",
+  "k42": "d245",
+  "k43": "d238",
+  "k44": "d239",
+  "k45": "d241",
+  "k48": "d235",
+  "k49": "d236",
+  "k50": "d237",
+  "m04": "n205",
+  "m06": "h33, m10 of the tuning set",
+  "m07": "n209",
+  "m09": "n214, h31, m09 of the tuning set",
+  "m10": "n11",
+  "m12": "n213"
+ },
+ "same_fact_note": "29 of the 65 questions ask for a fact that a development question asks for too, in other words. Most of these development questions (questions_dev2.jsonl) were written at the same time as the final ones, by another assistant. The reviewer listed the pairs before the scoring. The builder did not see the final questions, but faults that these facts showed were worked on. The other questions are the stricter test.",
+ "since_the_scoring": "The answers have been seen, so these are development questions from now on."
+}
