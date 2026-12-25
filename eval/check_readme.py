@@ -187,7 +187,10 @@ def expected_matching(results):
                f"{everything['best_match']} of all answers shown as \"best match\" were right",
                f"{everyday['no_answer_shown']} of {everyday['no_answer']} everyday questions without an answer and "
                f"{everything['no_answer_shown']} of {everything['no_answer']} of all of them got one",
-               f"took {chooser['seconds']['mean']:.1f} seconds per question on average",
+               f"took {chooser['seconds']['mean']:.1f} seconds per question on average, but {chooser['second_run']['mean']:.1f} seconds in a second run",
+               f"no reply within a minute for {chooser['second_run']['no_reply_in_a_minute']} of {chooser['second_run']['questions']} questions",
+               f"{100 * (others[-1]['first_right_share'] - alone['first_right_share']):.0f} points more right first quotes, and "
+               f"{others[-1]['wrong_first']} wrong ones against {alone['wrong_first']}",
                f"The limit chosen on all five sets is {chosen['limit']:.3f}"]
     return specs, phrases
 

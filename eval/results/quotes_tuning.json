@@ -1,6 +1,6 @@
 {
  "date": "2026-12-25",
- "commit": "3d8c41a8b3cde8ebf5104ada1c3e5a73ae9b7812",
+ "commit": "24cf03b046becd37678a7e93006dd0f850cce8a5",
  "questions_sha256": "39c36d9fb9f5d8bbf388330d27215238b88290fb4da4051799dc1bcba61eac57",
  "search": "meaning",
  "rules": {
@@ -240,8 +240,8 @@
   {
    "id": "t06",
    "status": "found",
-   "confidence": 1.55,
-   "cover": 0.959,
+   "confidence": 1.553,
+   "cover": 0.957,
    "shown": [
     {
      "document": "firecode2023",
@@ -261,7 +261,7 @@
   {
    "id": "t07",
    "status": "found",
-   "confidence": 1.34,
+   "confidence": 1.341,
    "cover": 0.899,
    "shown": [
     {
@@ -345,7 +345,7 @@
   {
    "id": "t11",
    "status": "found",
-   "confidence": 1.547,
+   "confidence": 1.508,
    "cover": 0.975,
    "shown": [
     {
@@ -690,8 +690,8 @@
   {
    "id": "t26",
    "status": "found",
-   "confidence": 1.578,
-   "cover": 0.792,
+   "confidence": 1.582,
+   "cover": 0.794,
    "shown": [
     {
      "document": "copeh2024",
@@ -732,7 +732,7 @@
   {
    "id": "t28",
    "status": "found",
-   "confidence": 0.976,
+   "confidence": 0.975,
    "cover": 0.531,
    "shown": [
     {
@@ -837,7 +837,7 @@
   {
    "id": "t33",
    "status": "found",
-   "confidence": 1.3,
+   "confidence": 1.342,
    "cover": 0.442,
    "shown": [
     {
@@ -858,8 +858,8 @@
   {
    "id": "t34",
    "status": "candidates",
-   "confidence": 1.225,
-   "cover": 0.393,
+   "confidence": 1.228,
+   "cover": 0.41,
    "shown": [
     {
      "document": "lift_obc2024",
@@ -885,7 +885,7 @@
   {
    "id": "t35",
    "status": "found",
-   "confidence": 1.713,
+   "confidence": 1.716,
    "cover": 1.0,
    "shown": [
     {
@@ -1020,8 +1020,8 @@
   {
    "id": "t40",
    "status": "found",
-   "confidence": 1.38,
-   "cover": 0.929,
+   "confidence": 1.444,
+   "cover": 0.93,
    "shown": [
     {
      "document": "gm_energy",
@@ -1041,7 +1041,7 @@
   {
    "id": "t41",
    "status": "found",
-   "confidence": 1.629,
+   "confidence": 1.626,
    "cover": 1.0,
    "shown": [
     {
@@ -1240,8 +1240,8 @@
   {
    "id": "n06",
    "status": "unsure",
-   "confidence": 0.87,
-   "cover": 0.23,
+   "confidence": 0.876,
+   "cover": 0.235,
    "shown": [],
    "closest": [
     {
@@ -1292,8 +1292,8 @@
   {
    "id": "n08",
    "status": "unsure",
-   "confidence": 0.752,
-   "cover": 0.376,
+   "confidence": 0.751,
+   "cover": 0.371,
    "shown": [],
    "closest": [
     {
@@ -1318,8 +1318,8 @@
   {
    "id": "n09",
    "status": "candidates",
-   "confidence": 1.289,
-   "cover": 0.753,
+   "confidence": 1.288,
+   "cover": 0.752,
    "shown": [
     {
      "document": "firecode2023",
@@ -1365,8 +1365,8 @@
   {
    "id": "n11",
    "status": "unsure",
-   "confidence": 0.933,
-   "cover": 0.779,
+   "confidence": 0.924,
+   "cover": 0.767,
    "shown": [],
    "closest": [
     {
@@ -1470,7 +1470,7 @@
    "id": "n15",
    "status": "unsure",
    "confidence": 0.735,
-   "cover": 0.414,
+   "cover": 0.413,
    "shown": [],
    "closest": [
     {
@@ -1522,7 +1522,7 @@
    "id": "c01",
    "status": "found",
    "confidence": 1.643,
-   "cover": 0.77,
+   "cover": 0.771,
    "shown": [
     {
      "document": "firecode2023",
@@ -1569,7 +1569,7 @@
   {
    "id": "c03",
    "status": "found",
-   "confidence": 1.737,
+   "confidence": 1.74,
    "cover": 1.0,
    "shown": [
     {
@@ -1665,7 +1665,7 @@
   {
    "id": "c07",
    "status": "found",
-   "confidence": 1.127,
+   "confidence": 1.128,
    "cover": 0.856,
    "shown": [
     {
@@ -1908,8 +1908,8 @@
   {
    "id": "c18",
    "status": "candidates",
-   "confidence": 1.014,
-   "cover": 0.464,
+   "confidence": 1.015,
+   "cover": 0.465,
    "shown": [
     {
      "document": "gm_maintainability_eb",
@@ -2080,7 +2080,7 @@
    "id": "m01",
    "status": "unsure",
    "confidence": 0.647,
-   "cover": 0.628,
+   "cover": 0.627,
    "shown": [],
    "closest": [
     {
@@ -2132,7 +2132,7 @@
    "id": "m03",
    "status": "unsure",
    "confidence": 0.616,
-   "cover": 0.308,
+   "cover": 0.307,
    "shown": [],
    "closest": [
     {
@@ -2183,7 +2183,7 @@
   {
    "id": "m05",
    "status": "candidates",
-   "confidence": 1.193,
+   "confidence": 1.187,
    "cover": 1.0,
    "shown": [
     {
@@ -2287,7 +2287,7 @@
   {
    "id": "m09",
    "status": "unsure",
-   "confidence": 0.706,
+   "confidence": 0.707,
    "cover": 0.387,
    "shown": [],
    "closest": [

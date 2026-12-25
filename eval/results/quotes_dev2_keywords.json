@@ -1,6 +1,6 @@
 {
  "date": "2026-12-25",
- "commit": "3d8c41a8b3cde8ebf5104ada1c3e5a73ae9b7812",
+ "commit": "24cf03b046becd37678a7e93006dd0f850cce8a5",
  "questions_sha256": "08f20d8f0aea9c77eee40d5854d8f3157261ed9e84335cf6981161f5b1ea9d27",
  "search": "keywords",
  "rules": {
@@ -178,7 +178,7 @@
    "id": "d203",
    "status": "found",
    "confidence": null,
-   "cover": 0.623,
+   "cover": 0.625,
    "shown": [
     {
      "document": "firecode2023",
@@ -430,7 +430,7 @@
    "id": "d211",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.282,
+   "cover": 0.278,
    "shown": [],
    "closest": [
     {
@@ -826,7 +826,7 @@
    "id": "d223",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.177,
+   "cover": 0.176,
    "shown": [],
    "closest": [
     {
@@ -925,7 +925,7 @@
    "id": "d226",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.462,
+   "cover": 0.458,
    "shown": [],
    "closest": [
     {
@@ -958,7 +958,7 @@
    "id": "d227",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.018,
+   "cover": 0.017,
    "shown": [],
    "closest": [
     {
@@ -991,7 +991,7 @@
    "id": "d228",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.416,
+   "cover": 0.454,
    "shown": [],
    "closest": [
     {
@@ -1354,7 +1354,7 @@
    "id": "d239",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.539,
+   "cover": 0.54,
    "shown": [],
    "closest": [
     {
@@ -1453,7 +1453,7 @@
    "id": "d242",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.391,
+   "cover": 0.4,
    "shown": [],
    "closest": [
     {
@@ -1486,7 +1486,7 @@
    "id": "d243",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.234,
+   "cover": 0.236,
    "shown": [],
    "closest": [
     {

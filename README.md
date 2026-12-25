@@ -24,7 +24,7 @@ Ask a question about a Singapore building or facilities-management code. The too
 
 For [FINAL RESULT MISSING] of the [FINAL RESULT MISSING] questions the tool was sure and right; for [FINAL RESULT MISSING] of the [FINAL RESULT MISSING] the right sentence stands on the page. The first version was right for 6 of 28 such questions ([history](docs/quotes-by-words.md)). Use the tool to find the place, and read the clause before you use a value.
 
-All 459 passages that the tool showed for the 237 development questions stand word for word on the PDF page that their link opens (or start there and run on to the next page).
+All 460 passages that the tool showed for the 237 development questions stand word for word on the PDF page that their link opens (or start there and run on to the next page).
 
 **What is not known.**
 
@@ -54,7 +54,7 @@ python -m fmka.cli build                # reads and indexes them into data/proce
 uvicorn fmka.api:app --port 8000
 ```
 
-`fetch` and the first `build` need an internet connection: the first for the PDFs, the second for the search model (bge-small, which runs on the processor). After that the page works offline. `build` took 12 minutes on the processor of a laptop with other programs running, 10 of them for the vectors of 16,522 sentences, list items and table rows; the index is 25 MB. A graphics card makes it faster. If the model cannot be loaded, search uses keywords only, and the page says so. It then finds far less for questions in everyday words.
+`fetch` and the first `build` need an internet connection: the first for the PDFs, the second for the search model (bge-small, which runs on the processor). After that the page works offline. `build` took 8 minutes on the processor of a laptop with other programs running, 7 of them for the vectors of 16,525 sentences, list items and table rows; the index is 25 MB. A graphics card makes it faster. If the model cannot be loaded, search uses keywords only, and the page says so. It then finds far less for questions in everyday words.
 
 Stop the page before you run `build` again, and start it afterwards: on Windows an index that is in use cannot be replaced. If a build fails, the old index stays as it was.
 

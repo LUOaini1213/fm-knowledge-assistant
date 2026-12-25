@@ -1,6 +1,6 @@
 {
  "date": "2026-12-25",
- "commit": "3d8c41a8b3cde8ebf5104ada1c3e5a73ae9b7812",
+ "commit": "24cf03b046becd37678a7e93006dd0f850cce8a5",
  "questions_sha256": "1c0e206e7f4b4ee7fa74d5269b74744e5547e6e823f60d39aac6d6bfe937b723",
  "search": "meaning",
  "rules": {
@@ -111,7 +111,7 @@
   {
    "id": "q01",
    "status": "found",
-   "confidence": 1.744,
+   "confidence": 1.745,
    "cover": 0.963,
    "shown": [
     {
@@ -201,8 +201,8 @@
   {
    "id": "q05",
    "status": "found",
-   "confidence": 1.718,
-   "cover": 0.876,
+   "confidence": 1.72,
+   "cover": 0.877,
    "shown": [
     {
      "document": "firecode2023",
@@ -264,8 +264,8 @@
   {
    "id": "q08",
    "status": "found",
-   "confidence": 1.82,
-   "cover": 0.846,
+   "confidence": 1.822,
+   "cover": 0.847,
    "shown": [
     {
      "document": "firecode2023",
@@ -355,7 +355,7 @@
    "id": "q12",
    "status": "found",
    "confidence": 1.885,
-   "cover": 0.792,
+   "cover": 0.791,
    "shown": [
     {
      "document": "firecode2023",
@@ -492,7 +492,7 @@
   {
    "id": "q18",
    "status": "found",
-   "confidence": 1.16,
+   "confidence": 1.161,
    "cover": 0.927,
    "shown": [
     {
@@ -570,9 +570,9 @@
      "page": 17
     },
     {
-     "document": "gm_maintainability_eb",
-     "clause": null,
-     "page": 23
+     "document": "firecode2023",
+     "clause": "9.2.2a.(12)",
+     "page": 184
     }
    ],
    "answerable": false,
@@ -607,8 +607,8 @@
   {
    "id": "u03",
    "status": "found",
-   "confidence": 1.212,
-   "cover": 0.522,
+   "confidence": 1.21,
+   "cover": 0.518,
    "shown": [
     {
      "document": "firecode2023",
@@ -623,8 +623,8 @@
   {
    "id": "u04",
    "status": "unsure",
-   "confidence": 0.833,
-   "cover": 0.832,
+   "confidence": 0.838,
+   "cover": 0.834,
    "shown": [],
    "closest": [
     {

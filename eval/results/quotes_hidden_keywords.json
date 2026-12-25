@@ -1,6 +1,6 @@
 {
  "date": "2026-12-25",
- "commit": "3d8c41a8b3cde8ebf5104ada1c3e5a73ae9b7812",
+ "commit": "24cf03b046becd37678a7e93006dd0f850cce8a5",
  "questions_sha256": "1b0c22eb667991e3d7490835099bff8908de3ff0fbdfdf81e5aacac5fc577223",
  "search": "keywords",
  "rules": {
@@ -628,7 +628,7 @@
    "id": "h19",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.274,
+   "cover": 0.273,
    "shown": [],
    "closest": [
     {
@@ -727,7 +727,7 @@
    "id": "h22",
    "status": "candidates",
    "confidence": null,
-   "cover": 0.615,
+   "cover": 0.612,
    "shown": [
     {
      "document": "gm_energy",
@@ -787,7 +787,7 @@
    "id": "h24",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.38,
+   "cover": 0.376,
    "shown": [],
    "closest": [
     {
@@ -978,7 +978,7 @@
    "id": "h30",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.353,
+   "cover": 0.349,
    "shown": [],
    "closest": [
     {
@@ -1004,7 +1004,7 @@
    "id": "h31",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.183,
+   "cover": 0.182,
    "shown": [],
    "closest": [
     {
@@ -1082,7 +1082,7 @@
    "id": "h34",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.294,
+   "cover": 0.301,
    "shown": [],
    "closest": [
     {
@@ -1134,7 +1134,7 @@
    "id": "h36",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.214,
+   "cover": 0.213,
    "shown": [],
    "closest": [
     {

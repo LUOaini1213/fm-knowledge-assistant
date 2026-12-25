@@ -37,7 +37,7 @@
    "never_quoted": 13
   },
   "lift_obc2024": {
-   "read": 258,
+   "read": 259,
    "never_quoted": 3
   },
   "psi_owner2024": {
@@ -49,12 +49,12 @@
    "never_quoted": 10
   },
   "gm_maintainability_eb": {
-   "read": 3449,
-   "never_quoted": 21
+   "read": 3450,
+   "never_quoted": 20
   },
   "gm_energy": {
-   "read": 1510,
-   "never_quoted": 63
+   "read": 1511,
+   "never_quoted": 62
   }
  }
 }

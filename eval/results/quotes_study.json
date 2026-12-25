@@ -1,6 +1,6 @@
 {
  "date": "2026-12-25",
- "commit": "3d8c41a8b3cde8ebf5104ada1c3e5a73ae9b7812-dirty",
+ "commit": "24cf03b046becd37678a7e93006dd0f850cce8a5",
  "questions_sha256": "838f636787097add49f22c20a2898dc069b17d391fda6ceb8798528851118269",
  "search": "meaning",
  "rules": {
@@ -190,7 +190,7 @@
    "id": "A5",
    "status": "unsure",
    "confidence": 0.913,
-   "cover": 0.81,
+   "cover": 0.811,
    "shown": [],
    "closest": [
     {
@@ -222,8 +222,8 @@
   {
    "id": "B1",
    "status": "found",
-   "confidence": 1.11,
-   "cover": 0.527,
+   "confidence": 1.107,
+   "cover": 0.531,
    "shown": [
     {
      "document": "firecode2023",

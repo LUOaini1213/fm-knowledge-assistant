@@ -4,8 +4,8 @@ python eval/try_chooser.py ask qwen3.5:4b     asks the model once for every deve
 python eval/try_chooser.py                    compares the ranking alone with the ranking and the model, from the saved answers
 
 The model gets the question and the ten best places and returns one number, never text. The rule that decides was fixed
-before the first trial: docs/match-by-meaning.md, "A language model as chooser". It was not met, so the tool does not use a
-chooser. The saved file eval/results/chooser.json holds numbers only.
+before the first trial: docs/match-by-meaning.md, "A language model as chooser". The time was not met reliably, so the tool
+does not use a chooser. The saved file eval/results/chooser.json holds numbers only.
 """
 import datetime
 import json

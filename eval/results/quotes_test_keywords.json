@@ -1,6 +1,6 @@
 {
  "date": "2026-12-25",
- "commit": "3d8c41a8b3cde8ebf5104ada1c3e5a73ae9b7812",
+ "commit": "24cf03b046becd37678a7e93006dd0f850cce8a5",
  "questions_sha256": "1c0e206e7f4b4ee7fa74d5269b74744e5547e6e823f60d39aac6d6bfe937b723",
  "search": "keywords",
  "rules": {
@@ -145,7 +145,7 @@
    "id": "q22",
    "status": "found",
    "confidence": null,
-   "cover": 0.715,
+   "cover": 0.714,
    "shown": [
     {
      "document": "accessibility2025",
@@ -316,7 +316,7 @@
    "id": "q29",
    "status": "candidates",
    "confidence": null,
-   "cover": 0.661,
+   "cover": 0.675,
    "shown": [
     {
      "document": "copeh2024",
@@ -391,7 +391,7 @@
    "id": "q32",
    "status": "candidates",
    "confidence": null,
-   "cover": 0.889,
+   "cover": 0.89,
    "shown": [
     {
      "document": "psi_engineer2024",
@@ -418,7 +418,7 @@
    "id": "q33",
    "status": "candidates",
    "confidence": null,
-   "cover": 0.886,
+   "cover": 0.888,
    "shown": [
     {
      "document": "lift_obc2024",
@@ -484,7 +484,7 @@
    "id": "q35",
    "status": "candidates",
    "confidence": null,
-   "cover": 0.785,
+   "cover": 0.787,
    "shown": [
     {
      "document": "gm_maintainability_eb",
@@ -511,7 +511,7 @@
    "id": "q36",
    "status": "found",
    "confidence": null,
-   "cover": 0.803,
+   "cover": 0.804,
    "shown": [
     {
      "document": "gm_energy",
@@ -652,7 +652,7 @@
    "id": "u05",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.221,
+   "cover": 0.223,
    "shown": [],
    "closest": [
     {
@@ -678,7 +678,7 @@
    "id": "u06",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.526,
+   "cover": 0.536,
    "shown": [],
    "closest": [
     {

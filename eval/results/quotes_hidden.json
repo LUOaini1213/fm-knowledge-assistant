@@ -1,6 +1,6 @@
 {
  "date": "2026-12-25",
- "commit": "3d8c41a8b3cde8ebf5104ada1c3e5a73ae9b7812",
+ "commit": "24cf03b046becd37678a7e93006dd0f850cce8a5",
  "questions_sha256": "1b0c22eb667991e3d7490835099bff8908de3ff0fbdfdf81e5aacac5fc577223",
  "search": "meaning",
  "rules": {
@@ -591,8 +591,8 @@
   {
    "id": "h19",
    "status": "unsure",
-   "confidence": 0.696,
-   "cover": 0.248,
+   "confidence": 0.694,
+   "cover": 0.247,
    "shown": [],
    "closest": [
     {
@@ -646,7 +646,7 @@
    "id": "h21",
    "status": "unsure",
    "confidence": 0.938,
-   "cover": 0.317,
+   "cover": 0.318,
    "shown": [],
    "closest": [
     {
@@ -678,8 +678,8 @@
   {
    "id": "h22",
    "status": "found",
-   "confidence": 1.489,
-   "cover": 0.615,
+   "confidence": 1.486,
+   "cover": 0.612,
    "shown": [
     {
      "document": "gm_energy",
@@ -720,8 +720,8 @@
   {
    "id": "h24",
    "status": "candidates",
-   "confidence": 1.256,
-   "cover": 0.321,
+   "confidence": 1.252,
+   "cover": 0.316,
    "shown": [
     {
      "document": "gm_energy",
@@ -753,8 +753,8 @@
   {
    "id": "h25",
    "status": "candidates",
-   "confidence": 1.238,
-   "cover": 0.434,
+   "confidence": 1.193,
+   "cover": 0.442,
    "shown": [
     {
      "document": "lift_obc2024",
@@ -780,7 +780,7 @@
   {
    "id": "h26",
    "status": "unsure",
-   "confidence": 0.936,
+   "confidence": 0.952,
    "cover": 0.219,
    "shown": [],
    "closest": [
@@ -813,7 +813,7 @@
   {
    "id": "h27",
    "status": "candidates",
-   "confidence": 0.995,
+   "confidence": 1.078,
    "cover": 0.297,
    "shown": [
     {
@@ -879,7 +879,7 @@
   {
    "id": "h29",
    "status": "unsure",
-   "confidence": 1.044,
+   "confidence": 1.045,
    "cover": 0.791,
    "shown": [],
    "closest": [
@@ -905,8 +905,8 @@
   {
    "id": "h30",
    "status": "unsure",
-   "confidence": 0.898,
-   "cover": 0.29,
+   "confidence": 0.899,
+   "cover": 0.292,
    "shown": [],
    "closest": [
     {
@@ -931,8 +931,8 @@
   {
    "id": "h31",
    "status": "unsure",
-   "confidence": 0.769,
-   "cover": 0.099,
+   "confidence": 0.768,
+   "cover": 0.098,
    "shown": [],
    "closest": [
     {
@@ -1004,7 +1004,7 @@
   {
    "id": "h34",
    "status": "unsure",
-   "confidence": 0.916,
+   "confidence": 0.908,
    "cover": 0.465,
    "shown": [],
    "closest": [
@@ -1057,7 +1057,7 @@
    "id": "h36",
    "status": "unsure",
    "confidence": 0.7,
-   "cover": 0.214,
+   "cover": 0.213,
    "shown": [],
    "closest": [
     {
