@@ -74,7 +74,7 @@ The scoring and two reviews by AI assistants showed faults. They were fixed on t
   - Some items of the Fire Code were cited with a wrong place, for example in clauses 6.4.7, 7.4.5 and 9.8.5: a note had interrupted their list, or "(i)" was read as the ninth letter.
   - In many tables the lines of one cell were read as separate cells, because a coloured background stands behind each line.
   - Bullets that are dashes ran together.
-- **Quoting.** Example tables and worked examples were quoted like requirements. "How often do we have to wash the chute?" was not read as "how often must it be washed?". "Between what heights ...?" was not read as a question for a length.
+- **Quoting.** Example tables and worked examples were quoted like requirements. "How often do we have to wash the chute?" was not read as "how often must it be washed?", and "daily" in "total daily refuse output" counted as an interval. An answer to "how often" now needs the action and an interval. "Between what heights ...?" was not read as a question for a length.
 - **Page.** The key `c` opened the clause, but the quoted sentence often stood outside of the window.
 
 What the fixes changed, on every set. The tool was sure, and its first quote was right or wrong:
