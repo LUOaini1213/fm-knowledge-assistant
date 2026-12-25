@@ -4,9 +4,13 @@ python eval/eval_quotes.py --all                               the five developm
 python eval/eval_quotes.py --split dev2                        one of them
 python eval/eval_quotes.py --final final.jsonl                 questions kept apart until the end: scored once, never again
 python eval/eval_quotes.py --questions my.jsonl --out my.json  any other file in one of the two question formats
+python eval/eval_quotes.py --version FOLDER --out old.json     what another checkout of this program, with the index that it built,
+                                                               answers to all questions, judged by the scorer of this checkout
 
 The development sets are dev, tuning, test, hidden and dev2. "test" and "hidden" were kept apart in the first round. Their
 answers have been seen since, so they are development questions now. The first round's results are in results/first_round.
+The questions of the second round that were kept apart are questions_final.jsonl. They were scored once, before any fix that
+followed from them: results/quotes_final.json. results/quotes_final_after_fixes.json is a later scoring with --questions.
 
 What counts as right: the quote shows one of the expected clauses, and every expected value stands in the quoted
 sentence as a quantity (15% is not found in "15 mm"). A number in a list marker, clause number or page does not count.
@@ -19,6 +23,7 @@ import argparse
 import datetime
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -36,6 +41,7 @@ QUESTIONS = ROOT / "eval" / "questions.jsonl"
 TUNING = ROOT / "eval" / "questions_tuning.jsonl"
 HIDDEN = ROOT / "eval" / "questions_hidden.jsonl"
 DEV2 = ROOT / "eval" / "questions_dev2.jsonl"
+KEPT_APART = ROOT / "eval" / "questions_final.jsonl"
 SPLITS = ("dev", "tuning", "test", "hidden", "dev2")
 DEV = {f"q{i:02d}" for i in range(1, 21)} | {f"u{i:02d}" for i in range(1, 5)}
 SAME_UNIT = {spelling: unit for unit, spellings in {
@@ -102,7 +108,7 @@ def value_is_shown(expected, quotation, marked_only=False):
 
 def clause_is_right(quotation, gold):
     """One of the expected clauses (or a part of it), or the expected page of a document without clause numbers."""
-    for document, place in gold:
+    for document, place, *_ in gold:
         page = re.fullmatch(r"p(\d+)", place)
         shown = quotation["clause"] or ""
         if quotation["document"] == document and (
@@ -112,11 +118,13 @@ def clause_is_right(quotation, gold):
 
 
 def is_right(quotation, question):
-    return clause_is_right(quotation, question["gold"]) and all(value_is_shown(v, quotation) for v in question["expect"])
+    """The right place, and in the quoted sentence every value that is expected there. A further place can print other values."""
+    return any(clause_is_right(quotation, [place]) and all(value_is_shown(v, quotation) for v in (place[2:] or [question["expect"]])[0])
+               for place in question["gold"])
 
 
 def score_question(index, question):
-    result = rules.quote(index, question["q"])
+    result = index.answers[question["q"]] if isinstance(index, Saved) else rules.quote(index, question["q"])
     quotes, on_page = result["quotes"], result["quotes"] or result["closest"]
     row = {"id": question["id"], "status": result["status"], "confidence": result.get("confidence"), "cover": result["cover"],
            **{name: [{"document": q["document"], "clause": q["clause_ref"], "page": q["page"]} for q in found]
@@ -168,7 +176,7 @@ def plain_pages(path):
 def is_printed(quotation, source, raw):
     """Does every quoted sentence stand word for word on the PDF page that the link opens (or run on to the next)?"""
     pages = plain_pages(raw / source["file"])
-    for s in quotation["sentences"]:
+    for s in quotation["sentences"] + quotation.get("beside", []):
         here, run_on = pages[s["page"] - 1][0], "".join(text for _, text in pages[s["page"] - 1:s["page"] + 1])
         for piece in s["text"].split(" | ") if s["kind"] == "row" else [s["text"]]:
             words = re.sub(r"\s", "", piece)
@@ -199,13 +207,16 @@ _CLAUSE_NAME = re.compile(r"\d+(?:\.\d+)+|(?:Annex|Appendix) \w[\w.]*(?:, \d+(?:
 def gold_places(question, numbered):
     """[[document, place]] of a question: the clause it names, or the PDF page in a document read without clause numbers.
 
-    also_right lists further places as [document, "9.5.2b.(4)(c), p191"], [document, "Annex A item 15, p20"] or [document, "p148"].
+    also_right lists further places as [document, "9.5.2b.(4)(c), p191"], [document, "Annex A item 15, p20"] or [document, "p148"],
+    or as an object {"document", "clause", "pdf_page", "values"}. Values that differ from those of the question become a third part.
     """
-    places = [(question["document"], f"{question['clause']}, p{question['pdf_page']}")] + [tuple(p) for p in question.get("also_right", [])]
+    named = lambda p: (p["document"], f"{p['clause']}, p{p['pdf_page']}", p.get("values"))
+    places = [named(question)] + [named(p) if isinstance(p, dict) else (*p, None) for p in question.get("also_right", [])]
     out = []
-    for document, place in places:
+    for document, place, values in places:
         clause, page = _CLAUSE_NAME.match(place), re.search(r"\bp(\d+)$", place)
-        out.append([document, clause[0] if clause and numbered[document] or not page else page[0]])
+        out.append([document, clause[0] if clause and numbered[document] or not page else page[0]]
+                   + ([values] if values and values != question["values"] else []))
     return out
 
 
@@ -241,6 +252,29 @@ def evaluate(index, questions, raw=ROOT / "data" / "raw"):
                 checked += 1
                 printed += is_printed(q, sources[q["document"]], raw)
     return {"counts": count(rows), "word_for_word": {"k": printed, "n": checked}, "rows": rows}
+
+
+# ---------- another version of the program ----------
+class Saved:
+    """The answers of another version, in the place of its index."""
+    def __init__(self, folder, questions):
+        ask = ("import json, sys; from fmka.index import Index; from fmka.quote import quote; ix = Index(); "
+               "assert ix.search_mode == 'hybrid'; "
+               "sys.stdout.buffer.write(json.dumps({q: quote(ix, q) for q in json.load(sys.stdin.buffer)}).encode())")
+        run = subprocess.run([sys.executable, "-c", ask], input=json.dumps(questions).encode(), cwd=folder, capture_output=True, check=True,
+                             env={**os.environ, "PYTHONPATH": str(Path(folder).resolve() / "src")})
+        self.answers = json.loads(run.stdout)
+
+
+def score_version(folder, out):
+    """The counts of every set, and the single answers to the questions that were kept apart, for the pairs in the README."""
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=folder, capture_output=True, text=True, check=True).stdout.strip()
+    sets = {split: load_questions(split)[0] for split in SPLITS} | {"final": load_questions(None, KEPT_APART)[0]}
+    index = Saved(folder, sorted({q["q"] for questions in sets.values() for q in questions}))
+    rows = {name: [score_question(index, q)[0] for q in questions] for name, questions in sets.items()}
+    write({"date": datetime.date.today().isoformat(), "code": f"{head}, with the index that this version builds",
+           "scorer": "eval/eval_quotes.py of the present version, so that all versions are judged in the same way",
+           "counts": {name: count(r) for name, r in rows.items()}, "final_rows": rows["final"]}, out)
 
 
 FINAL = RESULTS / "quotes_final.json"
@@ -286,13 +320,17 @@ def main(argv=None):
     parser.add_argument("--split", choices=SPLITS)
     parser.add_argument("--final", help="the file of the questions that were kept apart; scored once")
     parser.add_argument("--questions", help="another question file; needs --out")
+    parser.add_argument("--version", help="the folder of another checkout, with its index; needs --out")
     parser.add_argument("--out", help="where to write the result")
     parser.add_argument("--keywords", action="store_true", help="without the embedding model")
     args = parser.parse_args(argv)
-    if [args.all, bool(args.split), bool(args.final), bool(args.questions)].count(True) != 1 or bool(args.questions) != bool(args.out):
-        parser.error("give one of --all, --split, --final, or --questions together with --out")
+    if [args.all, bool(args.split), bool(args.final), bool(args.questions), bool(args.version)].count(True) != 1 or (
+            bool(args.questions or args.version) != bool(args.out)):
+        parser.error("give one of --all, --split, --final, or --questions or --version together with --out")
     if args.final and args.keywords:
         parser.error("the final questions are scored once, with the search model")
+    if args.version:
+        return score_version(args.version, Path(args.out))
     out = score_final(args.final) if args.final else Path(args.out) if args.out else None
     from fmka.index import Index
     index = Index()

@@ -152,7 +152,7 @@ def test_development_questions_are_never_the_final_ones(tmp_path, monkeypatch, s
         ev.score_final(final_file(tmp_path, ev.load_questions(split)[0][0]["q"]))
 
 
-@pytest.mark.parametrize("arguments", [[], ["--all", "--split", "dev"], ["--questions", "x"], ["--final", "x", "--keywords"], ["--split", "dev", "--out", "x"]])
+@pytest.mark.parametrize("arguments", [[], ["--version", "x"], ["--version", "x", "--all", "--out", "x"], ["--all", "--split", "dev"], ["--questions", "x"], ["--final", "x", "--keywords"], ["--split", "dev", "--out", "x"]])
 def test_unclear_commands_are_refused(arguments):
     with pytest.raises(SystemExit) as stop:
         ev.main(arguments)
@@ -187,3 +187,47 @@ def test_a_further_place_is_read_as_a_clause_or_as_a_page(place, gold):
     question = {"id": "x", "question": "?", "answerable": True, "document": "firecode2023", "clause": "Appendix 02, 4.1", "pdf_page": 283,
                 "values": ["1"], "also_right": [place]}
     assert ev.common_format(question)["gold"] == [["firecode2023", "Appendix 02, 4.1"], [place[0], gold]]
+
+
+def test_a_further_place_can_be_an_object_with_values_of_its_own():
+    """The writer of the final questions used objects, the scorer of that commit read only pairs."""
+    question = {"id": "x", "question": "?", "answerable": True, "document": "firecode2023", "clause": "2.3.9", "pdf_page": 41, "values": ["850 mm"]}
+    pair = {**question, "also_right": [["accessibility2025", "4.4.2, p38"]]}
+    same = {**question, "also_right": [{"document": "accessibility2025", "clause": "4.4.2", "pdf_page": 38, "values": ["850 mm"]}]}
+    other = {**question, "also_right": [{"document": "accessibility2025", "clause": "4.4.2", "pdf_page": 38, "values": ["900 mm"]}]}
+    assert ev.common_format(pair) == ev.common_format(same)
+    right = lambda q, text, document, clause: ev.is_right({**quotation(text, clause), "document": document}, ev.common_format(q))
+    assert right(other, "at least 900 mm wide", "accessibility2025", "4.4.2") and right(other, "at least 850 mm wide", "firecode2023", "2.3.9")
+    assert not right(other, "at least 850 mm wide", "accessibility2025", "4.4.2") and not right(other, "at least 900 mm wide", "firecode2023", "2.3.9")
+    assert right(same, "at least 850 mm wide", "accessibility2025", "4.4.2")
+
+
+def test_the_final_result_belongs_to_the_committed_questions():
+    """The questions, their only scoring and the notes on who wrote and checked them belong together."""
+    questions, fingerprint = ev.load_questions(None, ev.KEPT_APART)
+    first, after = (json.loads((ev.RESULTS / f"quotes_final{more}.json").read_text(encoding="utf-8")) for more in ("", "_after_fixes"))
+    assert first["questions_sha256"] == after["questions_sha256"] == fingerprint and first["commit"].startswith("afac50f") and first["commit"] != after["commit"]
+    assert [r["id"] for r in first["rows"]] == [q["id"] for q in questions] == [r["id"] for r in after["rows"]]
+    assert first["counts"] == ev.count(first["rows"]) and first["rules"] == after["rules"], "no weight and no limit was changed after the scoring"
+    notes = json.loads((ROOT / "eval" / "questions_final_notes.json").read_text(encoding="utf-8"))
+    assert set(notes["same_fact_as_a_development_question"]) < {q["id"] for q in questions} and notes["checked_by_an_engineer"] is False
+
+
+def test_another_version_is_asked_in_its_own_folder_and_judged_by_this_scorer(tmp_path):
+    package = tmp_path / "src" / "fmka"
+    package.mkdir(parents=True)
+    (package / "__init__.py").write_text("")
+    (package / "index.py").write_text("class Index:\n    search_mode = 'hybrid'\n")
+    (package / "quote.py").write_text("def quote(index, question):\n    return {'status': 'unsure', 'cover': 0.5, 'quotes': [], 'closest': [], 'old': question}\n")
+    saved = ev.Saved(tmp_path, ["How wide is a door?"])
+    assert saved.answers["How wide is a door?"]["old"] == "How wide is a door?"
+    row, _ = ev.score_question(saved, {"id": "x", "q": "How wide is a door?", "gold": [], "expect": [], "unanswerable": True})
+    assert row["not_found"] and row["status"] == "unsure"
+
+
+def test_what_stands_beside_a_quote_is_checked_word_for_word_too():
+    from fmka.quote import quote
+    q = quote(demo.corpus(), "How wide must the entrance door of a site office be?")["quotes"][0]
+    source = demo.corpus().sources["fictional_site_code"]
+    q["beside"] = [{"text": "This sentence is not printed.", "page": 3, "kind": "sentence", "mark": ""}]
+    assert not ev.is_printed(q, source, demo.FOLDER)
