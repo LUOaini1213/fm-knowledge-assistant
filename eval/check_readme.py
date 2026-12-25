@@ -111,7 +111,7 @@ def expected_readme(results):
     first = load("first_round/quotes_hidden.json", results)["counts"]["first_right"]
     words = [load(f"quotes_{name}.json", results)["word_for_word"] for name in SETS]
     final, build = final_result(results), load("build.json", results)
-    specs = [("Final questions", None, [share(final["counts"][m]) for m in FINAL_TABLE])] if final else []
+    specs = [("Final questions", None, [share(final["counts"].get(m)) for m in FINAL_TABLE])] if final else []
     shown, n_ans, _, _, _ = generated_facts(results)
     documents = sum(1 for s in json.loads((ROOT / "sources.json").read_text(encoding="utf-8")) if s.get("file"))
     phrases = final_phrases(final) if final else []
@@ -414,8 +414,8 @@ def print_final(results=RESULTS):
         raise SystemExit("eval/results/quotes_final.json does not exist yet. See python eval/eval_quotes.py --final")
     names = [cells[0] for cells in find_table(tables((ROOT / README).read_text(encoding="utf-8")), "Final questions")[0][1]]
     for name, measure in zip(names, FINAL_TABLE):
-        k, n, low, high = share(final["counts"][measure])
-        print(f"| {name} | {k} of {n} ({low}% to {high}%) |")
+        found = share(final["counts"].get(measure))
+        print(f"| {name} | " + ("{} of {} ({}% to {}%) |".format(*found) if found else "none shown |"))
     print("\n".join(["", *final_phrases(final)]))
 
 
