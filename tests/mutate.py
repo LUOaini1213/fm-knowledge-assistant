@@ -598,6 +598,8 @@ def self_test():
 
 
 if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")  # a console that cannot show one sign must not stop the check
     if sys.argv[1:] == ["--self-test"]:
         sys.exit(self_test())
     if sys.argv[1:]:

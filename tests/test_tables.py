@@ -89,10 +89,13 @@ def test_the_lowest_row_of_a_header_and_what_stands_above_it_keep_their_order(tm
 
 
 def test_yes_and_no_are_values_and_no_header(tmp_path):
-    texts = [(105, 114, "Metal"), (205, 114, "Zinc"), (345, 114, "Copper"), (105, 134, "Steel"), (205, 134, "Yes*"), (345, 134, "No"),
-             (105, 154, "zinc"), (205, 154, "Yes"), (345, 154, "No")]
-    found = drawn(tmp_path, (TITLE + texts, grid((100, 200, 340, 480), (100, 120, 140, 160))))
-    assert rows(found) == [("Steel | Yes* | No", "Metal | Zinc | Copper"), ("zinc | Yes | No", "Metal | Zinc | Copper")]
+    """All rows of a table of metals but the last one were read as a part of its header."""
+    lines = [(100, 100, 480, 100), (200, 120, 480, 120), *((100, y, 480, y) for y in (140, 160, 180)),
+             (100, 100, 100, 180), (200, 100, 200, 180), (340, 120, 340, 180), (480, 100, 480, 180)]
+    texts = [(105, 114, "Roof"), (205, 114, "Screws"), (205, 134, "Zinc"), (345, 134, "Copper"), (105, 154, "Steel"), (205, 154, "Yes*"), (345, 154, "No"),
+             (105, 174, "zinc"), (205, 174, "Yes"), (345, 174, "No")]
+    header = "Roof | Screws › Zinc | Screws › Copper"
+    assert rows(drawn(tmp_path, (TITLE + texts, lines))) == [("Steel | Yes* | No", header), ("zinc | Yes | No", header)]
 
 
 def shaded(tmp_path, texts, lines, backgrounds):
