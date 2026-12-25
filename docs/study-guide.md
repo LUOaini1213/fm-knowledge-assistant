@@ -51,5 +51,8 @@ code, for example `data/study/P3.jsonl`.
    it is 0.031.
 3. Why an even number: with four or six people, each set of questions is used equally often with the tool, and as many
    people start with the PDFs as with the tool. One set can be easier than the other, so with an odd number the result
-   can lean to one side. If somebody drops out, let the next code take part. The analysis says when the sets are uneven.
-4. Report all measures, also when the tool was not faster. Delete `data/study` when you no longer need it.
+   can lean to one side. If somebody drops out, add 4 to the code and give it to a new person: P2 becomes P6, P3 becomes P7.
+   Codes that are four apart have the same order. If that code is taken, add 4 again. The analysis names the code to use.
+4. What the study cannot show: the first sentence that the tool shows holds the answer for 10 of the 10 questions. With
+   questions that it misses, people would lose time. This study does not measure that. Say so when you report the result.
+5. Report all measures, also when the tool was not faster. Delete `data/study` when you no longer need it.

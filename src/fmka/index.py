@@ -52,6 +52,7 @@ def build(sources=ROOT / "sources.json", raw=ROOT / "data" / "raw", db=DB, model
     say("Loading the search model ...")
     model = model or embedder()
     encode = lambda texts: model.encode(texts, batch_size=64, normalize_embeddings=True, show_progress_bar=False)
+    say(f"Working out the meaning of {len(chunks):,} passages ...")
     vecs = encode([passage_text(r, titles) for r in chunks.to_dict("records")])
     texts = [statement_text({**s, "lead": json.loads(s["lead"])}, titles.get(s["doc_id"], s["doc_id"])) for s in statements.to_dict("records")]
     vectors = []

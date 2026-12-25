@@ -27,6 +27,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from fmka import study  # noqa: E402
 
 RESULTS = ROOT / "study" / "results.json"
+TOOL_FINDS = ROOT / "eval" / "results" / "quotes_study.json"  # what the tool shows for the ten questions
 CONDITIONS = ("pdf", "tool")
 
 
@@ -90,12 +91,30 @@ def compare(people, seconds):
             "p": round(p, 4), "patterns_as_far": as_far, "patterns": patterns, "smallest_possible_p": 2 / patterns}
 
 
+def codes_to_add(finished, used):
+    """The next codes that even out both the question sets and the order of the halves; [] when they are even.
+
+    Codes that are four apart have the same order. P1 and P2 balance each other, and so do P3 and P4.
+    """
+    number = lambda code: int(code[1:])
+    count = [sum((number(c) - 1) % 4 == kind for c in finished) for kind in range(4)]
+    taken, added = {number(c) for c in used}, []
+    for one, other in ((0, 1), (2, 3)):
+        lacking = one if count[one] < count[other] else other
+        for _ in range(abs(count[one] - count[other])):
+            free = next(n for n in range(lacking + 1, 100, 4) if n not in taken)
+            taken.add(free)
+            added.append(free)
+    return [f"P{n}" for n in sorted(added)]
+
+
 def analyse(folder, questions, practice):
     everyone, broken = read_answers(folder, questions, practice)
     finished = {code: a for code, a in everyone.items() if len(a) == len(questions)}
     result = {"finished": sorted(finished, key=lambda c: int(c[1:])),
               "not_finished": {code: len(a) for code, a in everyone.items() if code not in finished}, "broken_lines": broken,
               "started_with": {c: sum(a[0]["condition"] == c for a in finished.values()) for c in CONDITIONS},
+              "codes_to_add": codes_to_add(finished, everyone),
               "set_with_tool": {s: sum(any(a["set"] == s and a["condition"] == "tool" for a in person) for person in finished.values())
                                 for s in "AB"}}
     if not finished:
@@ -131,7 +150,7 @@ def in_words(result):
         return ["Nobody has finished the study yet. There is nothing to report."] + left
     time, answers, second = result["time"], result["answers"], result["time_wrong_counts_as_cap"]
     cap, people, first = study.CAP_SECONDS, "person" if n == 1 else "people", result["started_with"]
-    sets = result["set_with_tool"]
+    sets, found = result["set_with_tool"], json.loads(TOOL_FINDS.read_text(encoding="utf-8"))["counts"]["top_sentence_right"]
     smallest = time["smallest_possible_p"]
     side = lambda gap: 0 if abs(gap) < 0.5 else 1 if gap > 0 else -1
     lines = [
@@ -156,13 +175,16 @@ def in_words(result):
         f"Question sets: set A was answered with the tool by {sets['A']} of {n} and set B by {sets['B']}. "
         + ("Both sets were used equally often with the tool." if sets["A"] == sets["B"] else
            "One set can be easier than the other, so the comparison can lean to one side. "
-           + (f"The number of people is odd ({n}). " if n % 2 else "") + "Let the next codes take part until both sets are "
-           "used equally often: 4 or 6 people in all, in the order P1, P2, P3, ..."),
+           + (f"The number of people is odd ({n}). " if n % 2 else "")).strip(),
+        *([f"To even this out, let {len(more)} more {'person' if len(more) == 1 else 'people'} take part, with the code{'s' * (len(more) > 1)} "
+           f"{' and '.join(more)}. Codes that are four apart have the same order."] if (more := result["codes_to_add"]) else []),
         f"How little this can prove: with {n} {people} the smallest possible p is {smallest:.4f}. "
         + ("Even if everybody had been faster with the tool, the result would not reach the usual limit of 0.05. "
            if smallest > 0.05 else "")
         + "The people were asked to take part, not drawn at random, and each question was asked in one wording only. "
-          "Read the numbers as a first impression, not as proof."]
+          "Read the numbers as a first impression, not as proof.",
+        f"What this does not measure: the first sentence that the tool shows holds the answer for {found['k']} of the {found['n']} questions. "
+        "With questions that it misses, people would lose time."]
     if result["reopened"]:
         lines.append(f"The page was opened again during {result['reopened']} questions. The clock kept running.")
     return lines + left

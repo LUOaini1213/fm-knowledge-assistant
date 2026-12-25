@@ -123,7 +123,7 @@ def test_the_report_says_whom_the_order_helps(tmp_path):
     text = " ".join(study_analysis.in_words(analyse(tmp_path)))
     assert "3 of 5 started with the PDFs and 2 with the tool" in text and "that helps the tool a little" in text
     assert "set A was answered with the tool by 2 of 5 and set B by 3" in text and "The number of people is odd (5)." in text
-    assert "4 or 6 people in all" in text
+    assert "let 1 more person take part, with the code P6." in text and "holds the answer for 10 of the 10 questions" in text
     (tmp_path / "P5.jsonl").unlink()
     text = " ".join(study_analysis.in_words(analyse(tmp_path)))
     assert "Both orders are equally frequent" in text and "Both sets were used equally often with the tool." in text and "odd" not in text
@@ -131,6 +131,18 @@ def test_the_report_says_whom_the_order_helps(tmp_path):
     (tmp_path / "P1.jsonl").unlink()  # an even number, but both had set A with the tool
     text = " ".join(study_analysis.in_words(analyse(tmp_path)))
     assert "set A was answered with the tool by 2 of 2 and set B by 0" in text and "can lean to one side" in text and "odd" not in text
+
+
+@pytest.mark.parametrize("finished, stopped, add", [
+    ("P1 P2 P3 P4", "", []), ("P1 P3 P4", "P2", ["P6"]), ("P1 P3 P4 P5", "P2", ["P6", "P10"]), ("P1 P2 P4", "P3", ["P7"]), ("P1 P2 P3 P4 P5", "", ["P6"]),
+    ("P1 P2 P3 P4 P5 P6", "", []), ("P1 P3", "", ["P2", "P4"]), ("P1 P2 P3 P4 P6", "P5", ["P9"])])
+def test_the_code_for_a_new_person_evens_out_sets_and_order(finished, stopped, add):
+    """Going on with the next number spoils the balance: without P2, code P5 gives set A to 1 person with the tool and set B to 3."""
+    finished = finished.split()
+    assert study_analysis.codes_to_add(finished, finished + stopped.split()) == add
+    orders = [study.ORDERS[(int(c[1:]) - 1) % 4] for c in finished + add]
+    assert sum(first[0] == "pdf" for first, _ in orders) * 2 == len(orders)
+    assert sum(("tool", "A") in halves for halves in orders) * 2 == len(orders)
 
 
 def test_answers_to_another_version_of_the_questions_stop_the_analysis(tmp_path):
