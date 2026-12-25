@@ -175,6 +175,17 @@ def test_only_the_first_table_of_a_page_can_go_on_from_the_page_before(tmp_path)
     assert rows(found)[1:] == [("Schools | 1.5", ""), ("Hotels | 1.1", ""), ("Pumps | 8", ""), ("Fans | 9", "")]
 
 
+def test_a_line_that_calls_a_table_an_example_stays_with_every_row(tmp_path):
+    """The lift guide prints it above the table. Without it, a made-up score was quoted as an answer."""
+    note = "Example of a score (for illustration only)"
+    table = [(105, 114, "Fault"), (305, 114, "Score"), (105, 134, "Door"), (305, 134, "5"), (105, 154, "Lamp"), (305, 154, "4")]
+    lines = grid((100, 300, 480), (100, 120, 140, 160))
+    found = drawn(tmp_path, ([(60, 70, "Faults are counted."), (105, 92, note), *table], lines), numbered=False)
+    assert [json.loads(s.lead) for s in found if s.kind == "row"] == [[["", note], ["", "Fault | Score"]]] * 2
+    found = drawn(tmp_path, ([(60, 70, "Faults are counted."), (105, 92, "Score of a lift"), *table], lines), numbered=False)
+    assert [json.loads(s.lead) for s in found if s.kind == "row"] == [[["", "Fault | Score"]]] * 2, "other lines above a table are not its name"
+
+
 def test_a_label_of_a_group_leads_its_rows(tmp_path):
     found = drawn(tmp_path, (TITLE + [
         (105, 114, "Use"), (305, 114, "Width (m)"), (105, 134, "ASSEMBLY"), (105, 154, "Theatre"), (305, 154, "1.8"),

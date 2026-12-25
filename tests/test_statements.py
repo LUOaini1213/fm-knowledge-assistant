@@ -325,6 +325,14 @@ def test_advice_is_not_read_as_a_part_of_the_list_above_it(tmp_path):
     assert found["This keeps doors shut."][0] == ["", "Advisory to clause 1.1"] and found["Advisory to clause 1.1"] == []
 
 
+def test_a_list_inside_advice_keeps_the_title_of_the_advice(tmp_path):
+    source = make(tmp_path, [(60, 60, "1.1 Force"), (60, 80, "Doors must be light."), (300, 110, "Advisory to clause 1.1"), (70, 130, "Heavy doors should have:"),
+                             (70, 150, "- A strong closer; and"), (70, 170, "- A wide handle.")])
+    found = {s.text: json.loads(s.lead) for s in document_statements(source, tmp_path)}
+    assert found["A wide handle."] == [["", "Advisory to clause 1.1"], ["", "Heavy doors should have:"]]
+    assert ["", "Advisory to clause 1.1"] not in found["Doors must be light."]
+
+
 def test_bullets_that_are_dashes_are_items_of_their_own(tmp_path):
     source = make(tmp_path, [(60, 60, "Poor examples:"), (60, 80, "- \"No faults at all\" is out of reach."), (60, 100, "- Repairs in 1 day are rarely needed."),
                              (60, 120, "The pump is on - off again.")], numbered=False)
