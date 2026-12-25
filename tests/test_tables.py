@@ -79,6 +79,68 @@ def test_values_without_lines_between_them_go_to_the_rows_beside_them(tmp_path):
         "1:12 | 6000 | Mandatory", "1:14 | 9000 | Mandatory", "1:16 | 12000 | Mandatory"]
 
 
+def test_the_lowest_row_of_a_header_and_what_stands_above_it_keep_their_order(tmp_path):
+    """The header line itself is shown too, not only the names of the columns above each row."""
+    lines = [(100, 100, 480, 100), (200, 120, 480, 120), (100, 140, 480, 140), (100, 160, 480, 160),
+             (100, 100, 100, 160), (200, 100, 200, 160), (340, 120, 340, 160), (480, 100, 480, 160)]
+    found = drawn(tmp_path, (TITLE + [(105, 114, "Use"), (205, 114, "Travel distance (m)"), (205, 134, "One way"), (345, 134, "Two ways"),
+                                      (105, 154, "Offices"), (205, 154, "15"), (345, 154, "45")], lines))
+    assert [s.text for s in found if s.kind == "header"] == ["Use | Travel distance (m) › One way | Travel distance (m) › Two ways"]
+
+
+def test_yes_and_no_are_values_and_no_header(tmp_path):
+    texts = [(105, 114, "Metal"), (205, 114, "Zinc"), (345, 114, "Copper"), (105, 134, "Steel"), (205, 134, "Yes*"), (345, 134, "No"),
+             (105, 154, "zinc"), (205, 154, "Yes"), (345, 154, "No")]
+    found = drawn(tmp_path, (TITLE + texts, grid((100, 200, 340, 480), (100, 120, 140, 160))))
+    assert rows(found) == [("Steel | Yes* | No", "Metal | Zinc | Copper"), ("zinc | Yes | No", "Metal | Zinc | Copper")]
+
+
+def shaded(tmp_path, texts, lines, backgrounds):
+    doc = pymupdf.open()
+    page = doc.new_page()
+    for x0, y0, x1, y1 in backgrounds:
+        page.draw_rect((x0, y0, x1, y1), color=None, fill=(0.9, 0.9, 0.9))
+    for x, y, words in texts:
+        page.insert_text((x, y), words, fontsize=10)
+    for x0, y0, x1, y1 in lines:
+        page.draw_line((x0, y0), (x1, y1))
+    doc.save(tmp_path / "code.pdf")
+    return document_statements({"id": "code", "file": "code.pdf", "numbered": True, "title": "Code"}, tmp_path)
+
+
+def test_a_coloured_background_behind_every_line_does_not_cut_a_cell(tmp_path):
+    """The Accessibility Code paints one box behind each line of a header cell. They are no cells of their own."""
+    texts = TITLE + [(105, 120, "Use"), (310, 114, "Smallest width of"), (310, 134, "the main path"), (105, 154, "Shops"), (310, 154, "1.2 m")]
+    found = shaded(tmp_path, texts, grid((100, 300, 480), (100, 140, 160)), [(306, 100, 474, 120), (306, 120, 474, 140)])
+    assert rows(found) == [("Shops | 1.2 m", "Use | Smallest width of the main path")] and all(s.printed for s in found)
+    levels = shaded(tmp_path, texts, grid((100, 300, 480), (100, 140, 160)) + [(300, 120, 480, 120)], [])
+    assert rows(levels) == [("Shops | 1.2 m", "Use | Smallest width of › the main path")], "a drawn line does cut it"
+
+
+def test_a_first_row_of_values_only_names_the_columns(tmp_path):
+    """"60 mm | 90 mm | ..." says nothing without the viewing distances above it."""
+    xs, first, second = (100, 200, 270, 340, 410, 480), ("Distance", "to 6 m", "6 to 9 m", "9 to 12 m", "12 m or more"), ("Height", "60 mm", "90 mm", "120 mm", "150 mm")
+    first = ("Distance", "0 to 6 m", *first[2:])
+    texts = [(x + 5, y, words) for y, cells in ((114, first), (134, second)) for x, words in zip(xs, cells)]
+    found = drawn(tmp_path, (TITLE + texts, grid(xs, (100, 120, 140))))
+    assert rows(found) == [(" | ".join(second), " | ".join(first))]
+    short = [t for t in texts if t[0] < 340]
+    found = drawn(tmp_path, (TITLE + short, grid(xs[:4], (100, 120, 140))))
+    assert rows(found) == [(" | ".join(first[:3]), ""), (" | ".join(second[:3]), "")], "two values can be the first row of anything"
+
+
+def test_the_rest_of_a_cell_on_the_next_page_belongs_to_the_table_and_is_not_quoted(tmp_path):
+    """"(ii) steel" in such a rest was read as item (ii) of the clause, and all later rows were cited as "1.1(ii)"."""
+    first = (TITLE + [(60, 97, "(i) Doors are tested:"), (105, 114, "Item"), (305, 114, "Standard"), (105, 134, "Doors"), (305, 134, "A 1 with")],
+             grid((100, 300, 480), (100, 120, 140)))
+    second = ([(305, 64, "(ii) steel and"), (305, 78, "(b) timber"), (105, 98, "Walls"), (305, 98, "A 2"), (105, 118, "Floors"), (305, 118, "A 3")],
+              grid((100, 300, 480), (50, 84, 104, 124)))
+    found = drawn(tmp_path, first, second)
+    rest = next(s for s in found if "steel" in s.text)
+    assert (rest.kind, rest.text, rest.path) == ("label", "(ii) steel and (b) timber", "(i)") and json.loads(rest.lead)[-1] == ["", "Standard"]
+    assert [(s.path, s.text) for s in found if s.kind == "row"][-1] == ("(i)", "Floors | A 3") and rows(found)[-1][1] == "Item | Standard"
+
+
 def test_a_table_that_goes_on_keeps_its_header_and_its_name(tmp_path):
     first = (TITLE + [(105, 97, "TABLE 1.1A WIDTHS"), (105, 114, "Use"), (305, 114, "Width (m)"), (105, 134, "Shops"), (305, 134, "1.2")], grid((100, 300, 480), (100, 120, 140)))
     second = ([(105, 64, "Schools"), (305, 64, "1.5"), (105, 84, "Hotels"), (305, 84, "1.1")], grid((100, 300, 480), (50, 70, 90)))

@@ -281,6 +281,66 @@ def test_running_headers_and_page_numbers_are_not_rows(tmp_path):
     assert text == [t for n, w in enumerate(words, 1) for t in (f"{n}.1 {w} are safe.", f"{w} are clean.", f"{w} are light.")]
 
 
+def places(statements):
+    return {s.text: s.path for s in statements}
+
+
+def test_a_list_goes_on_after_a_note_that_stands_further_to_the_left(tmp_path):
+    """Fire Code 7.4.5: "Note:" stands left of c.(2)(a). The next item was cited as 7.4.5(b), and d. as 7.4.5(c)(ii)d."""
+    source = make(tmp_path, [(60, 60, "1.1 Smoke"), (75, 80, "a. Size"), (90, 100, "(1) Halls"), (105, 120, "(a) Halls shall be dry."), (60, 140, "Note:"),
+                             (60, 160, "Fire grows fast."), (105, 180, "(b) Rooms shall be light."), (90, 200, "(2) Lofts shall be warm."), (75, 220, "b. Air shall be clean.")])
+    found = places(document_statements(source, tmp_path))
+    assert [found[t] for t in ("Halls shall be dry.", "Fire grows fast.", "Rooms shall be light.", "Lofts shall be warm.", "Air shall be clean.")] == [
+        "a.(1)(a)", "", "a.(1)(b)", "a.(2)", "b."]
+
+
+def test_numbers_that_start_again_at_the_same_place_are_a_new_list(tmp_path):
+    """Annex 3A of the Fire Code: "10. Cavity wall" ends one table, "1. Steel frame" starts the next. It is not item 10.1."""
+    source = make(tmp_path, [(60, 60, "1.1 Walls"), (60, 80, "1. Brick walls are thick."), (60, 100, "2. Clay walls are light."), (60, 120, "1. Steel frames are thin.")])
+    assert places(document_statements(source, tmp_path))["Steel frames are thin."] == "1."
+
+
+def test_i_further_to_the_right_than_h_is_the_first_item_inside_h(tmp_path):
+    words = "sand lime clay loam peat silt rock turf".split()
+    source = make(tmp_path, [(60, 60, "1.1 Fill"), *((60, 80 + 14 * n, f"({chr(97 + n)}) Fill of {word} is allowed:") for n, word in enumerate(words)),
+                             (85, 200, "(i) if it is dry; and"), (85, 214, "(ii) if it is clean."), (60, 230, "(i) Fill of soil is banned."), (60, 244, "(j) Fill of ash is banned.")])
+    found = places(document_statements(source, tmp_path))
+    assert [found[t] for t in ("if it is dry; and", "if it is clean.", "Fill of soil is banned.", "Fill of ash is banned.")] == ["(h)(i)", "(h)(ii)", "(i)", "(j)"]
+
+
+def test_a_marker_that_fits_no_open_list_stands_beside_the_items_at_its_height(tmp_path):
+    """Fire Code 9.2.2 prints "(b)" where "b." is meant. It is no part of item a.(2)."""
+    source = make(tmp_path, [(60, 60, "1.1 Lifts"), (75, 80, "a. Floors"), (100, 100, "(1) Floors are dry."), (75, 120, "(b) Lifts are fast.")])
+    assert places(document_statements(source, tmp_path))["Lifts are fast."] == "(b)"
+
+
+def test_advice_is_not_read_as_a_part_of_the_list_above_it(tmp_path):
+    """Accessibility Code 4.4.10: 22 N is advice for sliding doors. It stood under "swing doors must not be more than:"."""
+    source = make(tmp_path, [(60, 60, "1.1 Force"), (60, 80, "The force to open swing doors must be at most:"), (90, 100, "(a) 30 N at the start; and"),
+                             (90, 120, "(b) 20 N at the end."), (300, 150, "Advisory to clause 1.1"), (70, 170, "- Sliding doors should need 22 N."),
+                             (70, 190, "- Closers should be strong. This keeps doors shut.")])
+    found = {s.text: json.loads(s.lead) for s in document_statements(source, tmp_path)}
+    assert found["20 N at the end."] == [["", "The force to open swing doors must be at most:"]]
+    assert found["Sliding doors should need 22 N."] == found["Closers should be strong."] == [["", "Advisory to clause 1.1"]]
+    assert found["This keeps doors shut."][0] == ["", "Advisory to clause 1.1"] and found["Advisory to clause 1.1"] == []
+
+
+def test_bullets_that_are_dashes_are_items_of_their_own(tmp_path):
+    source = make(tmp_path, [(60, 60, "Poor examples:"), (60, 80, "- \"No faults at all\" is out of reach."), (60, 100, "- Repairs in 1 day are rarely needed."),
+                             (60, 120, "The pump is on - off again.")], numbered=False)
+    found = document_statements(source, tmp_path)
+    leads = {s.text: (s.mark, s.path, s.lead) for s in found}
+    assert leads["Repairs in 1 day are rarely needed."] == ("-", "", '[["", "Poor examples:"]]')
+    assert "The pump is on - off again." in leads
+
+
+def test_a_table_of_a_whole_chapter_belongs_to_no_clause_and_no_list_item(tmp_path):
+    source = make(tmp_path, [(60, 40, "CHAPTER 1 PRODUCTS"), (60, 60, "1.1 Tests"), (75, 80, "a. Doors are tested once."), (75, 100, "TABLE 1A PRODUCTS"), (75, 120, "Door"), (300, 120, "2 h"),
+                             (75, 140, "Wall"), (300, 140, "4 h")])
+    found = [s for s in document_statements(source, tmp_path) if s.kind == "row"]
+    assert {(s.clause, s.table, s.path, s.heading, s.lead) for s in found} == {("", "Table 1A", "", "1 PRODUCTS", '[["", "TABLE 1A PRODUCTS"]]')}
+
+
 # ---------- eval/check_statements.py ----------
 def test_printed_cross_references_are_compared_with_the_places_that_were_read():
     path = Path(__file__).resolve().parents[1] / "eval" / "check_statements.py"
@@ -351,6 +411,14 @@ def test_a_question_is_the_title_of_its_answer_also_on_the_next_page(tmp_path):
 def test_a_label_in_a_drawing_is_no_question(tmp_path):
     found = pages_of(tmp_path, [(60, "Q2 pump", 10), (100, "Pumps shall be quiet.", 10)] + BODY)
     assert find(found, "Pumps").heading == ""
+
+
+def test_a_worked_example_goes_on_to_the_next_section_title_also_over_the_page(tmp_path):
+    found = pages_of(tmp_path, [(60, "1 Lamps", 13), (90, "Offices need 5 W.", 10), (120, "Worked Example 2a:", 10), (150, "One office has 12 W.", 10)] + BODY,
+                     [(60, "It has 450 lamps.", 10), (90, "2 Fans", 13), (120, "Fans need 3 W.", 10)] + BODY)
+    example = {s.text: [words for _, words in json.loads(s.lead)][:1] == ["Worked Example 2a:"] for s in found}
+    assert example["One office has 12 W."] and example["It has 450 lamps."]
+    assert not example["Offices need 5 W."] and not example["Fans need 3 W."] and not example["Worked Example 2a:"]
 
 
 # ---------- annexes ----------

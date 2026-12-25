@@ -10,7 +10,8 @@ from dataclasses import dataclass, field
 os.environ.setdefault("PYMUPDF_SUGGEST_LAYOUT_ANALYZER", "0")  # find_tables() would print an advertisement
 
 HEADER_JOIN = " › "  # "Max Travel Distance (m) › One-way travel": a header with several rows, from the top down
-_VALUE = re.compile(r"[^A-Za-z(%]*\d|[-–]$|N\.?A\.?$")  # a cell that starts like this holds a value; "(1)" is a list marker
+_VALUE = re.compile(r"[^A-Za-z(%]*\d|[-–]$|N\.?A\.?$|(?:Yes|No)[*†^]*$")  # a cell that starts like this holds a value; "(1)" is a list marker
+_SLIVER = 10  # a cell narrower than this and without a word is the edge of a coloured background
 _CAPTION = re.compile(r"TABLE\b", re.I)
 
 
@@ -105,13 +106,33 @@ def _bands(boxes, cells):
     return [(top, filled) for top, filled in out if filled]
 
 
+def _without_backgrounds(boxes, words):
+    """Give a cell back its lines. A coloured background behind each line looks like a cell of its own.
+
+    Such "cells" stand on each other beside an empty sliver that is as high as all of them. A real line would cut it too.
+    """
+    empty = lambda b: not any(b[0] <= (x0 + x1) / 2 <= b[2] and b[1] <= (y0 + y1) / 2 <= b[3] for x0, y0, x1, y1, _ in words)
+    for s in [b for row in boxes for b in row if b[2] - b[0] < _SLIVER and empty(b)]:
+        beside = [b for row in boxes for b in row if (abs(b[0] - s[2]) < 1 or abs(b[2] - s[0]) < 1) and b[3] - b[1] < s[3] - s[1] - 1
+                  and s[1] - 1 < b[1] and b[3] < s[3] + 1]
+        for first in [b for b in beside if abs(b[1] - s[1]) < 1]:
+            stack = [b for b in beside if abs(b[0] - first[0]) < 1 and abs(b[2] - first[2]) < 1]
+            if len(stack) > 1:
+                whole = (first[0], s[1], first[2], s[3])
+                boxes = [[whole if b == first else b for b in row if b == first or b not in stack] for row in boxes]
+    return [row for row in boxes if row]
+
+
 def _same_columns(a, b):
     return len(a) == len(b) and all(abs(x - y) <= 3 for x, y in zip(a, b))
 
 
 def _header_end(bands, first):
     """The number of the first row below the header, which starts at row `first`. Equal to `first` when there is none."""
-    if any(_VALUE.match(c.text) for c in bands[first][1]):
+    label, *values = [c.text for c in bands[first][1]]
+    if len(values) > 3 and len(set(values)) == len(values) and not _VALUE.match(label) and all(map(_VALUE.match, values)):
+        return first + 1  # "Viewing distance | 0 to 6m | 6 to 9m | ...": the first row says what the columns are for
+    if any(map(_VALUE.match, [label, *values])):
         return first
     end = first + 1
     while end < len(bands) - 1:
@@ -130,8 +151,7 @@ def read_table(boxes, pieces, words, before=None):
     boxes: for every row its cells as (x0, y0, x1, y1). pieces: lines of text; words: (x0, y0, x1, y1, word).
     before: (columns, header) of the last table on the page before. A table that goes on from there has no header of its own.
     """
-    boxes = [[b for b in row if b] for row in boxes]
-    boxes = [row for row in boxes if row]
+    boxes = _without_backgrounds([[b for b in row if b] for row in boxes], words)
     cells = [Cell(*b, []) for row in boxes for b in row]
     _cut_at_cells(pieces, words, cells)
     bands = _bands(boxes, cells)
@@ -152,14 +172,16 @@ def read_table(boxes, pieces, words, before=None):
             if not any(c is h for h in header):
                 header.append(c)
     in_header = lambda c: any(c is h for h in header)
-    rows += [TableRow(top, filled, []) for top, filled in bands[:first] if not in_header(filled[0])]
+    names = lambda cell: HEADER_JOIN.join(h.text for h in header if h.above(cell))
+    for top, filled in bands[:first]:  # one cell each: a title, or the rest of a cell that began on the page before
+        rest = goes_on and filled[0].x0 > columns[0] + _SLIVER
+        rows += [TableRow(top, filled, [names(filled[0])] if rest else [])] if not in_header(filled[0]) else []
     if end > first:
         lowest = [c for c in header if not any(d.y0 > c.y0 and c.above(d) for d in header)]
         lowest.sort(key=lambda c: c.x0)
         above = {id(c): [h for h in header if h is not c and h.above(c)] for c in lowest}
         rows.append(TableRow(bands[first][0], lowest, [" | ".join(HEADER_JOIN.join(h.text for h in above[id(c)] + [c]) for c in lowest)],
                              is_header=True, above=[h for cells in above.values() for h in cells]))
-    names = lambda cell: HEADER_JOIN.join(h.text for h in header if h.above(cell))
     group = ""
     for top, filled in bands[end:]:
         if len(filled) == 1:
