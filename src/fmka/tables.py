@@ -121,7 +121,7 @@ def _without_backgrounds(boxes, pieces, words):
                 whole = (first[0], s[1], first[2], s[3])
                 boxes = [[whole if b == first else b for b in row if b == first or b not in stack] for row in boxes]
     boxes = [row for row in boxes if row]
-    top, below = boxes[0], [b for row in boxes[1:] for b in row]
+    top, below = boxes[0] if boxes else [], [b for row in boxes[1:] for b in row]
     for a, b in zip(top, top[1:]):  # backgrounds that overlap cut a header cell in two: a line of text runs through this border
         crosses = any(p["x0"] < b[0] - 3 and p["x1"] > b[0] + 3 and a[1] <= _middle(p) <= a[3] for p in pieces)  # and no row below has it
         if crosses and a[1::2] == b[1::2] and any(abs(c[0] - a[0]) < 1 and abs(c[2] - b[2]) < 1 for c in below) and not any(

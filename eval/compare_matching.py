@@ -30,7 +30,7 @@ SETS = OLDER + EVERYDAY
 CACHE = ROOT / "data" / "processed"  # git ignores it: vectors come from the documents
 POOL = 800
 WORDS, KIND = (0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6), (0.0, 0.05, 0.1, 0.15, 0.2)
-AIMS = (0.20, 0.18, 0.15, 0.10)  # at most this share of the questions without an answer may get one
+AIM = 0.20  # at most this share of the questions without an answer may get one
 
 plain = lambda s: {**s, "kind": "sentence"}  # a table row as its cells stand, without the headers in between
 TEXTS = {
@@ -219,16 +219,16 @@ def sureness(questions):
     fixed, rows = confidences(results), []
     candidates = {name: (lambda inside, v=v: v) for name, v in fixed.items()}
     candidates["logistic regression on score, both distances and action"] = lambda inside: logistic(columns, first, everyday, inside)
-    for (name, confidence), aim in itertools.product(candidates.items(), AIMS):
+    for name, confidence in candidates.items():
         sure, limits = np.zeros(len(questions), dtype=bool), {}
         for s in SETS:
             inside = group != s
             value = confidence(inside)
-            limits[s] = limit(value, answerable, everyday, inside, aim)
+            limits[s] = limit(value, answerable, everyday, inside, AIM)
             sure |= ~inside & (value >= limits[s])
         value = confidence(everything)
-        final = limit(value, answerable, everyday, everything, aim)
-        rows.append({"confidence": name, "aim": aim, "limits_without": limits, "limit": final,
+        final = limit(value, answerable, everyday, everything, AIM)
+        rows.append({"confidence": name, "aim": AIM, "limits_without": limits, "limit": final,
                      "left_out": {"everyday": summary(sure, everyday), "all": summary(sure, everything),
                                   **{s: summary(sure, group == s) for s in SETS}},
                      "all_sets": {"everyday": summary(value >= final, everyday), "all": summary(value >= final, everything)}})
@@ -236,7 +236,7 @@ def sureness(questions):
         text = lambda c: (f"best {c['best_match_right']}/{c['best_match']} several {c['several_with_right']}/{c['several']} "
                           f"no answer {c['no_answer_shown']}/{c['no_answer']} right {c['best_match_right'] + c['several_with_right']}")
         rows[-1]["left_out"]["right_shown"] = round(share_of([e, {k: a[k] - e[k] for k in a}]), 4)
-        print(f"{name[:46]:46s} {aim}  everyday: {text(e)}   all: {text(a)}   right shown {rows[-1]['left_out']['right_shown']:.3f} limit {final:.3f}", flush=True)
+        print(f"{name[:46]:46s}  everyday: {text(e)}   all: {text(a)}   right shown {rows[-1]['left_out']['right_shown']:.3f} limit {final:.3f}", flush=True)
     return rows
 
 

@@ -105,7 +105,6 @@ class Item:
     parent: "Item | None"
     position: int                                # number of paragraphs in the clause before this item
     indented: bool = False                       # do its words stand to the right of its marker?
-    style: str = ""                              # "(a)", "(i)" and "a." are three styles; one place never has the same style twice
     title: str = ""                              # of a box that stands apart from the lists of its clause: "Advisory to clause 4.4.10"
     paragraphs: list = field(default_factory=list)
 
@@ -453,7 +452,7 @@ def paragraphs(rows, right):
                         break
             del levels[depth:]
             item = Item(marker[0], levels[-1][3] if levels else root, len(out),
-                        indented=row.x_after_marker is not None and row.x_after_marker > row.x0 + 3, style=style)
+                        indented=row.x_after_marker is not None and row.x_after_marker > row.x0 + 3)
             levels.append((style, value, row.x0, item))
             cells = [c for c in [cells[0][marker.end():].strip()] + cells[1:] if c]
             lines, table = [], None
@@ -542,14 +541,13 @@ def _clause_statements(rows, right):
     for p in ps:
         p.sentences = split_sentences(p.parts) if p.kind == "text" else p.parts
     for p in ps:
-        marks, lead, item, styles = [p.item.mark], [], p.item, [p.item.style]
+        marks, lead, item = [p.item.mark], [], p.item
         while item.parent:
             words = _introduction(item.parent, item.position)
             lead[:0] = [[item.parent.mark if i == 0 else "", w] for i, w in enumerate(words)] or (
                 [[item.parent.mark, ""]] if item.parent.mark else [])
             item = item.parent
             marks.insert(0, item.mark)
-            styles.append(item.style)
         own = [q for q in p.item.paragraphs if q.kind == "text" and q.position < p.position]
         title = next((q.sentences[-1][0] for q in own[-1:] if q.position == p.position - 1 and is_title(q.sentences[-1][0])),
                      own[0].sentences[-1][0] if own and p.item.mark and is_title(own[0].sentences[-1][0]) else None)
@@ -626,7 +624,8 @@ def document_statements(source, raw_dir):
             lead = printed_lead(lead, section[0].page, page, plain_pages, full_pages)
             if section[0].example and section[0].example not in (text, *(words for _, words in lead)):
                 lead.insert(0, ["", section[0].example])
-            out.append(Statement(source["id"], clause if "." in clause or not clause.isdigit() else "", "" if name else "".join(m for m in marks if any(map(str.isalnum, m))),
+            out.append(Statement(source["id"], "" if clause.isdigit() else clause,
+                                 "" if name else "".join(m for m in marks if any(map(str.isalnum, m))),
                                  f"Table {name}" if name else "",
                                  " > ".join(section[0].section) or heading(clause, titles), page,
                                  "sentence" if kind == "text" else kind,

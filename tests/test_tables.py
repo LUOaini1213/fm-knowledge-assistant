@@ -205,6 +205,10 @@ def test_text_between_the_cells_is_handed_back():
     assert len(found) == 2 and [p["text"] for p in left_out(pieces, found)] == ["Note"]
 
 
+def test_a_drawing_without_cells_is_no_table():
+    assert read_table([[None, None], [None]], [], []) is None
+
+
 def test_a_line_of_text_through_two_cells_is_cut_between_its_words():
     piece = {"text": "Target Bonus", "x0": 12, "y0": 2, "x1": 90, "y1": 12, "line": 0, "size": 10, "bold": False}
     values = [{**piece, "text": t, "x0": x, "x1": x + 10, "y0": 22, "y1": 32, "line": n} for n, (t, x) in enumerate((("8", 12), ("9", 62)), start=1)]
