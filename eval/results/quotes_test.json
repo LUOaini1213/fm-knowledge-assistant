@@ -1,6 +1,6 @@
 {
  "date": "2026-12-25",
- "commit": "24cf03b046becd37678a7e93006dd0f850cce8a5",
+ "commit": "7bb63e88ad891b73f49d80b6369ac79021d7d930",
  "questions_sha256": "1c0e206e7f4b4ee7fa74d5269b74744e5547e6e823f60d39aac6d6bfe937b723",
  "search": "meaning",
  "rules": {
@@ -132,8 +132,8 @@
   {
    "id": "q22",
    "status": "found",
-   "confidence": 1.164,
-   "cover": 0.714,
+   "confidence": 1.165,
+   "cover": 0.715,
    "shown": [
     {
      "document": "accessibility2025",
@@ -153,7 +153,7 @@
   {
    "id": "q23",
    "status": "found",
-   "confidence": 1.33,
+   "confidence": 1.329,
    "cover": 1.0,
    "shown": [
     {
@@ -174,8 +174,8 @@
   {
    "id": "q24",
    "status": "found",
-   "confidence": 1.437,
-   "cover": 0.874,
+   "confidence": 1.438,
+   "cover": 0.873,
    "shown": [
     {
      "document": "accessibility2025",
@@ -195,12 +195,12 @@
   {
    "id": "q25",
    "status": "candidates",
-   "confidence": 1.496,
-   "cover": 0.794,
+   "confidence": 1.495,
+   "cover": 0.793,
    "shown": [
     {
      "document": "copeh2024",
-     "clause": "1.4(a)",
+     "clause": "1.4(a), (d)",
      "page": 8
     },
     {
@@ -222,8 +222,8 @@
   {
    "id": "q26",
    "status": "candidates",
-   "confidence": 1.499,
-   "cover": 0.616,
+   "confidence": 1.5,
+   "cover": 0.617,
    "shown": [
     {
      "document": "copeh2024",
@@ -270,8 +270,8 @@
   {
    "id": "q28",
    "status": "found",
-   "confidence": 1.819,
-   "cover": 0.807,
+   "confidence": 1.827,
+   "cover": 0.808,
    "shown": [
     {
      "document": "copeh2024",
@@ -291,8 +291,8 @@
   {
    "id": "q29",
    "status": "found",
-   "confidence": 1.356,
-   "cover": 0.675,
+   "confidence": 1.32,
+   "cover": 0.674,
    "shown": [
     {
      "document": "copeh2024",
@@ -354,7 +354,7 @@
   {
    "id": "q32",
    "status": "candidates",
-   "confidence": 1.535,
+   "confidence": 1.536,
    "cover": 0.89,
    "shown": [
     {
@@ -381,8 +381,8 @@
   {
    "id": "q33",
    "status": "candidates",
-   "confidence": 1.244,
-   "cover": 0.813,
+   "confidence": 1.246,
+   "cover": 0.814,
    "shown": [
     {
      "document": "lift_obc2024",
@@ -450,7 +450,7 @@
   {
    "id": "q36",
    "status": "found",
-   "confidence": 1.618,
+   "confidence": 1.617,
    "cover": 0.804,
    "shown": [
     {
@@ -471,8 +471,8 @@
   {
    "id": "q37",
    "status": "found",
-   "confidence": 1.207,
-   "cover": 0.738,
+   "confidence": 1.343,
+   "cover": 0.735,
    "shown": [
     {
      "document": "gm_energy",
@@ -492,8 +492,8 @@
   {
    "id": "q38",
    "status": "found",
-   "confidence": 1.085,
-   "cover": 0.638,
+   "confidence": 1.123,
+   "cover": 0.631,
    "shown": [
     {
      "document": "gm_energy",
@@ -514,11 +514,11 @@
    "id": "q39",
    "status": "candidates",
    "confidence": 1.489,
-   "cover": 0.565,
+   "cover": 0.564,
    "shown": [
     {
      "document": "firecode2023",
-     "clause": "9.7.3b.(5)(b)(i)",
+     "clause": "9.7.3b.(5)(b)(i), (ii), (iii)",
      "page": 203
     },
     {
@@ -540,7 +540,7 @@
   {
    "id": "q40",
    "status": "found",
-   "confidence": 1.361,
+   "confidence": 1.358,
    "cover": 0.802,
    "shown": [
     {
@@ -561,7 +561,7 @@
   {
    "id": "u05",
    "status": "unsure",
-   "confidence": 0.643,
+   "confidence": 0.644,
    "cover": 0.105,
    "shown": [],
    "closest": [
@@ -576,9 +576,9 @@
      "page": 17
     },
     {
-     "document": "lift_obc2024",
+     "document": "gm_maintainability_eb",
      "clause": null,
-     "page": 20
+     "page": 27
     }
    ],
    "answerable": false,
@@ -587,8 +587,8 @@
   {
    "id": "u06",
    "status": "found",
-   "confidence": 1.072,
-   "cover": 0.536,
+   "confidence": 1.071,
+   "cover": 0.534,
    "shown": [
     {
      "document": "gm_maintainability_eb",
@@ -613,7 +613,7 @@
     },
     {
      "document": "firecode2023",
-     "clause": "10.4.2a.",
+     "clause": "10.4.2a., b.",
      "page": 245
     }
    ],
@@ -624,8 +624,8 @@
   {
    "id": "u08",
    "status": "unsure",
-   "confidence": 0.778,
-   "cover": 0.251,
+   "confidence": 0.779,
+   "cover": 0.255,
    "shown": [],
    "closest": [
     {

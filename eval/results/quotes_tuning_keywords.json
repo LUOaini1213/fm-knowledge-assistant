@@ -1,6 +1,6 @@
 {
  "date": "2026-12-25",
- "commit": "24cf03b046becd37678a7e93006dd0f850cce8a5",
+ "commit": "7bb63e88ad891b73f49d80b6369ac79021d7d930",
  "questions_sha256": "39c36d9fb9f5d8bbf388330d27215238b88290fb4da4051799dc1bcba61eac57",
  "search": "keywords",
  "rules": {
@@ -31,10 +31,10 @@
  },
  "counts": {
   "first_right": {
-   "k": 54,
+   "k": 55,
    "n": 67,
-   "low": 0.691,
-   "high": 0.892
+   "low": 0.708,
+   "high": 0.904
   },
   "first_three_right": {
    "k": 58,
@@ -43,22 +43,22 @@
    "high": 0.937
   },
   "first_clause_right": {
-   "k": 54,
+   "k": 55,
    "n": 67,
-   "low": 0.691,
-   "high": 0.892
+   "low": 0.708,
+   "high": 0.904
   },
   "wrong_first": {
-   "k": 5,
+   "k": 4,
    "n": 67,
-   "low": 0.025,
-   "high": 0.166
+   "low": 0.017,
+   "high": 0.146
   },
   "right_value_highlighted": {
-   "k": 54,
+   "k": 55,
    "n": 67,
-   "low": 0.691,
-   "high": 0.892
+   "low": 0.708,
+   "high": 0.904
   },
   "nothing_shown": {
    "k": 8,
@@ -67,33 +67,33 @@
    "high": 0.222
   },
   "only_among_closest": {
-   "k": 6,
+   "k": 7,
    "n": 67,
-   "low": 0.034,
-   "high": 0.185
+   "low": 0.043,
+   "high": 0.203
   },
   "top_sentence_right": {
-   "k": 60,
+   "k": 61,
    "n": 67,
-   "low": 0.797,
-   "high": 0.957
+   "low": 0.815,
+   "high": 0.966
   },
   "top_clause_right": {
-   "k": 60,
+   "k": 61,
    "n": 67,
-   "low": 0.797,
-   "high": 0.957
+   "low": 0.815,
+   "high": 0.966
   },
   "right_on_page": {
-   "k": 64,
+   "k": 65,
    "n": 67,
-   "low": 0.875,
-   "high": 0.991
+   "low": 0.896,
+   "high": 0.996
   },
   "best_match_right": {
-   "k": 39,
-   "n": 42,
-   "low": 0.805,
+   "k": 40,
+   "n": 43,
+   "low": 0.809,
    "high": 0.985
   },
   "correct_not_found": {
@@ -104,8 +104,8 @@
   }
  },
  "word_for_word": {
-  "k": 182,
-  "n": 182
+  "k": 180,
+  "n": 180
  },
  "rows": [
   {
@@ -247,7 +247,7 @@
    "id": "t06",
    "status": "found",
    "confidence": null,
-   "cover": 0.957,
+   "cover": 0.956,
    "shown": [
     {
      "document": "firecode2023",
@@ -289,7 +289,7 @@
    "id": "t08",
    "status": "found",
    "confidence": null,
-   "cover": 0.676,
+   "cover": 0.677,
    "shown": [
     {
      "document": "firecode2023",
@@ -472,7 +472,7 @@
    "id": "t15",
    "status": "candidates",
    "confidence": null,
-   "cover": 0.618,
+   "cover": 0.62,
    "shown": [
     {
      "document": "accessibility2025",
@@ -649,7 +649,7 @@
    "id": "t22",
    "status": "found",
    "confidence": null,
-   "cover": 0.722,
+   "cover": 0.721,
    "shown": [
     {
      "document": "copeh2024",
@@ -781,7 +781,7 @@
    "id": "t28",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.531,
+   "cover": 0.528,
    "shown": [],
    "closest": [
     {
@@ -814,7 +814,7 @@
    "id": "t29",
    "status": "found",
    "confidence": null,
-   "cover": 0.799,
+   "cover": 0.8,
    "shown": [
     {
      "document": "psi_engineer2024",
@@ -868,7 +868,7 @@
    "id": "t31",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.421,
+   "cover": 0.413,
    "shown": [],
    "closest": [
     {
@@ -928,7 +928,7 @@
    "id": "t33",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.442,
+   "cover": 0.446,
    "shown": [],
    "closest": [
     {
@@ -961,7 +961,7 @@
    "id": "t34",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.483,
+   "cover": 0.482,
    "shown": [],
    "closest": [
     {
@@ -972,12 +972,12 @@
     {
      "document": "lift_obc2024",
      "clause": null,
-     "page": 13
+     "page": 17
     },
     {
      "document": "lift_obc2024",
      "clause": null,
-     "page": 17
+     "page": 8
     }
    ],
    "answerable": true,
@@ -985,7 +985,7 @@
    "closest_right": [
     false,
     false,
-    false
+    true
    ],
    "first_clause_right": false,
    "highlighted": false
@@ -1061,20 +1061,10 @@
   },
   {
    "id": "t38",
-   "status": "candidates",
+   "status": "found",
    "confidence": null,
-   "cover": 0.637,
+   "cover": 0.635,
    "shown": [
-    {
-     "document": "gm_maintainability_eb",
-     "clause": null,
-     "page": 75
-    },
-    {
-     "document": "gm_maintainability_eb",
-     "clause": null,
-     "page": 74
-    },
     {
      "document": "gm_maintainability_eb",
      "clause": null,
@@ -1084,13 +1074,11 @@
    "closest": [],
    "answerable": true,
    "right": [
-    false,
-    true,
     true
    ],
    "closest_right": [],
-   "first_clause_right": false,
-   "highlighted": false
+   "first_clause_right": true,
+   "highlighted": true
   },
   {
    "id": "t39",
@@ -1207,12 +1195,12 @@
    "id": "n01",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.53,
+   "cover": 0.528,
    "shown": [],
    "closest": [
     {
      "document": "firecode2023",
-     "clause": "11.8.2d.(ii)(b)(a)(a)(a)",
+     "clause": "Table 11A",
      "page": 270
     },
     {
@@ -1239,17 +1227,17 @@
     {
      "document": "gm_energy",
      "clause": null,
-     "page": 32
-    },
-    {
-     "document": "gm_energy",
-     "clause": null,
      "page": 34
     },
     {
      "document": "copeh2024",
      "clause": "6.4(b)",
      "page": 30
+    },
+    {
+     "document": "lift_obc2024",
+     "clause": null,
+     "page": 20
     }
    ],
    "answerable": false,
@@ -1259,7 +1247,7 @@
    "id": "n03",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.143,
+   "cover": 0.144,
    "shown": [],
    "closest": [
     {
@@ -1274,8 +1262,8 @@
     },
     {
      "document": "firecode2023",
-     "clause": "Appendix 02, 4.1, item b",
-     "page": 283
+     "clause": "Table 11A",
+     "page": 262
     }
    ],
    "answerable": false,
@@ -1285,7 +1273,7 @@
    "id": "n04",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.585,
+   "cover": 0.586,
    "shown": [],
    "closest": [
     {
@@ -1311,7 +1299,7 @@
    "id": "n05",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.725,
+   "cover": 0.726,
    "shown": [],
    "closest": [
     {
@@ -1389,23 +1377,23 @@
    "id": "n08",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.245,
+   "cover": 0.33,
    "shown": [],
    "closest": [
-    {
-     "document": "gm_energy",
-     "clause": null,
-     "page": 21
-    },
-    {
-     "document": "gm_maintainability_eb",
-     "clause": null,
-     "page": 126
-    },
     {
      "document": "firecode2023",
      "clause": "6.3.1b.(1)",
      "page": 136
+    },
+    {
+     "document": "gm_energy",
+     "clause": null,
+     "page": 8
+    },
+    {
+     "document": "gm_energy",
+     "clause": null,
+     "page": 11
     }
    ],
    "answerable": false,
@@ -1441,7 +1429,7 @@
    "id": "n10",
    "status": "found",
    "confidence": null,
-   "cover": 0.736,
+   "cover": 0.735,
    "shown": [
     {
      "document": "firecode2023",
@@ -1457,7 +1445,7 @@
    "id": "n11",
    "status": "candidates",
    "confidence": null,
-   "cover": 0.767,
+   "cover": 0.727,
    "shown": [
     {
      "document": "lift_obc2024",
@@ -1470,9 +1458,9 @@
      "page": 17
     },
     {
-     "document": "lift_obc2024",
+     "document": "gm_maintainability_eb",
      "clause": null,
-     "page": 13
+     "page": 161
     }
    ],
    "closest": [],
@@ -1483,7 +1471,7 @@
    "id": "n12",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.235,
+   "cover": 0.233,
    "shown": [],
    "closest": [
     {
@@ -1494,12 +1482,12 @@
     {
      "document": "gm_energy",
      "clause": null,
-     "page": 57
+     "page": 66
     },
     {
      "document": "gm_energy",
      "clause": null,
-     "page": 66
+     "page": 71
     }
    ],
    "answerable": false,
@@ -1509,7 +1497,7 @@
    "id": "n13",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.72,
+   "cover": 0.726,
    "shown": [],
    "closest": [
     {
@@ -1535,7 +1523,7 @@
    "id": "n14",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.498,
+   "cover": 0.489,
    "shown": [],
    "closest": [
     {
@@ -1634,7 +1622,7 @@
    "id": "c02",
    "status": "found",
    "confidence": null,
-   "cover": 0.878,
+   "cover": 0.879,
    "shown": [
     {
      "document": "firecode2023",
@@ -1701,7 +1689,7 @@
    "shown": [
     {
      "document": "firecode2023",
-     "clause": "9.8.5f.(3)(i)(n)",
+     "clause": "9.8.5f.(3)(n)",
      "page": 212
     }
    ],
@@ -1739,7 +1727,7 @@
    "id": "c07",
    "status": "found",
    "confidence": null,
-   "cover": 0.856,
+   "cover": 0.855,
    "shown": [
     {
      "document": "accessibility2025",
@@ -1793,7 +1781,7 @@
    "id": "c09",
    "status": "candidates",
    "confidence": null,
-   "cover": 0.882,
+   "cover": 0.883,
    "shown": [
     {
      "document": "accessibility2025",
@@ -1958,7 +1946,7 @@
    "id": "c16",
    "status": "candidates",
    "confidence": null,
-   "cover": 0.66,
+   "cover": 0.661,
    "shown": [
     {
      "document": "firecode2023",
@@ -2006,7 +1994,7 @@
    "id": "c18",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.465,
+   "cover": 0.467,
    "shown": [],
    "closest": [
     {
@@ -2039,7 +2027,7 @@
    "id": "c19",
    "status": "found",
    "confidence": null,
-   "cover": 0.884,
+   "cover": 0.883,
    "shown": [
     {
      "document": "firecode2023",
@@ -2060,7 +2048,7 @@
    "id": "c20",
    "status": "candidates",
    "confidence": null,
-   "cover": 0.689,
+   "cover": 0.693,
    "shown": [
     {
      "document": "accessibility2025",
@@ -2087,7 +2075,7 @@
    "id": "c21",
    "status": "candidates",
    "confidence": null,
-   "cover": 0.896,
+   "cover": 0.897,
    "shown": [
     {
      "document": "psi_owner2024",
@@ -2168,11 +2156,11 @@
    "id": "c24",
    "status": "found",
    "confidence": null,
-   "cover": 0.704,
+   "cover": 0.741,
    "shown": [
     {
      "document": "firecode2023",
-     "clause": "7.4.5(b)(iii)",
+     "clause": "7.4.5c.(2)(b)(iii)",
      "page": 168
     }
    ],
@@ -2189,14 +2177,9 @@
    "id": "m01",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.373,
+   "cover": 0.376,
    "shown": [],
    "closest": [
-    {
-     "document": "gm_maintainability_eb",
-     "clause": "Table 5",
-     "page": 16
-    },
     {
      "document": "gm_maintainability_eb",
      "clause": null,
@@ -2206,6 +2189,11 @@
      "document": "firecode2023",
      "clause": "9.8.3d.(2)",
      "page": 209
+    },
+    {
+     "document": "firecode2023",
+     "clause": "8.1.7a.(1)",
+     "page": 175
     }
    ],
    "answerable": false,
@@ -2241,18 +2229,18 @@
    "id": "m03",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.307,
+   "cover": 0.406,
    "shown": [],
    "closest": [
-    {
-     "document": "accessibility2025",
-     "clause": "4.10.1.1",
-     "page": 58
-    },
     {
      "document": "lift_obc2024",
      "clause": null,
      "page": 19
+    },
+    {
+     "document": "accessibility2025",
+     "clause": "4.10.1.1",
+     "page": 58
     },
     {
      "document": "lift_obc2024",
@@ -2265,19 +2253,14 @@
   },
   {
    "id": "m04",
-   "status": "candidates",
+   "status": "found",
    "confidence": null,
-   "cover": 0.792,
+   "cover": 0.795,
    "shown": [
     {
      "document": "firecode2023",
      "clause": "Table 1.4B",
      "page": 29
-    },
-    {
-     "document": "gm_energy",
-     "clause": null,
-     "page": 63
     }
    ],
    "closest": [],
@@ -2286,14 +2269,19 @@
   },
   {
    "id": "m05",
-   "status": "found",
+   "status": "candidates",
    "confidence": null,
    "cover": 1.0,
    "shown": [
     {
      "document": "firecode2023",
-     "clause": "11.8.2d.(ii)(b)(a)(a)(a)",
+     "clause": "Table 11A",
      "page": 269
+    },
+    {
+     "document": "firecode2023",
+     "clause": "Table 11A",
+     "page": 270
     }
    ],
    "closest": [],
@@ -2313,14 +2301,14 @@
      "page": 63
     },
     {
-     "document": "gm_energy",
-     "clause": null,
-     "page": 62
+     "document": "firecode2023",
+     "clause": "1.4.64",
+     "page": 10
     },
     {
-     "document": "gm_energy",
-     "clause": null,
-     "page": 43
+     "document": "firecode2023",
+     "clause": "1.4.52",
+     "page": 9
     }
    ],
    "answerable": false,
@@ -2346,7 +2334,7 @@
    "id": "m08",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.578,
+   "cover": 0.58,
    "shown": [],
    "closest": [
     {
@@ -2372,7 +2360,7 @@
    "id": "m09",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.416,
+   "cover": 0.412,
    "shown": [],
    "closest": [
     {
@@ -2381,14 +2369,14 @@
      "page": 20
     },
     {
-     "document": "lift_obc2024",
-     "clause": null,
-     "page": 13
+     "document": "firecode2023",
+     "clause": "11.8.2, item 3",
+     "page": 274
     },
     {
-     "document": "lift_obc2024",
-     "clause": null,
-     "page": 12
+     "document": "accessibility2025",
+     "clause": "5.8.7.1(b)",
+     "page": 84
     }
    ],
    "answerable": false,

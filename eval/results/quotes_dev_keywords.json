@@ -1,6 +1,6 @@
 {
  "date": "2026-12-25",
- "commit": "24cf03b046becd37678a7e93006dd0f850cce8a5",
+ "commit": "7bb63e88ad891b73f49d80b6369ac79021d7d930",
  "questions_sha256": "1c0e206e7f4b4ee7fa74d5269b74744e5547e6e823f60d39aac6d6bfe937b723",
  "search": "keywords",
  "rules": {
@@ -55,10 +55,10 @@
    "high": 0.249
   },
   "right_value_highlighted": {
-   "k": 18,
+   "k": 19,
    "n": 20,
-   "low": 0.683,
-   "high": 0.988
+   "low": 0.751,
+   "high": 0.999
   },
   "nothing_shown": {
    "k": 0,
@@ -133,7 +133,7 @@
    "id": "q02",
    "status": "found",
    "confidence": null,
-   "cover": 0.734,
+   "cover": 0.733,
    "shown": [
     {
      "document": "firecode2023",
@@ -250,7 +250,7 @@
    "id": "q07",
    "status": "candidates",
    "confidence": null,
-   "cover": 0.787,
+   "cover": 0.788,
    "shown": [
     {
      "document": "firecode2023",
@@ -385,7 +385,7 @@
    "id": "q12",
    "status": "candidates",
    "confidence": null,
-   "cover": 0.791,
+   "cover": 0.79,
    "shown": [
     {
      "document": "firecode2023",
@@ -454,7 +454,7 @@
    "id": "q15",
    "status": "found",
    "confidence": null,
-   "cover": 0.693,
+   "cover": 0.864,
    "shown": [
     {
      "document": "accessibility2025",
@@ -469,7 +469,7 @@
    ],
    "closest_right": [],
    "first_clause_right": true,
-   "highlighted": false
+   "highlighted": true
   },
   {
    "id": "q16",
@@ -496,7 +496,7 @@
    "id": "q17",
    "status": "candidates",
    "confidence": null,
-   "cover": 0.734,
+   "cover": 0.733,
    "shown": [
     {
      "document": "accessibility2025",
@@ -523,11 +523,11 @@
    "id": "q18",
    "status": "candidates",
    "confidence": null,
-   "cover": 0.927,
+   "cover": 0.928,
    "shown": [
     {
      "document": "accessibility2025",
-     "clause": "4.10.2.1(a)",
+     "clause": "4.10.2.1(a), (b)",
      "page": 58
     },
     {
@@ -604,7 +604,7 @@
    "id": "u01",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.355,
+   "cover": 0.361,
    "shown": [],
    "closest": [
     {
@@ -630,7 +630,7 @@
    "id": "u02",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.216,
+   "cover": 0.218,
    "shown": [],
    "closest": [
     {
@@ -682,7 +682,7 @@
    "id": "u04",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.834,
+   "cover": 0.835,
    "shown": [],
    "closest": [
     {

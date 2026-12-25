@@ -1,6 +1,6 @@
 {
  "date": "2026-12-25",
- "commit": "24cf03b046becd37678a7e93006dd0f850cce8a5",
+ "commit": "7bb63e88ad891b73f49d80b6369ac79021d7d930",
  "questions_sha256": "1b0c22eb667991e3d7490835099bff8908de3ff0fbdfdf81e5aacac5fc577223",
  "search": "keywords",
  "rules": {
@@ -67,10 +67,10 @@
    "high": 0.868
   },
   "only_among_closest": {
-   "k": 8,
+   "k": 9,
    "n": 28,
-   "low": 0.132,
-   "high": 0.487
+   "low": 0.159,
+   "high": 0.524
   },
   "top_sentence_right": {
    "k": 13,
@@ -85,10 +85,10 @@
    "high": 0.755
   },
   "right_on_page": {
-   "k": 15,
+   "k": 16,
    "n": 28,
-   "low": 0.339,
-   "high": 0.725
+   "low": 0.372,
+   "high": 0.755
   },
   "best_match_right": {
    "k": 5,
@@ -112,7 +112,7 @@
    "id": "h01",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.528,
+   "cover": 0.521,
    "shown": [],
    "closest": [
     {
@@ -145,7 +145,7 @@
    "id": "h02",
    "status": "found",
    "confidence": null,
-   "cover": 0.659,
+   "cover": 0.66,
    "shown": [
     {
      "document": "firecode2023",
@@ -199,7 +199,7 @@
    "id": "h04",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.503,
+   "cover": 0.5,
    "shown": [],
    "closest": [
     {
@@ -242,21 +242,21 @@
     },
     {
      "document": "firecode2023",
-     "clause": "9.9.3a.(2)",
-     "page": 220
+     "clause": "6.7.1d.(3)",
+     "page": 146
     },
     {
      "document": "firecode2023",
-     "clause": "6.7.1d.(3)",
-     "page": 146
+     "clause": "9.9.3a.(2)",
+     "page": 220
     }
    ],
    "answerable": true,
    "right": [],
    "closest_right": [
     false,
-    false,
-    true
+    true,
+    false
    ],
    "first_clause_right": false,
    "highlighted": false
@@ -265,7 +265,7 @@
    "id": "h06",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.255,
+   "cover": 0.257,
    "shown": [],
    "closest": [
     {
@@ -279,9 +279,9 @@
      "page": 132
     },
     {
-     "document": "firecode2023",
-     "clause": "11.8.2d.(ii)(b)",
-     "page": 267
+     "document": "accessibility2025",
+     "clause": "4.4.1.2(a)",
+     "page": 37
     }
    ],
    "answerable": true,
@@ -289,7 +289,7 @@
    "closest_right": [
     false,
     false,
-    false
+    true
    ],
    "first_clause_right": false,
    "highlighted": false
@@ -319,7 +319,7 @@
    "id": "h08",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.345,
+   "cover": 0.344,
    "shown": [],
    "closest": [
     {
@@ -385,7 +385,7 @@
    "id": "h10",
    "status": "found",
    "confidence": null,
-   "cover": 0.849,
+   "cover": 0.851,
    "shown": [
     {
      "document": "copeh2024",
@@ -406,7 +406,7 @@
    "id": "h11",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.572,
+   "cover": 0.571,
    "shown": [],
    "closest": [
     {
@@ -415,14 +415,14 @@
      "page": 26
     },
     {
-     "document": "gm_energy",
-     "clause": null,
-     "page": 63
-    },
-    {
      "document": "firecode2023",
      "clause": "3.8.9c.",
      "page": 66
+    },
+    {
+     "document": "copeh2024",
+     "clause": "2.4.4(c)",
+     "page": 19
     }
    ],
    "answerable": true,
@@ -481,7 +481,7 @@
    "id": "h14",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.278,
+   "cover": 0.279,
    "shown": [],
    "closest": [
     {
@@ -514,7 +514,7 @@
    "id": "h15",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.422,
+   "cover": 0.428,
    "shown": [],
    "closest": [
     {
@@ -523,14 +523,14 @@
      "page": 239
     },
     {
-     "document": "firecode2023",
-     "clause": "Table 3.13A",
-     "page": 81
-    },
-    {
      "document": "psi_engineer2024",
      "clause": "4.3.2(c)",
      "page": 9
+    },
+    {
+     "document": "firecode2023",
+     "clause": "Table 3.13A",
+     "page": 81
     }
    ],
    "answerable": true,
@@ -547,7 +547,7 @@
    "id": "h16",
    "status": "found",
    "confidence": null,
-   "cover": 0.717,
+   "cover": 0.706,
    "shown": [
     {
      "document": "psi_engineer2024",
@@ -568,7 +568,7 @@
    "id": "h17",
    "status": "candidates",
    "confidence": null,
-   "cover": 0.602,
+   "cover": 0.603,
    "shown": [
     {
      "document": "psi_engineer2024",
@@ -595,7 +595,7 @@
    "id": "h18",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.373,
+   "cover": 0.372,
    "shown": [],
    "closest": [
     {
@@ -610,7 +610,7 @@
     },
     {
      "document": "firecode2023",
-     "clause": "Annex 3A, item 10.4.(f)",
+     "clause": "Annex 3A, item 4.(f)",
      "page": 90
     }
    ],
@@ -633,7 +633,7 @@
    "closest": [
     {
      "document": "firecode2023",
-     "clause": "9.8.5f.(3)(i)(t)",
+     "clause": "9.8.5f.(3)(t)",
      "page": 212
     },
     {
@@ -661,7 +661,7 @@
    "id": "h20",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.575,
+   "cover": 0.576,
    "shown": [],
    "closest": [
     {
@@ -705,12 +705,12 @@
     {
      "document": "gm_maintainability_eb",
      "clause": null,
-     "page": 169
+     "page": 6
     },
     {
-     "document": "gm_maintainability_eb",
-     "clause": null,
-     "page": 140
+     "document": "firecode2023",
+     "clause": "9.8.5f.(3)(d)(ii)",
+     "page": 211
     }
    ],
    "answerable": true,
@@ -727,7 +727,7 @@
    "id": "h22",
    "status": "candidates",
    "confidence": null,
-   "cover": 0.612,
+   "cover": 0.613,
    "shown": [
     {
      "document": "gm_energy",
@@ -754,7 +754,7 @@
    "id": "h23",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.54,
+   "cover": 0.532,
    "shown": [],
    "closest": [
     {
@@ -787,7 +787,7 @@
    "id": "h24",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.376,
+   "cover": 0.377,
    "shown": [],
    "closest": [
     {
@@ -820,14 +820,9 @@
    "id": "h25",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.553,
+   "cover": 0.454,
    "shown": [],
    "closest": [
-    {
-     "document": "lift_obc2024",
-     "clause": null,
-     "page": 13
-    },
     {
      "document": "lift_obc2024",
      "clause": null,
@@ -837,6 +832,11 @@
      "document": "lift_obc2024",
      "clause": null,
      "page": 20
+    },
+    {
+     "document": "lift_obc2024",
+     "clause": null,
+     "page": 17
     }
    ],
    "answerable": true,
@@ -853,7 +853,7 @@
    "id": "h26",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.219,
+   "cover": 0.22,
    "shown": [],
    "closest": [
     {
@@ -869,7 +869,7 @@
     {
      "document": "lift_obc2024",
      "clause": null,
-     "page": 13
+     "page": 14
     }
    ],
    "answerable": true,
@@ -886,7 +886,7 @@
    "id": "h27",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.232,
+   "cover": 0.159,
    "shown": [],
    "closest": [
     {
@@ -900,9 +900,9 @@
      "page": 17
     },
     {
-     "document": "lift_obc2024",
+     "document": "gm_energy",
      "clause": null,
-     "page": 13
+     "page": 5
     }
    ],
    "answerable": true,
@@ -919,7 +919,7 @@
    "id": "h28",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.309,
+   "cover": 0.306,
    "shown": [],
    "closest": [
     {
@@ -967,7 +967,7 @@
     },
     {
      "document": "firecode2023",
-     "clause": "11.8.2d.(ii)(b)",
+     "clause": "Table 11A",
      "page": 264
     }
    ],
@@ -978,7 +978,7 @@
    "id": "h30",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.349,
+   "cover": 0.352,
    "shown": [],
    "closest": [
     {
@@ -987,14 +987,14 @@
      "page": 187
     },
     {
-     "document": "gm_maintainability_eb",
-     "clause": null,
-     "page": 149
-    },
-    {
      "document": "firecode2023",
      "clause": "8.1.1c.",
      "page": 175
+    },
+    {
+     "document": "firecode2023",
+     "clause": "Table 11A",
+     "page": 267
     }
    ],
    "answerable": false,
@@ -1004,12 +1004,12 @@
    "id": "h31",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.182,
+   "cover": 0.175,
    "shown": [],
    "closest": [
     {
      "document": "firecode2023",
-     "clause": "11.8.2d.3.",
+     "clause": "11.8.2, item 3",
      "page": 274
     },
     {
@@ -1020,7 +1020,7 @@
     {
      "document": "gm_maintainability_eb",
      "clause": null,
-     "page": 24
+     "page": 187
     }
    ],
    "answerable": false,
@@ -1040,7 +1040,7 @@
     },
     {
      "document": "firecode2023",
-     "clause": "9.8.5f.(3)(i)(t)",
+     "clause": "9.8.5f.(3)(t)",
      "page": 212
     },
     {
@@ -1082,14 +1082,9 @@
    "id": "h34",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.301,
+   "cover": 0.297,
    "shown": [],
    "closest": [
-    {
-     "document": "gm_maintainability_eb",
-     "clause": null,
-     "page": 75
-    },
     {
      "document": "firecode2023",
      "clause": "2.3.12d.",
@@ -1099,6 +1094,11 @@
      "document": "firecode2023",
      "clause": "2.2.13c.(1)",
      "page": 36
+    },
+    {
+     "document": "firecode2023",
+     "clause": "2.2.15c.",
+     "page": 37
     }
    ],
    "answerable": false,
@@ -1108,7 +1108,7 @@
    "id": "h35",
    "status": "unsure",
    "confidence": null,
-   "cover": 0.253,
+   "cover": 0.252,
    "shown": [],
    "closest": [
     {
@@ -1139,7 +1139,7 @@
    "closest": [
     {
      "document": "firecode2023",
-     "clause": "9.8.5f.(3)(i)(t)",
+     "clause": "9.8.5f.(3)(t)",
      "page": 212
     },
     {

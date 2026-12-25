@@ -1,6 +1,6 @@
 {
  "date": "2026-12-25",
- "commit": "24cf03b046becd37678a7e93006dd0f850cce8a5",
+ "commit": "7bb63e88ad891b73f49d80b6369ac79021d7d930",
  "questions_sha256": "08f20d8f0aea9c77eee40d5854d8f3157261ed9e84335cf6981161f5b1ea9d27",
  "search": "meaning",
  "rules": {
@@ -73,16 +73,16 @@
    "high": 0.512
   },
   "top_sentence_right": {
-   "k": 28,
+   "k": 27,
    "n": 45,
-   "low": 0.465,
-   "high": 0.762
+   "low": 0.443,
+   "high": 0.743
   },
   "top_clause_right": {
-   "k": 35,
+   "k": 34,
    "n": 45,
-   "low": 0.629,
-   "high": 0.888
+   "low": 0.605,
+   "high": 0.871
   },
   "right_on_page": {
    "k": 32,
@@ -111,8 +111,8 @@
   {
    "id": "d201",
    "status": "found",
-   "confidence": 1.19,
-   "cover": 0.27,
+   "confidence": 1.209,
+   "cover": 0.269,
    "shown": [
     {
      "document": "firecode2023",
@@ -133,7 +133,7 @@
    "id": "d202",
    "status": "unsure",
    "confidence": 0.761,
-   "cover": 0.19,
+   "cover": 0.192,
    "shown": [],
    "closest": [
     {
@@ -165,7 +165,7 @@
   {
    "id": "d203",
    "status": "candidates",
-   "confidence": 1.261,
+   "confidence": 1.273,
    "cover": 0.576,
    "shown": [
     {
@@ -258,7 +258,7 @@
   {
    "id": "d206",
    "status": "candidates",
-   "confidence": 1.087,
+   "confidence": 1.077,
    "cover": 0.3,
    "shown": [
     {
@@ -318,32 +318,32 @@
   {
    "id": "d208",
    "status": "unsure",
-   "confidence": 0.538,
-   "cover": 0.184,
+   "confidence": 0.668,
+   "cover": 0.183,
    "shown": [],
    "closest": [
     {
      "document": "firecode2023",
-     "clause": "9.5.2b.(3)(b)",
+     "clause": "9.5.2b.(3)(b), (e)",
      "page": 191
-    },
-    {
-     "document": "accessibility2025",
-     "clause": "4.4.11.1",
-     "page": 43
     },
     {
      "document": "firecode2023",
-     "clause": "9.5.2b.(4)(c)",
+     "clause": "9.5.2b.(4)(c), (e)",
      "page": 191
+    },
+    {
+     "document": "firecode2023",
+     "clause": "9.7.4b.(1)(a)",
+     "page": 203
     }
    ],
    "answerable": true,
    "right": [],
    "closest_right": [
     true,
-    false,
-    true
+    true,
+    false
    ],
    "first_clause_right": true,
    "highlighted": false
@@ -352,7 +352,7 @@
    "id": "d209",
    "status": "found",
    "confidence": 1.072,
-   "cover": 0.444,
+   "cover": 0.446,
    "shown": [
     {
      "document": "firecode2023",
@@ -372,8 +372,8 @@
   {
    "id": "d210",
    "status": "candidates",
-   "confidence": 1.016,
-   "cover": 0.363,
+   "confidence": 1.007,
+   "cover": 0.362,
    "shown": [
     {
      "document": "firecode2023",
@@ -437,13 +437,13 @@
     },
     {
      "document": "firecode2023",
-     "clause": "2.4.3",
-     "page": 44
+     "clause": "9.7.3b.(3)(b)",
+     "page": 203
     },
     {
      "document": "firecode2023",
-     "clause": "6.6.5c.(4)",
-     "page": 143
+     "clause": "3.8.9b.",
+     "page": 66
     }
    ],
    "answerable": true,
@@ -459,7 +459,7 @@
   {
    "id": "d213",
    "status": "found",
-   "confidence": 1.12,
+   "confidence": 1.123,
    "cover": 0.363,
    "shown": [
     {
@@ -480,8 +480,8 @@
   {
    "id": "d214",
    "status": "found",
-   "confidence": 1.063,
-   "cover": 0.819,
+   "confidence": 1.059,
+   "cover": 0.821,
    "shown": [
     {
      "document": "accessibility2025",
@@ -501,8 +501,8 @@
   {
    "id": "d215",
    "status": "unsure",
-   "confidence": 0.659,
-   "cover": 0.542,
+   "confidence": 0.656,
+   "cover": 0.541,
    "shown": [],
    "closest": [
     {
@@ -534,8 +534,8 @@
   {
    "id": "d216",
    "status": "found",
-   "confidence": 1.258,
-   "cover": 0.468,
+   "confidence": 1.259,
+   "cover": 0.469,
    "shown": [
     {
      "document": "accessibility2025",
@@ -615,7 +615,7 @@
   {
    "id": "d219",
    "status": "unsure",
-   "confidence": 0.715,
+   "confidence": 0.722,
    "cover": 0.249,
    "shown": [],
    "closest": [
@@ -648,8 +648,8 @@
   {
    "id": "d220",
    "status": "unsure",
-   "confidence": 0.68,
-   "cover": 0.26,
+   "confidence": 0.707,
+   "cover": 0.263,
    "shown": [],
    "closest": [
     {
@@ -658,14 +658,14 @@
      "page": 114
     },
     {
-     "document": "gm_energy",
-     "clause": null,
-     "page": 50
-    },
-    {
      "document": "firecode2023",
      "clause": "9.4.1a.(1)(c)",
      "page": 190
+    },
+    {
+     "document": "firecode2023",
+     "clause": "Table 9.7.3a",
+     "page": 202
     }
    ],
    "answerable": true,
@@ -682,7 +682,7 @@
    "id": "d221",
    "status": "found",
    "confidence": 1.09,
-   "cover": 0.43,
+   "cover": 0.432,
    "shown": [
     {
      "document": "copeh2024",
@@ -702,8 +702,8 @@
   {
    "id": "d222",
    "status": "found",
-   "confidence": 1.155,
-   "cover": 0.549,
+   "confidence": 1.156,
+   "cover": 0.55,
    "shown": [
     {
      "document": "copeh2024",
@@ -790,7 +790,7 @@
    "id": "d225",
    "status": "unsure",
    "confidence": 0.94,
-   "cover": 0.233,
+   "cover": 0.232,
    "shown": [],
    "closest": [
     {
@@ -822,8 +822,8 @@
   {
    "id": "d226",
    "status": "unsure",
-   "confidence": 0.829,
-   "cover": 0.458,
+   "confidence": 0.878,
+   "cover": 0.457,
    "shown": [],
    "closest": [
     {
@@ -855,7 +855,7 @@
   {
    "id": "d227",
    "status": "unsure",
-   "confidence": 0.912,
+   "confidence": 0.928,
    "cover": 0.309,
    "shown": [],
    "closest": [
@@ -909,8 +909,8 @@
   {
    "id": "d229",
    "status": "found",
-   "confidence": 1.027,
-   "cover": 0.228,
+   "confidence": 1.011,
+   "cover": 0.229,
    "shown": [
     {
      "document": "gm_energy",
@@ -930,8 +930,8 @@
   {
    "id": "d230",
    "status": "unsure",
-   "confidence": 0.969,
-   "cover": 0.307,
+   "confidence": 0.97,
+   "cover": 0.308,
    "shown": [],
    "closest": [
     {
@@ -963,8 +963,8 @@
   {
    "id": "d231",
    "status": "unsure",
-   "confidence": 0.792,
-   "cover": 0.293,
+   "confidence": 0.867,
+   "cover": 0.294,
    "shown": [],
    "closest": [
     {
@@ -996,7 +996,7 @@
   {
    "id": "d232",
    "status": "found",
-   "confidence": 0.989,
+   "confidence": 0.996,
    "cover": 0.325,
    "shown": [
     {
@@ -1017,24 +1017,24 @@
   {
    "id": "d233",
    "status": "unsure",
-   "confidence": 0.656,
-   "cover": 0.221,
+   "confidence": 0.704,
+   "cover": 0.095,
    "shown": [],
    "closest": [
     {
-     "document": "firecode2023",
-     "clause": "11.8.2d.(ii)(b)",
-     "page": 267
-    },
-    {
-     "document": "firecode2023",
-     "clause": "Table 11A",
-     "page": 261
+     "document": "psi_owner2024",
+     "clause": null,
+     "page": 2
     },
     {
      "document": "psi_owner2024",
      "clause": null,
      "page": 2
+    },
+    {
+     "document": "psi_engineer2024",
+     "clause": "1.3a), b)",
+     "page": 5
     }
    ],
    "answerable": true,
@@ -1050,24 +1050,24 @@
   {
    "id": "d234",
    "status": "unsure",
-   "confidence": 0.722,
-   "cover": 0.281,
+   "confidence": 0.731,
+   "cover": 0.282,
    "shown": [],
    "closest": [
     {
      "document": "psi_engineer2024",
-     "clause": "4.3.2(c)",
+     "clause": "4.3.2(c), (d)",
      "page": 9
     },
     {
      "document": "gm_maintainability_eb",
      "clause": null,
-     "page": 83
+     "page": 85
     },
     {
      "document": "gm_maintainability_eb",
      "clause": null,
-     "page": 85
+     "page": 83
     }
    ],
    "answerable": true,
@@ -1104,7 +1104,7 @@
   {
    "id": "d236",
    "status": "unsure",
-   "confidence": 0.742,
+   "confidence": 0.741,
    "cover": 0.216,
    "shown": [],
    "closest": [
@@ -1115,7 +1115,7 @@
     },
     {
      "document": "psi_engineer2024",
-     "clause": "Annex E, item 2)",
+     "clause": "Annex E, item 2), 4)",
      "page": 26
     },
     {
@@ -1137,7 +1137,7 @@
   {
    "id": "d237",
    "status": "found",
-   "confidence": 1.102,
+   "confidence": 1.087,
    "cover": 1.0,
    "shown": [
     {
@@ -1158,8 +1158,8 @@
   {
    "id": "d238",
    "status": "unsure",
-   "confidence": 0.788,
-   "cover": 0.656,
+   "confidence": 0.801,
+   "cover": 0.653,
    "shown": [],
    "closest": [
     {
@@ -1191,7 +1191,7 @@
   {
    "id": "d239",
    "status": "unsure",
-   "confidence": 0.905,
+   "confidence": 0.906,
    "cover": 0.492,
    "shown": [],
    "closest": [
@@ -1225,7 +1225,7 @@
    "id": "d240",
    "status": "unsure",
    "confidence": 0.873,
-   "cover": 0.184,
+   "cover": 0.183,
    "shown": [],
    "closest": [
     {
@@ -1257,8 +1257,8 @@
   {
    "id": "d241",
    "status": "unsure",
-   "confidence": 0.814,
-   "cover": 0.284,
+   "confidence": 0.8,
+   "cover": 0.274,
    "shown": [],
    "closest": [
     {
@@ -1290,10 +1290,15 @@
   {
    "id": "d242",
    "status": "unsure",
-   "confidence": 0.859,
-   "cover": 0.317,
+   "confidence": 0.793,
+   "cover": 0.344,
    "shown": [],
    "closest": [
+    {
+     "document": "lift_obc2024",
+     "clause": null,
+     "page": 18
+    },
     {
      "document": "lift_obc2024",
      "clause": null,
@@ -1303,27 +1308,22 @@
      "document": "lift_obc2024",
      "clause": null,
      "page": 17
-    },
-    {
-     "document": "lift_obc2024",
-     "clause": null,
-     "page": 18
     }
    ],
    "answerable": true,
    "right": [],
    "closest_right": [
-    true,
     false,
+    true,
     false
    ],
-   "first_clause_right": true,
+   "first_clause_right": false,
    "highlighted": false
   },
   {
    "id": "d243",
    "status": "unsure",
-   "confidence": 0.968,
+   "confidence": 0.831,
    "cover": 0.236,
    "shown": [],
    "closest": [
@@ -1335,12 +1335,12 @@
     {
      "document": "lift_obc2024",
      "clause": null,
-     "page": 11
+     "page": 14
     },
     {
      "document": "lift_obc2024",
      "clause": null,
-     "page": 8
+     "page": 17
     }
    ],
    "answerable": true,
@@ -1355,15 +1355,10 @@
   },
   {
    "id": "d244",
-   "status": "candidates",
-   "confidence": 1.611,
-   "cover": 0.434,
+   "status": "found",
+   "confidence": 1.608,
+   "cover": 0.43,
    "shown": [
-    {
-     "document": "lift_obc2024",
-     "clause": null,
-     "page": 18
-    },
     {
      "document": "lift_obc2024",
      "clause": null,
@@ -1373,7 +1368,6 @@
    "closest": [],
    "answerable": true,
    "right": [
-    true,
     true
    ],
    "closest_right": [],
@@ -1382,20 +1376,26 @@
   },
   {
    "id": "d245",
-   "status": "found",
-   "confidence": 1.046,
-   "cover": 0.15,
+   "status": "candidates",
+   "confidence": 1.037,
+   "cover": 0.146,
    "shown": [
     {
      "document": "lift_obc2024",
      "clause": null,
      "page": 20
+    },
+    {
+     "document": "lift_obc2024",
+     "clause": null,
+     "page": 19
     }
    ],
    "closest": [],
    "answerable": true,
    "right": [
-    true
+    true,
+    false
    ],
    "closest_right": [],
    "first_clause_right": true,
@@ -1420,7 +1420,7 @@
   {
    "id": "n202",
    "status": "found",
-   "confidence": 1.021,
+   "confidence": 1.027,
    "cover": 0.272,
    "shown": [
     {
@@ -1462,8 +1462,8 @@
   {
    "id": "n204",
    "status": "unsure",
-   "confidence": 0.815,
-   "cover": 0.41,
+   "confidence": 0.816,
+   "cover": 0.411,
    "shown": [],
    "closest": [
     {
@@ -1488,8 +1488,8 @@
   {
    "id": "n205",
    "status": "unsure",
-   "confidence": 0.92,
-   "cover": 0.419,
+   "confidence": 0.923,
+   "cover": 0.421,
    "shown": [],
    "closest": [
     {
@@ -1504,7 +1504,7 @@
     },
     {
      "document": "accessibility2025",
-     "clause": "5.7.2.2(a)",
+     "clause": "5.7.2.2(a), (b)",
      "page": 77
     }
    ],
@@ -1546,7 +1546,7 @@
    "closest": [
     {
      "document": "firecode2023",
-     "clause": "6.3.1b.(1)(a)",
+     "clause": "6.3.1b.(1)(a), (b), (c)",
      "page": 136
     },
     {
@@ -1582,7 +1582,7 @@
     },
     {
      "document": "copeh2024",
-     "clause": "2.3(a)",
+     "clause": "2.3(a), (b), (g)",
      "page": 16
     }
    ],
@@ -1592,7 +1592,7 @@
   {
    "id": "n209",
    "status": "unsure",
-   "confidence": 0.764,
+   "confidence": 0.755,
    "cover": 0.293,
    "shown": [],
    "closest": [
@@ -1608,7 +1608,7 @@
     },
     {
      "document": "copeh2024",
-     "clause": "5.2.1.1(a)",
+     "clause": "5.2.1.1(a), (c), (d)",
      "page": 27
     }
    ],
@@ -1618,8 +1618,8 @@
   {
    "id": "n210",
    "status": "found",
-   "confidence": 0.981,
-   "cover": 0.496,
+   "confidence": 1.071,
+   "cover": 0.49,
    "shown": [
     {
      "document": "gm_energy",
@@ -1634,8 +1634,8 @@
   {
    "id": "n211",
    "status": "unsure",
-   "confidence": 0.81,
-   "cover": 0.261,
+   "confidence": 0.811,
+   "cover": 0.259,
    "shown": [],
    "closest": [
     {
@@ -1661,7 +1661,7 @@
    "id": "n212",
    "status": "unsure",
    "confidence": 0.804,
-   "cover": 0.339,
+   "cover": 0.338,
    "shown": [],
    "closest": [
     {
@@ -1686,8 +1686,8 @@
   {
    "id": "n213",
    "status": "unsure",
-   "confidence": 0.75,
-   "cover": 0.372,
+   "confidence": 0.749,
+   "cover": 0.371,
    "shown": [],
    "closest": [
     {
@@ -1697,7 +1697,7 @@
     },
     {
      "document": "psi_engineer2024",
-     "clause": "4.3.1(d)",
+     "clause": "4.3.1(d), (e), (f)",
      "page": 8
     },
     {
@@ -1713,7 +1713,7 @@
    "id": "n214",
    "status": "unsure",
    "confidence": 0.773,
-   "cover": 0.087,
+   "cover": 0.086,
    "shown": [],
    "closest": [
     {
@@ -1738,7 +1738,7 @@
   {
    "id": "n215",
    "status": "unsure",
-   "confidence": 0.628,
+   "confidence": 0.646,
    "cover": 0.117,
    "shown": [],
    "closest": [
